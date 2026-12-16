@@ -4,7 +4,7 @@
 - **Status**: accepted
 
 ## Context
-0011 guarantees through the check that every function has `##` and that it is reviewed when the function changes, but not that it is right; the consistency was left to the review. `/review-code` only looked at the diff, so a `##` that went wrong in an old commit was no longer seen.
+0022 guarantees through the check that every function has `##` and that it is reviewed when the function changes, but not that it is right; the consistency was left to the review. `/review-code` only looked at the diff, so a `##` that went wrong in an old commit was no longer seen.
 
 A wrong comment is the most expensive defect for whoever works with agents: the agent reads the `##`, trusts it, does not recognize the function that already does what it needs and writes another one just like it. The duplication is born from the comment, and dead code shows up when one of the two stops being called.
 
@@ -24,4 +24,4 @@ A wrong comment is the most expensive defect for whoever works with agents: the 
 - **Game flows described separately (e.g. "start of the night → end")**: one more document to maintain; the system notes already list the components and need to be current anyway.
 
 ## Consequences
-The `##` and the system notes start being checked against the code whenever the system changes, and the index shows the reviewer the functions of the whole game. This is not the `multiagente` workflow removed by 0008: the reviewers only read, without a branch, worktree or commit. The **Components** section of the notes needs to cite the paths of the scripts and scenes, otherwise they fall into `no-system`. Counting by name does not distinguish functions with the same name in different classes: a name used anywhere counts for all of them, so the script may let dead code through, but it only marks as dead something that is used when the name is built at runtime (e.g. `call("_on_" + action)`).
+The `##` and the system notes start being checked against the code whenever the system changes, and the index shows the reviewer the functions of the whole game. This is not the `multiagente` workflow removed by 0017: the reviewers only read, without a branch, worktree or commit. The **Components** section of the notes needs to cite the paths of the scripts and scenes, otherwise they fall into `no-system`. Counting by name does not distinguish functions with the same name in different classes: a name used anywhere counts for all of them, so the script may let dead code through, but it only marks as dead something that is used when the name is built at runtime (e.g. `call("_on_" + action)`).
