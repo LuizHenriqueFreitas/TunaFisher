@@ -1,0 +1,6 @@
+description = "Revisar o diff atual por categoria"
+prompt = """
+Siga o procedimento em `.agents/workflows/review-code.md`.
+
+{{args}}
+"""

@@ -1,4 +1,4 @@
-// Confere o ## das funções alteradas e confirma os que continuam corretos (docs/decisoes/*-documentacao-em-toda-funcao.md).
+// Confere o ## das funções alteradas e confirma os que continuam corretos (docs/decisions/*-docs-on-every-function.md).
 // Uso: node scripts/check-doc-review.mjs [--reviewed "player/player.gd::jump,player/player.gd::land"]
 import { checkDocReview } from "./lib/docs.mjs";
 

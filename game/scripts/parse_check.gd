@@ -1,5 +1,5 @@
 extends SceneTree
-## Etapa de parse do check (docs/decisoes/*-parse-unico-com-autoloads.md). Compila cada script
+## Etapa de parse do check (docs/decisions/*-single-parse-with-autoloads.md). Compila cada script
 ## recebido depois de "--", já com os autoloads registrados, e sai com 1 se algum não compilar.
 ## Fica em scripts/ (ignorado pelo Godot) porque não faz parte do jogo.
 

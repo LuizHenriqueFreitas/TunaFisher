@@ -1,4 +1,4 @@
-// Regras de documentação das funções (docs/decisoes/*-documentacao-em-toda-funcao.md):
+// Regras de documentação das funções (docs/decisions/*-docs-on-every-function.md):
 // - checkDocs: toda função do jogo tem ## logo acima dela;
 // - checkDocReview: função alterada em relação ao HEAD tem o ## alterado ou confirmado.
 import { createHash } from "node:crypto";

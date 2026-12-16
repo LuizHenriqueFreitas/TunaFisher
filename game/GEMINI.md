@@ -2,6 +2,6 @@
 
 ## Específico do Gemini CLI
 
-- Fluxos disponíveis como comandos: `/inicio`, `/planejar`, `/revisar`, `/fim`, `/configurar`, `/colaborar`, `/integrar`, `/build`.
-- O passo de auditoria do `/revisar` roda sem subagentes: siga `.agents/fluxos/auditar-fluxo.md` um fluxo por vez.
-- Não há hook de início: rode a checagem de versão descrita em `.agents/fluxos/inicio.md`.
+- Fluxos disponíveis como comandos: `/start`, `/plan-task`, `/review-code`, `/finish`, `/setup`, `/contribute`, `/integrate`, `/build`.
+- O passo de auditoria do `/review-code` roda sem subagentes: siga `.agents/workflows/audit-flow.md` um fluxo por vez.
+- Não há hook de início: rode a checagem de versão descrita em `.agents/workflows/start.md`.

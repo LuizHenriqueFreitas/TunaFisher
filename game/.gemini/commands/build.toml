@@ -1,6 +1,6 @@
 description = "Exporta e empacota os builds de Windows, Linux e macOS"
 prompt = """
-Siga o procedimento em `.agents/fluxos/build.md`.
+Siga o procedimento em `.agents/workflows/build.md`.
 
 {{args}}
 """

@@ -14,7 +14,7 @@ reports/
 # Diretório de build do Godot
 dist/
 
-# Preparo da auditoria do /revisar (scripts/auditoria.mjs)
+# Preparo da auditoria do /review-code (scripts/audit.mjs)
 .auditoria/
 
 # Confirmações da revisão do ## (scripts/check-doc-review.mjs)

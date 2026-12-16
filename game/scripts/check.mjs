@@ -53,7 +53,7 @@ step("Versão do Godot", () => {
 });
 
 // 1b. Regras de colaboração: na máquina de um colaborador, a branch respeita a missão
-//     (docs/decisoes/*-colaboracao-por-fork.md). Na do dono, só informa o papel.
+//     (docs/decisions/*-contribution-by-fork.md). Na do dono, só informa o papel.
 step("Colaboração (branch e missão)", () => {
     const { ok, lines } = checkCollaboration(root);
     lines.forEach((line) => console.log(line));
@@ -90,7 +90,7 @@ if (gdFiles.length > 0) {
 }
 
 // 5. Toda função do jogo com ## logo acima, revisado quando a função mudou
-//    (docs/decisoes/*-documentacao-em-toda-funcao.md). Projeto que ainda não migrou as funções
+//    (docs/decisions/*-docs-on-every-function.md). Projeto que ainda não migrou as funções
 //    existentes desliga a etapa em scripts/check.config.json.
 if (config.documentacaoDasFuncoes) {
     step("Documentação das funções", () => {
@@ -107,7 +107,7 @@ if (config.documentacaoDasFuncoes) {
     console.log(paint("gray", "\n(documentação das funções desligada em scripts/check.config.json)"));
 }
 
-// 6. Parse de todos os scripts (docs/decisoes/*-parse-unico-com-autoloads.md).
+// 6. Parse de todos os scripts (docs/decisions/*-single-parse-with-autoloads.md).
 //    O --import só atualiza cache e .uid: ele não compila scripts que nenhuma cena usa.
 //    Por isso scripts/parse_check.gd compila cada script numa execução headless.
 //    Não é --check-only: nesse modo o Godot não registra os autoloads e todo script que

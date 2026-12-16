@@ -1,3 +1,3 @@
-Siga o procedimento em `.agents/fluxos/build.md`.
+Siga o procedimento em `.agents/workflows/build.md`.
 
 $ARGUMENTS

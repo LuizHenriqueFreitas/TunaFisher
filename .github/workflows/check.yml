@@ -1,7 +1,7 @@
 # Roda o check do projeto em Linux a cada pull request e a cada push na main.
 # Em pull request, aplica as regras de colaborador (branch, missão, arquivos protegidos e tipos
 # de commit): o PR é validado aqui, numa máquina do GitHub, antes de qualquer código dele rodar
-# na máquina de quem integra. Decisão: game/docs/decisoes/*-colaboracao-por-fork.md.
+# na máquina de quem integra. Decisão: game/docs/decisions/*-contribution-by-fork.md.
 name: check
 
 on:

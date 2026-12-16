@@ -2,4 +2,4 @@
 
 ## Colaborar
 
-Contribuições por fork e pull request. Com agente de IA: `/configurar`, `/colaborar` e `/fim`, dentro de `game/`. Sem agente: guia para [Windows](COLABORAR-SEM-IA-WINDOWS.md) ou [Linux](COLABORAR-SEM-IA-LINUX.md).
+Contribuições por fork e pull request. Com agente de IA: `/setup`, `/contribute` e `/finish`, dentro de `game/`. Sem agente: guia para [Windows](CONTRIBUTING-WITHOUT-AI-WINDOWS.md) ou [Linux](CONTRIBUTING-WITHOUT-AI-LINUX.md).

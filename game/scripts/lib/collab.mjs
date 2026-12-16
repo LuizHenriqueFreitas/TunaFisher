@@ -1,4 +1,4 @@
-// Regras de colaboração por fork e pull request (docs/decisoes/*-colaboracao-por-fork.md).
+// Regras de colaboração por fork e pull request (docs/decisions/*-contribution-by-fork.md).
 //
 // O papel da máquina fica fora do git, em `git config projeto.papel` (dono | colaborador), e
 // pode ser sobrescrito por variáveis de ambiente, como no GitHub Actions:
@@ -32,7 +32,7 @@ export const ALLOWED_COMMITS = {
 // integra revê o pedido. Fora da pasta do projeto, só notes/ é livre.
 const PROTECTED = [
     /^docs\/status\.md$/,
-    /^docs\/decisoes\//,
+    /^docs\/decisions\//,
     /^docs\/branches\//,
     /^AGENTS\.md$/,
     /^CLAUDE\.md$/,
@@ -127,13 +127,13 @@ function changedFiles(root, mergeBase) {
 export function checkCollaboration(root = projectRoot) {
     const role = currentRole(root);
     if (role === "") {
-        return { ok: true, lines: ["AVISO: papel desta máquina não configurado (rode /configurar). Regras de colaborador não verificadas."] };
+        return { ok: true, lines: ["AVISO: papel desta máquina não configurado (rode /setup). Regras de colaborador não verificadas."] };
     }
     if (role === "dono") {
         return { ok: true, lines: ["Papel: dono. Regras de colaborador não se aplicam."] };
     }
     if (role !== "colaborador") {
-        return { ok: false, lines: [`Papel desconhecido: '${role}'. Use dono ou colaborador (/configurar).`] };
+        return { ok: false, lines: [`Papel desconhecido: '${role}'. Use dono ou colaborador (/setup).`] };
     }
 
     const branch = currentBranch(root);
@@ -151,9 +151,9 @@ export function checkCollaboration(root = projectRoot) {
     }
 
     const dir = branchDir(branch);
-    const missionPath = join(root, dir, "missao.md");
+    const missionPath = join(root, dir, "mission.md");
     if (!existsSync(missionPath)) {
-        return { ok: false, lines: [`Missão da branch ausente: ${dir}/missao.md. O /colaborar a cria.`] };
+        return { ok: false, lines: [`Missão da branch ausente: ${dir}/mission.md. O /contribute a cria.`] };
     }
     const mission = readFileSync(missionPath, "utf8");
     const folders = missionList(mission, "Pastas");
