@@ -1,9 +1,9 @@
-# Fluxo: build
+# Workflow: build
 
-Gera os builds de release e os zips de entrega. Só para o dono; não altera código nem faz commit.
+Generates the release builds and the delivery zips. Only for the owner; it does not change code or commit.
 
-1. Confirme o Godot: `node scripts/session-start.mjs`. Se der ERRO, pare e avise.
-2. Alvos: sem argumento, os três (`windows`, `linux`, `macos`). Se o pedido citar plataformas, passe só elas.
-3. Rode `node scripts/build.mjs [alvos]` (leva cerca de 1 minuto).
-4. Responda com o caminho de cada zip (`../dist/release/TerrorMonthGame-<plataforma>.zip`) e o tamanho. Alvo que falhar: mostre o erro do script; erro de template ausente se resolve em Editor > Manage Export Templates.
-5. Lembre que os builds não foram jogados, e que no Windows o zip do Linux pode precisar de `chmod +x` no binário.
+1. Confirm Godot: `node scripts/session-start.mjs`. If it reports ERROR, stop and warn.
+2. Targets: without an argument, all three (`windows`, `linux`, `macos`). If the request names platforms, pass only those.
+3. Run `node scripts/build.mjs [targets]` (it takes about 1 minute).
+4. Answer with the path of each zip (`../dist/release/TerrorMonthGame-<platform>.zip`) and its size. A target that fails: show the script's error; a missing template error is solved in Editor > Manage Export Templates.
+5. Remind them that the builds have not been played, and that on Windows the Linux zip may need `chmod +x` on the binary.

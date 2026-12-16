@@ -1,6 +1,6 @@
-description = "Fim de sessão: check completo, memória, revisão dos commits e push"
+description = "End of session: full check, memory, review of the commits and push"
 prompt = """
-Siga o procedimento em `.agents/workflows/finish.md`.
+Follow the procedure in `.agents/workflows/finish.md`.
 
 {{args}}
 """

@@ -1,3 +1,3 @@
-Siga o procedimento em `.agents/workflows/setup.md`.
+Follow the procedure in `.agents/workflows/setup.md`.
 
 $ARGUMENTS

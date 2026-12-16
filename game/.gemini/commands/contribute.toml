@@ -1,6 +1,6 @@
-description = "Colaborador: nova contribuição em branch com missão"
+description = "Contributor: new contribution in a branch with a mission"
 prompt = """
-Siga o procedimento em `.agents/workflows/contribute.md`.
+Follow the procedure in `.agents/workflows/contribute.md`.
 
 {{args}}
 """

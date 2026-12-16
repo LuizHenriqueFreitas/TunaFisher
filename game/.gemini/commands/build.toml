@@ -1,6 +1,6 @@
-description = "Exporta e empacota os builds de Windows, Linux e macOS"
+description = "Export and pack the Windows, Linux and macOS builds"
 prompt = """
-Siga o procedimento em `.agents/workflows/build.md`.
+Follow the procedure in `.agents/workflows/build.md`.
 
 {{args}}
 """

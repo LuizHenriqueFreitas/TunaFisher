@@ -1,28 +1,28 @@
-# Fluxo: integrar uma contribuição
+# Workflow: integrate a contribution
 
-Só no papel dono, na `main`. Integra um pull request (ou uma branch) revisando código, missão e documentação. Não use o botão de merge do GitHub: o merge feito aqui reconcilia a memória do projeto, e o GitHub marca o pull request como integrado quando o push chega.
+Only in the owner role, on `main`. Integrates a pull request (or a branch), reviewing code, mission and documentation. Do not use GitHub's merge button: the merge done here reconciles the project memory, and GitHub marks the pull request as merged when the push arrives.
 
-Argumento: número do pull request (`/integrate 42`) ou `<remoto-ou-url> <branch>`.
+Argument: the pull request number (`/integrate 42`) or `<remote-or-url> <branch>`.
 
-1. Pré-condições: papel dono (`node scripts/session-start.mjs`); na `main` com `git status` limpo; `git fetch origin` e `git merge --ff-only origin/main`.
-2. Busque a branch **sem trocar para ela** (o código dela ainda não foi revisto):
+1. Preconditions: owner role (`node scripts/session-start.mjs`); on `main` with a clean `git status`; `git fetch origin` and `git merge --ff-only origin/main`.
+2. Fetch the branch **without switching to it** (its code has not been reviewed yet):
    - pull request: `git fetch origin pull/<N>/head:pr/<N>`;
-   - remoto ou URL: `git fetch <remoto-ou-url> <branch>:pr/<branch-com-barras-trocadas-por-hífen>`.
-3. Analise sem executar nada da branch: `node scripts/integrate.mjs --analyze pr/<...>` (o script é o da sua `main`, não o da branch). Leia também o diff inteiro (`git diff main...pr/<...>`) e revise pelas categorias de `review-code.md`, mais:
-   - **missão**: cada commit e cada arquivo cabem nela? Algo de outro propósito é motivo para pedir que vá para outra branch;
-   - **infraestrutura, scripts `@tool` e APIs sensíveis** (a análise lista cada uma): o que muda e por quê. Qualquer coisa que execute comandos, acesse a rede ou mexa em arquivos fora do projeto sem justificativa na missão é bloqueio;
-   - **memória compartilhada** (`docs/status.md`, decisões numeradas): o colaborador não deveria alterar; o conteúdo vai para a reconciliação do passo 6 ou volta para ele;
-   - **decisões propostas** (`docs/branches/<branch>/decisions/`): contradizem `AGENTS.md`, as convenções ou uma decisão aceita?
-4. **Pare** e apresente o relatório: resumo, problemas por gravidade, infraestrutura alterada e a sua recomendação (integrar, pedir mudanças ou recusar). Nada da branch roda antes da aprovação do desenvolvedor. Pedido de mudanças ou recusa: redija o comentário para o pull request, apague `pr/<...>` e encerre.
-5. Aprovado: `git merge --no-ff --no-commit pr/<...>`.
-   - Conflito: resolva preservando a intenção dos dois lados; se envolver decisão de design, `git merge --abort` e pergunte.
-   - Rode o check completo (`node scripts/check.mjs`) sobre o resultado. Falha causada pela branch: `git merge --abort` e devolva ao colaborador. Ajuste pequeno de integração (ex.: a mesma ação de input dos dois lados) pode ser feito aqui, com aprovação.
-   - Commit: `merge(<escopo>): integra <branch> (#<N>)`, com o objetivo da missão no corpo.
-6. Reconcilie a documentação num commit próprio, `docs(<escopo>): incorpora a documentação de <branch>`:
-   - cada decisão em `docs/branches/<branch>/decisions/` vira `docs/decisions/NNNN-<titulo>.md`, com o próximo número livre e status "aceita"; atualize as referências a ela; se substituir outra, marque a antiga;
-   - `docs/status.md`: incorpore o Estado e o Validar jogando da missão (o que entrou, o que validar, pendências);
-   - `docs/architecture.md` e `docs/systems/`: confira que refletem o código integrado;
-   - apague `docs/branches/<branch>/` com `git rm -r` e remova as pastas vazias que sobrarem no disco (a missão fica no histórico do git).
-7. Rode o check completo de novo e faça `git push origin main`. O pull request passa a constar como integrado no GitHub.
-8. Limpeza: `git branch -D pr/<...>`.
-9. Responda com: o que entrou, as decisões numeradas, o que validar jogando e o pull request integrado.
+   - remote or URL: `git fetch <remote-or-url> <branch>:pr/<branch-with-slashes-replaced-by-hyphens>`.
+3. Analyze without running anything from the branch: `node scripts/integrate.mjs --analyze pr/<...>` (the script is the one on your `main`, not the branch's). Also read the whole diff (`git diff main...pr/<...>`) and review it through the categories of `review-code.md`, plus:
+   - **mission**: does each commit and each file fit it? Something with another purpose is a reason to ask for it to go to another branch;
+   - **infrastructure, `@tool` scripts and sensitive APIs** (the analysis lists each one): what changes and why. Anything that runs commands, accesses the network or touches files outside the project without a justification in the mission is a blocker;
+   - **shared memory** (`docs/status.md`, numbered decisions): the contributor should not change it; the content goes to the reconciliation in step 6 or back to them;
+   - **proposed decisions** (`docs/branches/<branch>/decisions/`): do they contradict `AGENTS.md`, the conventions or an accepted decision?
+4. **Stop** and present the report: summary, problems by severity, infrastructure changed and your recommendation (integrate, request changes or refuse). Nothing from the branch runs before the developer's approval. Changes requested or refusal: draft the comment for the pull request, delete `pr/<...>` and end.
+5. Approved: `git merge --no-ff --no-commit pr/<...>`.
+   - Conflict: resolve it keeping the intent of both sides; if it involves a design decision, `git merge --abort` and ask.
+   - Run the full check (`node scripts/check.mjs`) on the result. A failure caused by the branch: `git merge --abort` and send it back to the contributor. A small integration adjustment (e.g. the same input action on both sides) can be made here, with approval.
+   - Commit: `merge(<scope>): integrate <branch> (#<N>)`, with the mission's goal in the body.
+6. Reconcile the documentation in a commit of its own, `docs(<scope>): incorporate the documentation of <branch>`:
+   - each decision in `docs/branches/<branch>/decisions/` becomes `docs/decisions/NNNN-<title>.md`, with the next free number and status "accepted"; update the references to it; if it replaces another one, mark the old one;
+   - `docs/status.md`: incorporate the mission's Status and Validate by playing (what went in, what to validate, pending items);
+   - `docs/architecture.md` and `docs/systems/`: check that they reflect the integrated code;
+   - delete `docs/branches/<branch>/` with `git rm -r` and remove the empty folders left on disk (the mission stays in git history).
+7. Run the full check again and `git push origin main`. The pull request then shows as merged on GitHub.
+8. Cleanup: `git branch -D pr/<...>`.
+9. Answer with: what went in, the numbered decisions, what to validate by playing and the merged pull request.

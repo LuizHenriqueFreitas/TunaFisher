@@ -1,3 +1,3 @@
-Siga o procedimento em `.agents/workflows/review-code.md`.
+Follow the procedure in `.agents/workflows/review-code.md`.
 
 $ARGUMENTS

@@ -1,7 +1,7 @@
 @AGENTS.md
 
-## Específico do Gemini CLI
+## Gemini CLI specifics
 
-- Fluxos disponíveis como comandos: `/start`, `/plan-task`, `/review-code`, `/finish`, `/setup`, `/contribute`, `/integrate`, `/build`.
-- O passo de auditoria do `/review-code` roda sem subagentes: siga `.agents/workflows/audit-flow.md` um fluxo por vez.
-- Não há hook de início: rode a checagem de versão descrita em `.agents/workflows/start.md`.
+- Workflows available as commands: `/start`, `/plan-task`, `/review-code`, `/finish`, `/setup`, `/contribute`, `/integrate`, `/build`.
+- The audit step of `/review-code` runs without subagents: follow `.agents/workflows/audit-flow.md` one flow at a time.
+- There is no start hook: run the version check described in `.agents/workflows/start.md`.

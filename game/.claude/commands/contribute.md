@@ -1,3 +1,3 @@
-Siga o procedimento em `.agents/workflows/contribute.md`.
+Follow the procedure in `.agents/workflows/contribute.md`.
 
 $ARGUMENTS

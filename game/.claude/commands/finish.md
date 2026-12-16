@@ -1,3 +1,3 @@
-Siga o procedimento em `.agents/workflows/finish.md`.
+Follow the procedure in `.agents/workflows/finish.md`.
 
 $ARGUMENTS

@@ -1,6 +1,6 @@
-description = "Planejar uma tarefa antes de implementar"
+description = "Plan a task before implementing it"
 prompt = """
-Siga o procedimento em `.agents/workflows/plan-task.md`.
+Follow the procedure in `.agents/workflows/plan-task.md`.
 
 {{args}}
 """

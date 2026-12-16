@@ -1,3 +1,3 @@
-Siga o procedimento em `.agents/workflows/integrate.md`.
+Follow the procedure in `.agents/workflows/integrate.md`.
 
 $ARGUMENTS

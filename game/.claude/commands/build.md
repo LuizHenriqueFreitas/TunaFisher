@@ -1,3 +1,3 @@
-Siga o procedimento em `.agents/workflows/build.md`.
+Follow the procedure in `.agents/workflows/build.md`.
 
 $ARGUMENTS

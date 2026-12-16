@@ -1,11 +1,11 @@
-# Fluxo: início de sessão
+# Workflow: session start
 
-1. Confirme a versão do Godot e o papel desta máquina:
+1. Confirm the Godot version and this machine's role:
    `node scripts/session-start.mjs`
-   (no Claude Code, um hook já roda isso ao abrir a sessão). Se der ERRO, pare e avise. Papel não configurado: proponha `/setup` antes de qualquer trabalho.
-2. Confira o git: `git status -sb`. Avise se houver mudanças sem commit ou commits não enviados.
-   - Dono: avise se a branch não for `main`.
-   - Colaborador: avise se estiver na `main` (proponha `/contribute`).
-3. Leia `docs/status.md` e as notas que ele citar. **Colaborador**: leia também a missão da branch (`docs/branches/<branch>/mission.md`).
-4. Responda em até 5 linhas: estado atual (colaborador: da missão), próximo passo, bloqueios, dúvidas abertas (inclua os avisos do git).
-5. Não escreva nem altere código neste fluxo.
+   (in Claude Code, a hook already runs it when the session opens). If it reports ERROR, stop and warn. Role not configured: propose `/setup` before any work.
+2. Check git: `git status -sb`. Warn if there are uncommitted changes or unpushed commits.
+   - Owner: warn if the branch is not `main`.
+   - Contributor: warn if on `main` (propose `/contribute`).
+3. Read `docs/status.md` and the notes it cites. **Contributor**: also read the branch's mission (`docs/branches/<branch>/mission.md`).
+4. Answer in up to 5 lines: current state (contributor: the mission's), next step, blockers, open questions (include the git warnings).
+5. Do not write or change code in this workflow.
