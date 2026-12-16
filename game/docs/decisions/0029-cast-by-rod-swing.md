@@ -1,19 +1,19 @@
-# 0029 — Lançamento em golpe de vara, como no molinete
+# 0029 — Cast by rod swing, as with a reel
 
-- **Data**: 2026-12
-- **Status**: aceita; substitui, na decisão 0027, a faixa de velocidade do lançamento (20 a 40 m/s)
+- **Date**: 2026-12
+- **Status**: accepted; supersedes, in decision 0027, the cast's speed range (20 to 40 m/s)
 
-## Contexto
-Jogando, o lançamento tinha três bugs: o clique duplo (força mínima) ia mais longe que a força máxima, o anzol saía para o lado e às vezes surgia no chão. A causa era uma só: o `launch()` movia o `RigidBody3D` pelo nó, e o motor às vezes devolvia a posição antiga antes de receber a nova, então o anzol partia de onde tinha sido guardado, com a velocidade nova. Além disso, a força mínima já lançava a uns 25 m, então não existia lançamento fraco. O desenvolvedor pediu que o lançamento seguisse o gesto real do molinete: o pescador ergue a vara para trás, golpeia para frente, e o anzol sai da ponta quando a vara para à frente, numa parábola suave, mais longe quanto maior a força.
+## Context
+When playing, the cast had three bugs: the double click (minimum power) went farther than the maximum power, the hook left sideways and sometimes appeared on the floor. The cause was a single one: `launch()` moved the `RigidBody3D` through the node, and the engine sometimes restored the old position before receiving the new one, so the hook left from where it had been stowed, with the new velocity. Besides, the minimum power already cast to about 25 m, so there was no weak cast. The developer asked that the cast follow the real gesture of a reel: the angler raises the rod backwards, swings it forward, and the hook leaves the tip when the rod stops in front, in a smooth parabola, the farther the greater the power.
 
-## Decisão
-- **Gesto da vara** (`RodSwing`, só visual): o primeiro clique ergue a vara 80° para trás (0,25 s) enquanto o medidor corre; o segundo trava a força e golpeia para frente até o repouso (0,18 s). O anzol sai no fim do golpe, não no clique.
-- **Saída sempre da ponta da vara**: o lançamento é aplicado ao corpo no `_integrate_forces`, dentro do passo de física. Se a vara (presa à câmera, sem colisão) atravessou uma parede, o anzol sai 0,1 m antes dela, no caminho do olho à ponta.
-- **Velocidade de 6 a 40 m/s** pela força do medidor: a 30°, uns 6 m com a força mínima e uns 47 m com a máxima. O ângulo de 30° e a direção horizontal do olhar ficam como na 0027.
+## Decision
+- **The rod's gesture** (`RodSwing`, visual only): the first click raises the rod 80° backwards (0.25 s) while the meter runs; the second locks the power and swings forward to rest (0.18 s). The hook leaves at the end of the swing, not on the click.
+- **Always leaving from the rod's tip**: the launch is applied to the body in `_integrate_forces`, inside the physics step. If the rod (attached to the camera, without collision) went through a wall, the hook leaves 0.1 m before it, on the way from the eye to the tip.
+- **Speed of 6 to 40 m/s** from the meter's power: at 30°, about 6 m with the minimum power and about 47 m with the maximum. The 30° angle and the horizontal direction of the gaze stay as in 0027.
 
-## Alternativas descartadas
-- **Teleportar pelo `PhysicsServer3D.body_set_state` no `launch()`**: corrigiu na sonda, mas ainda depende de quando o input chega em relação ao passo de física; o `_integrate_forces` é o caminho que o Godot indica para mexer no estado do corpo.
-- **Inclinação da vara acompanhando o medidor**: o medidor sobe e desce sem parar, e a vara ficaria balançando; a vara fica parada, erguida.
+## Alternatives discarded
+- **Teleporting through `PhysicsServer3D.body_set_state` in `launch()`**: it fixed it in the probe, but still depends on when the input arrives relative to the physics step; `_integrate_forces` is the path Godot recommends for changing the body's state.
+- **The rod's tilt following the meter**: the meter rises and falls nonstop, and the rod would keep swaying; the rod stays still, raised.
 
-## Consequências
-O anzol sai uns 0,2 s depois do clique, o tempo do golpe; as durações e o ângulo erguido são `@export` no `RodSwing` e se acertam jogando. Com a vara erguida, ela sai quase toda do campo de visão, porque fica presa à câmera.
+## Consequences
+The hook leaves about 0.2 s after the click, the swing's time; the durations and the raised angle are `@export` on `RodSwing` and are tuned by playing. With the rod raised, it leaves the field of view almost entirely, because it is attached to the camera.

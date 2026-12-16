@@ -1,24 +1,24 @@
-# 0016 — Mar e céu por addons, como solução provisória
+# 0016 — Sea and sky from addons, as a provisional solution
 
-- **Data**: 2026-11
-- **Status**: aceita, provisória
+- **Date**: 2026-11
+- **Status**: accepted, provisional
 
-## Contexto
-Até o M8, o céu era um `ProceduralSkyMaterial` com paletas próprias e uma luz de lua, e o mar era um plano escuro. O escopo pede lua e estrelas que se movem, céu que fecha na tempestade e clareia no amanhecer, e mar animado. O desenvolvedor prevê mudar toda a estética do jogo depois do MVP, então mar e céu são solução temporária e devem custar pouco.
+## Context
+Until M8, the sky was a `ProceduralSkyMaterial` with palettes of our own and a moonlight, and the sea was a dark plane. The scope asks for a moon and stars that move, a sky that closes up in the storm and brightens at dawn, and an animated sea. The developer expects to change the whole aesthetic of the game after the MVP, so sea and sky are a temporary solution and should cost little.
 
-## Decisão
-- O céu vem do addon **Sky3D** (MIT): sol, lua com fases, estrelas, nuvens e neblina. O relógio próprio do addon fica desligado; o horário vem do `NightClock` (23:00 a 06:00), e a tempestade mexe nas nuvens e na neblina.
-- O mar vem do addon **Boujie Water Shader** (MIT): ondas de Gerstner num shader, sem compute shader. A física da água continua sendo o plano de colisão do `Water` (camada `water`).
-- Os addons ficam em `addons/` sem modificações, registrados em `docs/assets.md`. A integração fica em scripts do jogo.
-- Os plugins de editor dos addons não precisam estar ativos: as classes funcionam em tempo de execução.
+## Decision
+- The sky comes from the **Sky3D** addon (MIT): sun, moon with phases, stars, clouds and fog. The addon's own clock stays off; the time comes from the `NightClock` (23:00 to 06:00), and the storm changes the clouds and the fog.
+- The sea comes from the **Boujie Water Shader** addon (MIT): Gerstner waves in a shader, without a compute shader. The water physics is still the `Water`'s collision plane (`water` layer).
+- The addons stay in `addons/` unmodified, logged in `docs/assets.md`. The integration lives in game scripts.
+- The addons' editor plugins do not need to be enabled: the classes work at runtime.
 
-## Alternativas descartadas
-- **Shaders próprios para mar e céu**: mais controle e mais coerentes com o retrô, mas exigem mais tempo para algo que deve mudar.
-- **GodotOceanWaves**: oceano FFT com compute shaders, experimental e sem formato de addon.
+## Alternatives discarded
+- **Our own shaders for sea and sky**: more control and more consistent with the retro look, but they take more time for something that is going to change.
+- **GodotOceanWaves**: an FFT ocean with compute shaders, experimental and not in addon format.
 
-## Consequências
-- O céu antigo (`SkyCycle`, `MoonArc`, `SkyPalette` e `SkyRules`) sai do projeto; o histórico do git o guarda.
-- O mapa de estrelas é CC BY 4.0: os créditos do jogo precisam citar o autor (ver `docs/assets.md`).
-- A boia segue o plano de colisão, e não a onda visível; ondas baixas mantêm a diferença pequena.
-- Os addons não declaram suporte ao Godot 4.7; uma atualização do Godot pode exigir atualizar os addons.
-- Trocar a estética depois significa remover os dois addons e a integração (`SkyDriver` e a cena do oceano), sem mexer na lógica do jogo.
+## Consequences
+- The old sky (`SkyCycle`, `MoonArc`, `SkyPalette` and `SkyRules`) leaves the project; the git history keeps it.
+- The star map is CC BY 4.0: the game's credits have to cite the author (see `docs/assets.md`).
+- The bobber follows the collision plane, not the visible wave; low waves keep the difference small.
+- The addons do not declare support for Godot 4.7; a Godot update may require updating the addons.
+- Changing the aesthetic later means removing both addons and the integration (`SkyDriver` and the ocean scene), without touching the game logic.

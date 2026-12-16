@@ -1,25 +1,25 @@
-# 0018 — Pipeline de verificação com parse numa única execução, com autoloads
+# 0018 — Verification pipeline with the parse in a single run, with autoloads
 
-- **Data**: 2026-11
-- **Status**: aceita (substitui 0005); ferramentas atualizadas pela 0020
+- **Date**: 2026-11
+- **Status**: accepted (supersedes 0005); tools updated by 0020
 
-## Contexto
-A 0005 fazia o parse com `godot --headless --import`. Uma sabotagem mostrou que o `--import` só atualiza cache e `.uid`: ele não compila scripts que nenhuma cena usa. Um erro de tipo (`var x: int = "texto"`) ou uma declaração sem tipo num script ainda não usado passava pelo check completo.
+## Context
+0005 did the parse with `godot --headless --import`. A sabotage showed that `--import` only updates the cache and the `.uid` files: it does not compile scripts that no scene uses. A type error (`var x: int = "texto"`) or an untyped declaration in a script not yet used passed the full check.
 
-O the-beacon, criado a partir de uma versão anterior deste modelo, já tinha resolvido isso. Primeiro tentou `godot --headless --check-only --script` em cada `.gd` (decisão 0007 de lá), mas esse modo não registra os autoloads: todo script que usa um deles acusa "Identifier not found", embora funcione no jogo. A solução que ficou (decisão 0013 de lá) é um script headless comum, que registra os autoloads e também acusa erros de compilação.
+the-beacon, created from an earlier version of this template, had already solved this. It first tried `godot --headless --check-only --script` on each `.gd` (its decision 0007), but that mode does not register the autoloads: every script that uses one of them reports "Identifier not found", even though it works in the game. The solution that stuck (its decision 0013) is an ordinary headless script, which registers the autoloads and also reports compilation errors.
 
-## Decisão
-`scripts/check.ps1` encadeia: versão do Godot → gdtoolkit instalado → `gdformat --check` → `gdlint` → parse → testes gdUnit4. `-Fast` roda só `test/unit`; `-Fix` formata antes. Check completo é obrigatório antes de concluir uma tarefa. godot-mcp complementa com execução do jogo e leitura do console.
+## Decision
+`scripts/check.ps1` chains: Godot version → gdtoolkit installed → `gdformat --check` → `gdlint` → parse → gdUnit4 tests. `-Fast` runs only `test/unit`; `-Fix` formats first. The full check is mandatory before finishing a task. godot-mcp complements it by running the game and reading the console.
 
-O parse roda `--import` e depois `scripts/parse_check.gd` (fora do `res://`, porque `scripts/` tem `.gdignore`), que recebe todos os `res://*.gd` do projeto depois de `--`, carrega cada um ignorando o cache e sai com código 1 se algum não compilar. A busca por `SCRIPT ERROR|Parse Error|Failed to load script` na saída continua como reforço. O parse pega erros de compilação (sintaxe, tipos, identificadores e métodos inexistentes em código tipado), não erros de execução.
+The parse runs `--import` and then `scripts/parse_check.gd` (outside `res://`, because `scripts/` has a `.gdignore`), which receives all of the project's `res://*.gd` after `--`, loads each one ignoring the cache and exits with code 1 if any does not compile. The search for `SCRIPT ERROR|Parse Error|Failed to load script` in the output stays as a backup. The parse catches compilation errors (syntax, types, nonexistent identifiers and methods in typed code), not runtime errors.
 
-Validado por sabotagem: `var x: int = "texto"` num script que nenhuma cena usa reprova o parse, e um script que usa um autoload compila.
+Validated by sabotage: `var x: int = "texto"` in a script no scene uses fails the parse, and a script that uses an autoload compiles.
 
-## Alternativas descartadas
-- **Só `--import`** (0005): não compila scripts não usados.
-- **`--check-only` por arquivo**: não registra os autoloads e custa uma inicialização do Godot por script.
-- **GUT**: mais simples, mas sem o scene runner de input simulado do gdUnit4.
-- **Só rodar o jogo**: pega erros apenas no caminho executado.
+## Alternatives discarded
+- **Only `--import`** (0005): does not compile unused scripts.
+- **`--check-only` per file**: does not register the autoloads and costs one Godot startup per script.
+- **GUT**: simpler, but without gdUnit4's scene runner with simulated input.
+- **Only running the game**: catches errors only on the path that was executed.
 
-## Consequências
-Uma inicialização do Godot para todos os scripts. Os `_ready` dos autoloads rodam durante o parse: um autoload não deve gravar nada ao iniciar. Um script novo em `scripts/` não entra no parse; ele é ferramenta, não jogo. Testes de cena são mais lentos e frágeis: no máximo um por mecânica, com asserções por faixa.
+## Consequences
+One Godot startup for all the scripts. The autoloads' `_ready` run during the parse: an autoload must not write anything on startup. A new script in `scripts/` does not enter the parse; it is a tool, not the game. Scene tests are slower and more fragile: at most one per mechanic, with range assertions.

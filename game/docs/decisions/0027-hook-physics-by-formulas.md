@@ -1,21 +1,21 @@
-# 0027 — Física do anzol por fórmulas, sem alcance máximo
+# 0027 — Hook physics by formulas, without a maximum range
 
-- **Data**: 2026-12
-- **Status**: aceita; a faixa de velocidade do lançamento foi substituída pela decisão 0029; substitui, na decisão 0026, a física do anzol na água (mola e arrasto linear), o alcance máximo do lançamento e o cancelamento ao primeiro toque no barco
+- **Date**: 2026-12
+- **Status**: accepted; the cast's speed range was superseded by decision 0029; supersedes, in decision 0026, the hook's physics in the water (spring and linear drag), the cast's maximum range and the cancellation on the first touch on the boat
 
-## Contexto
-O anzol da decisão 0026 usava uma mola e um arrasto linear na água, um alcance máximo de 32 m (que dava a razão da espera pela mordida) e cancelava o lançamento ao primeiro toque em qualquer coisa do barco. O jogador pediu que o anzol possa ser lançado para qualquer lado, que a distância seja só onde ele cai na água (a força do medidor não conta), que não haja limite de alcance e que o comportamento use fórmulas de verdade.
+## Context
+The hook of decision 0026 used a spring and a linear drag in the water, a maximum range of 32 m (which gave the ratio for the wait for the bite) and cancelled the cast on the first touch on anything of the boat. The player asked that the hook can be cast in any direction, that the distance be only where it lands in the water (the meter's power does not count), that there be no range limit and that the behavior use real formulas.
 
-## Decisão
-- **Fórmulas em `HookRules`**: o anzol é uma esfera (a boia, raio 0,08 m, massa 0,2 kg). No ar, arrasto quadrático, ½·ρ·Cd·A·v². Na água, empuxo de Arquimedes sobre o volume da calota submersa e arrasto quadrático sobre a área submersa (lateral na horizontal, o círculo da linha d'água na vertical). Densidades de 1,2 kg/m³ (ar) e 1025 kg/m³ (mar), Cd de 0,47 (esfera). O coeficiente de arrasto da água não é ajustado: com a densidade real o anzol perde quase toda a velocidade em poucos centímetros, como uma boia de verdade.
-- **Arrasto integrado de forma implícita**, v / (1 + c·|v|·dt): na água o coeficiente chega a dezenas de 1/m e o passo explícito instabilizaria.
-- **Sem alcance máximo**: a distância sai da velocidade (de 20 a 40 m/s no medidor), do ângulo fixo de 30°, da gravidade e do arrasto do ar. O `continuous_cd` evita que o anzol rápido atravesse a amurada de 0,15 m.
-- **Espera pela mordida pela distância real**: multiplicador 1 / (1 + d / d½), com d½ = 30 m e piso de 0,2, sobre a distância horizontal entre o jogador e o ponto em que o anzol tocou a água. A força do medidor só define a velocidade de saída.
-- **Cancelamento só ao assentar no barco**: bater em algo do barco não cancela; o anzol quica e segue caindo. O lançamento só é perdido se o anzol ficar em contato com o barco e parado (menos de 0,5 m/s) por 0,6 s sem ter achado o mar, ou se não pousar em 10 s.
+## Decision
+- **Formulas in `HookRules`**: the hook is a sphere (the bobber, radius 0.08 m, mass 0.2 kg). In the air, quadratic drag, ½·ρ·Cd·A·v². In the water, Archimedes' buoyancy over the volume of the submerged cap and quadratic drag over the submerged area (the side in the horizontal, the waterline circle in the vertical). Densities of 1.2 kg/m³ (air) and 1025 kg/m³ (sea), Cd of 0.47 (sphere). The water's drag coefficient is not tuned: with the real density the hook loses almost all its speed within a few centimeters, like a real bobber.
+- **Drag integrated implicitly**, v / (1 + c·|v|·dt): in the water the coefficient reaches dozens of 1/m and the explicit step would become unstable.
+- **No maximum range**: the distance comes from the speed (20 to 40 m/s on the meter), the fixed 30° angle, gravity and the air drag. `continuous_cd` keeps the fast hook from going through the 0.15 m railing.
+- **Wait for the bite by the real distance**: multiplier 1 / (1 + d / d½), with d½ = 30 m and a floor of 0.2, over the horizontal distance between the player and the point where the hook touched the water. The meter's power only defines the exit speed.
+- **Cancellation only when settling on the boat**: hitting something of the boat does not cancel; the hook bounces and keeps falling. The cast is only lost if the hook stays in contact with the boat and still (less than 0.5 m/s) for 0.6 s without having found the sea, or if it does not land within 10 s.
 
-## Alternativas descartadas
-- **Coeficiente de arrasto da água ajustado para o anzol deslizar**: o anzol deslizaria uns metros, mas o comportamento deixaria de ser o das fórmulas; o jogador preferiu o correto.
-- **Cancelar o lançamento antes do voo se a mira não aponta para a água**: tira a graça do anzol físico e proíbe lançar para cima ou para o horizonte.
+## Alternatives discarded
+- **A water drag coefficient tuned so the hook glides**: the hook would glide a few meters, but the behavior would stop being the formulas'; the player preferred the correct one.
+- **Cancelling the cast before the flight if the crosshair does not point at the water**: takes the fun out of the physical hook and forbids casting up or toward the horizon.
 
-## Consequências
-Valores de game feel (velocidade máxima, `d½`, piso do multiplicador, força da mordida) são `@export` e se acertam jogando. Com a densidade real, a entrada na água é brusca e a boia assenta quase no ponto em que tocou. O alcance real satura com a velocidade por causa do arrasto do ar: 20 m/s dão uns 23 m e 40 m/s, uns 46 m, e dobrar a velocidade não dobra a distância.
+## Consequences
+Game feel values (maximum speed, `d½`, the multiplier's floor, the bite's force) are `@export` and are tuned by playing. With the real density, the entry into the water is abrupt and the bobber settles almost at the point where it touched. The real range saturates with speed because of the air drag: 20 m/s gives about 23 m and 40 m/s, about 46 m, and doubling the speed does not double the distance.

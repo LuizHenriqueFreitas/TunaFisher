@@ -1,25 +1,25 @@
-# 0024 — Tipo sempre explícito, sem inferência por `:=`
+# 0024 — Always an explicit type, without inference through `:=`
 
-- **Data**: 2026-11
-- **Status**: aceita (amplia 0001; vem da decisão 0012 do `godot-template`)
+- **Date**: 2026-11
+- **Status**: accepted (extends 0001; comes from the `godot-template`'s decision 0012)
 
-## Contexto
-A 0001 exige tipagem estática, e a convenção aceitava `:=` só com literal ou construtor à direita. A própria convenção se contradizia nos exemplos (`:= MAX_JUMPS`, `:= body as Enemy`), e nada a verificava: o projeto tinha 307 linhas com `:=` (105 no jogo e 202 nos testes), a maioria com `as`, chamada de função ou literal numérico.
+## Context
+0001 requires static typing, and the convention accepted `:=` only with a literal or a constructor on the right. The convention itself contradicted this in its examples (`:= MAX_JUMPS`, `:= body as Enemy`), and nothing checked it: the project had 307 lines with `:=` (105 in the game and 202 in the tests), most with `as`, a function call or a numeric literal.
 
-`:=` não enfraquece a tipagem: o tipo fica fixo na compilação. O problema é a clareza e uma armadilha:
-- com constante ou chamada de função à direita, o tipo só aparece para quem lê procurando a declaração, e muda sozinho se o retorno da função mudar;
-- `var speed := 200` vira `int`, e um `speed = 150.5` posterior compila e trunca para `150`.
+`:=` does not weaken the typing: the type is fixed at compile time. The problem is clarity and a trap:
+- with a constant or a function call on the right, the type only shows to whoever reads looking for the declaration, and changes on its own if the function's return changes;
+- `var speed := 200` becomes `int`, and a later `speed = 150.5` compiles and truncates to `150`.
 
-O desenvolvedor lê e revisa todo o código e quer tipagem explícita e forte em todo o projeto.
+The developer reads and reviews all the code and wants explicit, strong typing across the whole project.
 
-## Decisão
-- Nenhuma inferência de tipo: variáveis (locais, membros, `@onready`, lambdas), constantes, parâmetros com valor padrão e iteradores de `for` têm o tipo escrito à esquerda, inclusive em `test/`.
-- `project.godot` liga `gdscript/warnings/inferred_declaration=2` (aviso tratado como erro), ao lado do `untyped_declaration=2`. O parse do check reprova qualquer `:=` ou iterador de `for` inferido, e o editor marca o erro ao digitar. Os addons ficam de fora (`gdscript/warnings/exclude_addons`).
-- A migração trocou todas as ocorrências sem mudar comportamento, um commit por sistema.
+## Decision
+- No type inference: variables (locals, members, `@onready`, lambdas), constants, parameters with a default value and `for` iterators have the type written on the left, `test/` included.
+- `project.godot` turns on `gdscript/warnings/inferred_declaration=2` (warning treated as error), next to `untyped_declaration=2`. The check's parse fails any `:=` or inferred `for` iterator, and the editor marks the error while typing. The addons are left out (`gdscript/warnings/exclude_addons`).
+- The migration replaced every occurrence without changing behavior, one commit per system.
 
-## Alternativas descartadas
-- **`:=` só com o tipo escrito à direita (construtor ou `as`)**: o Godot não tem um aviso tão específico, e a regra dependeria só da revisão. A regra antiga, também só escrita, não era seguida.
-- **`:=` também com constante**: mantém o tipo escondido em vários casos.
+## Alternatives discarded
+- **`:=` only with the type written on the right (constructor or `as`)**: Godot has no warning that specific, and the rule would depend only on review. The old rule, also only written, was not followed.
+- **`:=` also with a constant**: keeps the type hidden in several cases.
 
-## Consequências
-Código mais verboso onde o tipo já aparece à direita (`var timer: Timer = Timer.new()`), em troca de todo tipo visível na declaração e verificado pelo check. Mudar uma declaração dentro de uma função conta como função alterada para a revisão do `##` (decisão 0022).
+## Consequences
+More verbose code where the type already shows on the right (`var timer: Timer = Timer.new()`), in exchange for every type visible in the declaration and checked by the check. Changing a declaration inside a function counts as a changed function for the `##` review (decision 0022).

@@ -1,23 +1,23 @@
-# 0026 — Anzol físico, linha simulada e puxada por QTEs de roda
+# 0026 — Physical hook, simulated line and reel through wheel QTEs
 
-- **Data**: 2026-12
-- **Status**: aceita; a física do anzol, o alcance máximo e o cancelamento por toque foram substituídos pela decisão 0027
+- **Date**: 2026-12
+- **Status**: accepted; the hook physics, the maximum range and the cancellation on touch were superseded by decision 0027
 
-## Contexto
-A pesca do MVP lançava a boia no ponto da água que a mira acertava, tinha uma boia que só seguia a altura da água e um minijogo de barra ("segure para o peixe ficar dentro da barra"). O lote V1 pós-MVP pede um lançamento com força, um anzol e uma linha com física de verdade e uma puxada em que o jogador quase não faz nada, interrompida por QTEs que dependem do nível do peixe.
+## Context
+The MVP's fishing threw the bobber to the point of the water the crosshair hit, had a bobber that only followed the water's height and a bar minigame ("hold so the fish stays inside the bar"). The post-MVP V1 batch asks for a cast with power, a hook and a line with real physics and a reel in which the player does almost nothing, interrupted by QTEs that depend on the fish's level.
 
-## Decisão
-- **Lançamento por medidor de força**: o primeiro clique abre um medidor que sobe e desce; o segundo trava a força. A força define só a velocidade do anzol; o ângulo é fixo (30°) e olhar para cima ou para baixo não muda o arco. A distância alcançada encurta a espera pela mordida.
-- **Anzol como `RigidBody3D`** (`FishingHook`), com as contas em funções puras (`HookRules`): gravidade do motor, colisão com o barco, mola e arrasto na água e limite da linha. A altura da água vem de um raio na camada `water`, como já fazia a boia, então acompanha as ondas e o balanço.
-- **Linha como corda de Verlet pura** (`RopeSimulation`), só visual: presa na ponta da vara e no anzol, com piso na altura do mar. Quem limita o anzol é a mola da linha em `HookRules`, não a corda.
-- **Puxada por QTEs de roda** (`FishingFight`, `SkillCheck`, `FightRules`): sem mensagem de fisgada; a vara recua, a câmera gira até o anzol (`MouseLook.turn_towards`) e fica livre. O jogador espera, e surgem QTEs em que clica quando o marcador está na zona. Nível do peixe define quantidade, velocidade e tamanho da zona; o poder de pesca aumenta a zona.
-- **Vitória e derrota**: o peixe escapa assim que os erros passam os acertos; resolvidos todos os QTEs sem isso, é pescado. Errar o primeiro QTE sempre perde o peixe.
-- O minijogo de barra (`FishingMinigame`, `FishingMinigameView`) e a `Bobber` saem, junto com `swim_speed` e `direction_changes_per_second` do `FishData`.
+## Decision
+- **Cast by power meter**: the first click opens a meter that rises and falls; the second locks the power. The power only defines the hook's speed; the angle is fixed (30°) and looking up or down does not change the arc. The distance reached shortens the wait for the bite.
+- **The hook as a `RigidBody3D`** (`FishingHook`), with the math in pure functions (`HookRules`): engine gravity, collision with the boat, spring and drag in the water and the line's limit. The water's height comes from a ray on the `water` layer, as the bobber already did, so it follows the waves and the sway.
+- **The line as a pure Verlet rope** (`RopeSimulation`), visual only: pinned at the rod's tip and at the hook, with a floor at the sea's height. What limits the hook is the line's spring in `HookRules`, not the rope.
+- **Reel through wheel QTEs** (`FishingFight`, `SkillCheck`, `FightRules`): no hook set message; the rod pulls back, the camera turns to the hook (`MouseLook.turn_towards`) and is free. The player waits, and QTEs show up in which they click when the marker is in the zone. The fish's level defines the number, the speed and the size of the zone; the fishing power enlarges the zone.
+- **Win and loss**: the fish escapes as soon as the misses exceed the hits; with all QTEs resolved without that, it is caught. Missing the first QTE always loses the fish.
+- The bar minigame (`FishingMinigame`, `FishingMinigameView`) and the `Bobber` leave, together with `swim_speed` and `direction_changes_per_second` from `FishData`.
 
-## Alternativas descartadas
-- **Anzol com integrador manual, sem `RigidBody3D`**: mais previsível, mas perde a colisão com o convés e a cabine que o Jolt dá de graça.
-- **Corda como cadeia de `RigidBody3D` com juntas**: física "real" da corda, mas instável e cara; a corda de Verlet pura é estável e testável.
-- **Manter o minijogo de barra e somar os QTEs**: a puxada ficaria longa e com dois sistemas de dificuldade para ajustar.
+## Alternatives discarded
+- **A hook with a manual integrator, without `RigidBody3D`**: more predictable, but it loses the collision with the deck and the cabin that Jolt gives for free.
+- **The rope as a chain of `RigidBody3D` with joints**: "real" rope physics, but unstable and expensive; the pure Verlet rope is stable and testable.
+- **Keeping the bar minigame and adding the QTEs**: the reel would be long and have two difficulty systems to tune.
 
-## Consequências
-Tudo o que é regra ficou em classes puras testadas (`CastMeter`, `CastRules`, `HookRules`, `RopeSimulation`, `SkillCheck`, `FightRules`, `FishingFight`), e os nós só leem o mundo e aplicam o resultado. Valores de game feel (força, alcance, ritmo dos QTEs, zona de acerto) são constantes e `@export` e só se acertam jogando. A corda de Verlet cede um pouco mesmo esticada (o relaxamento iterativo não é perfeito). A regra "erros nunca passam acertos" faz o primeiro QTE valer o peixe; se isso ficar duro demais, o ajuste é em `FishingFight._resolve_check`.
+## Consequences
+Everything that is a rule ended up in tested pure classes (`CastMeter`, `CastRules`, `HookRules`, `RopeSimulation`, `SkillCheck`, `FightRules`, `FishingFight`), and the nodes only read the world and apply the result. Game feel values (power, range, rhythm of the QTEs, hit zone) are constants and `@export` and can only be tuned by playing. The Verlet rope gives a little even when taut (the iterative relaxation is not perfect). The rule "misses never exceed hits" makes the first QTE worth the fish; if that turns out too hard, the adjustment is in `FishingFight._resolve_check`.

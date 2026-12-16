@@ -1,21 +1,21 @@
-# 0028 — Movimento do jogador no modelo do Source, com os valores do Half-Life 2
+# 0028 — Player movement in the Source model, with Half-Life 2's values
 
-- **Data**: 2026-12
-- **Status**: aceita
+- **Date**: 2026-12
+- **Status**: accepted
 
-## Contexto
-O movimento aproximava a velocidade do alvo em linha reta (aceleração de 20 m/s² e frenagem de 25 m/s²), com controle total no ar e a gravidade do projeto (9,8 m/s²). Jogando, a troca de direção pareceu lenta (inverter levava 0,35 s), o pulo pareceu flutuante e agachar no ar derrubava a câmera. O desenvolvedor pediu valores de um jogo já validado, para não calibrar no tentativa e erro.
+## Context
+The movement approached the target speed linearly (acceleration of 20 m/s² and braking of 25 m/s²), with full control in the air and the project's gravity (9.8 m/s²). When playing, the change of direction felt slow (reversing took 0.35 s), the jump felt floaty and crouching in the air dropped the camera. The developer asked for values from an already validated game, so as not to calibrate by trial and error.
 
-## Decisão
-- **Modelo do motor Source** em `MovementRules`: no chão, atrito (perde `friction` × a velocidade por segundo, nunca menos que `friction` × `stop_speed`) e depois aceleração proporcional à velocidade desejada, sem passar dela na direção do input; no ar, sem atrito, e o input só leva a velocidade na própria direção até `air_speed_cap`.
-- **Valores do Half-Life 2**, convertidos com 1 unidade = 1 polegada (a conversão da Valve): gravidade 15,24 m/s² (`sv_gravity` 600), pulo de 0,53 m (21 polegadas; sai a 4,03 m/s), `sv_accelerate` 10, `sv_friction` 4, `sv_stopspeed` 2,54 m/s, `sv_airaccelerate` 10 e limite no ar de 0,76 m/s (30 unidades). Todos são `@export` do `Player`.
-- **Gravidade própria do jogador**: a do projeto continua 9,8, porque ela move o anzol e os demais corpos.
-- **Velocidades nossas**: caminhada de 3,5 m/s e corrida ×1,6, perto das do Half-Life 2 (3,8 m/s e ×1,68), e agachado ×0,5.
-- **Postura travada no ar**: não agacha nem levanta fora do chão; quem segura o agachar agacha ao pousar.
+## Decision
+- **The Source engine's model** in `MovementRules`: on the ground, friction (loses `friction` × the speed per second, never less than `friction` × `stop_speed`) and then acceleration proportional to the desired speed, without exceeding it in the input's direction; in the air, no friction, and the input only takes the velocity in its own direction up to `air_speed_cap`.
+- **Half-Life 2's values**, converted with 1 unit = 1 inch (Valve's conversion): gravity 15.24 m/s² (`sv_gravity` 600), a 0.53 m jump (21 inches; leaves at 4.03 m/s), `sv_accelerate` 10, `sv_friction` 4, `sv_stopspeed` 2.54 m/s, `sv_airaccelerate` 10 and an air limit of 0.76 m/s (30 units). All of them are `@export` on the `Player`.
+- **The player's own gravity**: the project's stays at 9.8, because it moves the hook and the other bodies.
+- **Our own speeds**: walking at 3.5 m/s and sprint ×1.6, close to Half-Life 2's (3.8 m/s and ×1.68), and crouched ×0.5.
+- **Stance locked in the air**: it neither crouches nor stands up off the ground; whoever holds crouch crouches on landing.
 
-## Alternativas descartadas
-- **Valores do CS:GO**: convertidos, andam a 6,3 m/s e pulam 1,45 m, o que passaria da amurada de 1,1 m e jogaria o jogador no mar.
-- **Agachar no ar do Source (encolhe as pernas)**: os pés subiriam a cerca de 1,23 m, acima da amurada.
+## Alternatives discarded
+- **CS:GO's values**: converted, they walk at 6.3 m/s and jump 1.45 m, which would clear the 1.1 m railing and throw the player into the sea.
+- **Source's crouch in the air (tucks the legs)**: the feet would rise to about 1.23 m, above the railing.
 
-## Consequências
-Inverter a direção leva cerca de 0,17 s, mas parar ao soltar as teclas leva cerca de 0,33 s (antes, 0,14 s): é o deslize curto do Half-Life 2. Se incomodar, `friction` maior encurta a parada. No ar, puxar para trás freia o embalo, mas não ganha velocidade nova. O pulo sobe 0,53 m e dura 0,53 s.
+## Consequences
+Reversing direction takes about 0.17 s, but stopping when releasing the keys takes about 0.33 s (before, 0.14 s): it is Half-Life 2's short slide. If it bothers, a higher `friction` shortens the stop. In the air, pulling back brakes the momentum, but gains no new speed. The jump rises 0.53 m and lasts 0.53 s.

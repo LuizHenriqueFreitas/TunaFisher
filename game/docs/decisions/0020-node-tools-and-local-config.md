@@ -1,26 +1,26 @@
-# 0020 — Ferramentas em Node e configuração local, para Windows e Linux
+# 0020 — Node tools and local configuration, for Windows and Linux
 
-- **Data**: 2026-11
-- **Status**: aceita (atualiza as ferramentas citadas em 0002 e 0018)
+- **Date**: 2026-11
+- **Status**: accepted (updates the tools cited in 0002 and 0018)
 
-## Contexto
-O projeto deve aceitar colaboradores em Windows e Linux. Todo o ferramental assumia Windows PowerShell 5.1: o hook e os comandos chamavam `powershell`, que não existe no Linux; o `.mcp.json` usava `cmd /c npx`; os scripts filtravam caminhos com `\` e chamavam o `runtest.cmd`. Além disso, o caminho do Godot desta máquina estava escrito no `.code-workspace` versionado, e não havia `.gitattributes` nem versão fixa do gdtoolkit.
+## Context
+The project must accept contributors on Windows and Linux. All the tooling assumed Windows PowerShell 5.1: the hook and the commands called `powershell`, which does not exist on Linux; `.mcp.json` used `cmd /c npx`; the scripts filtered paths with `\` and called `runtest.cmd`. Besides, this machine's Godot path was written in the tracked `.code-workspace`, and there was no `.gitattributes` or pinned gdtoolkit version.
 
-## Decisão
-- **Ferramentas em Node** (mínimo 18, só módulos nativos, sem `npm install`): `scripts/check.mjs`, `check-godot-version.mjs`, `check-doc-review.mjs`, `mcp-godot.mjs` e as regras em `scripts/lib/`. O comando `node` tem o mesmo nome em Windows e Linux, e o Node já era exigido pelo MCP do Godot. As etapas e as regras do check não mudam (0018); mudam os comandos: `node scripts/check.mjs [--fix] [--fast]`.
-- **Configuração local em `.env`** (ignorado pelo git; modelo versionado em `.env.example`): `GODOT_PATH`. Uma variável de ambiente com o mesmo nome vale mais que o `.env`. Hook, check e MCP leem o mesmo valor. Nenhum caminho de máquina vai para arquivo versionado: o caminho do Godot no VS Code fica nas configurações de usuário de cada pessoa (`godotTools.editorPath.godot4`).
-- **Hook e MCP multiplataforma**: o hook chama `node "${CLAUDE_PROJECT_DIR}/scripts/check-godot-version.mjs"` (no Windows ele roda no Git Bash); o `.mcp.json` chama `node scripts/mcp-godot.mjs`, que carrega o `.env` e inicia o `npx` com shell só no Windows.
-- **`.gitattributes`** na raiz do repositório: texto guardado com LF; `.sh` sempre LF e `.cmd`/`.bat` sempre CRLF.
-- **gdtoolkit com versão exata** em `requirements.txt`; o check avisa quando a versão instalada é outra.
-- **Godot 4.7.x de qualquer fonte** (Steam, site oficial): o check compara só a versão (0002). No Linux, `GODOT_PATH` aponta para o executável baixado do site; o Godot via Flatpak não serve, porque não é um arquivo executável.
-- `rendering_device/driver.windows="d3d12"` continua no `project.godot` (ver alternativas).
+## Decision
+- **Node tools** (minimum 18, built-in modules only, no `npm install`): `scripts/check.mjs`, `check-godot-version.mjs`, `check-doc-review.mjs`, `mcp-godot.mjs` and the rules in `scripts/lib/`. The `node` command has the same name on Windows and Linux, and Node was already required by the Godot MCP. The check's steps and rules do not change (0018); the commands do: `node scripts/check.mjs [--fix] [--fast]`.
+- **Local configuration in `.env`** (ignored by git; template tracked in `.env.example`): `GODOT_PATH`. An environment variable with the same name takes precedence over `.env`. Hook, check and MCP read the same value. No machine path goes into a tracked file: the Godot path in VS Code lives in each person's user settings (`godotTools.editorPath.godot4`).
+- **Cross-platform hook and MCP**: the hook calls `node "${CLAUDE_PROJECT_DIR}/scripts/check-godot-version.mjs"` (on Windows it runs in Git Bash); `.mcp.json` calls `node scripts/mcp-godot.mjs`, which loads `.env` and starts `npx` with a shell only on Windows.
+- **`.gitattributes`** at the repository root: text stored with LF; `.sh` always LF and `.cmd`/`.bat` always CRLF.
+- **gdtoolkit with an exact version** in `requirements.txt`; the check warns when the installed version is a different one.
+- **Godot 4.7.x from any source** (Steam, official site): the check compares only the version (0002). On Linux, `GODOT_PATH` points to the executable downloaded from the site; Godot through Flatpak does not work, because it is not an executable file.
+- `rendering_device/driver.windows="d3d12"` stays in `project.godot` (see the alternatives).
 
-Validado no Windows (Godot 4.7.2 da Steam) e no Linux (Ubuntu 24.04 no WSL, Godot 4.7.2 oficial): check completo, a bateria de sabotagens, o hook chamado de outra pasta e o MCP respondendo pelo script de partida.
+Validated on Windows (Godot 4.7.2 from Steam) and on Linux (Ubuntu 24.04 in WSL, official Godot 4.7.2): full check, the battery of sabotages, the hook called from another folder and the MCP answering through the launch script.
 
-## Alternativas descartadas
-- **PowerShell 7 (`pwsh`) em todos os sistemas**: obrigaria todos, inclusive no Windows, a instalar o `pwsh`; o Node já estava em todas as máquinas.
-- **Scripts em Python** (já exigido pelo gdtoolkit): o comando muda entre sistemas (`python` no Windows, `python3` no Linux), o que quebra o hook e o `.mcp.json` versionados.
-- **D3D12 só nesta máquina, via `override.cfg` ignorado pelo git**: testado; quando o editor salva as configurações do projeto, o valor do `override.cfg` é gravado de volta no `project.godot` e vazaria no próximo commit. O D3D12 fica para todos: só afeta Windows com os renderizadores Forward+ e Mobile, e é bem suportado nas placas atuais.
+## Alternatives discarded
+- **PowerShell 7 (`pwsh`) on every system**: it would force everyone, Windows included, to install `pwsh`; Node was already on every machine.
+- **Python scripts** (already required by gdtoolkit): the command changes between systems (`python` on Windows, `python3` on Linux), which breaks the tracked hook and `.mcp.json`.
+- **D3D12 only on this machine, through an `override.cfg` ignored by git**: tested; when the editor saves the project settings, the value from `override.cfg` is written back into `project.godot` and would leak in the next commit. D3D12 stays for everyone: it only affects Windows with the Forward+ and Mobile renderers, and it is well supported on current cards.
 
-## Consequências
-Pré-requisitos iguais nos dois sistemas: Godot 4.7.x, Node 18+, Python com o gdtoolkit fixado e Git. No Linux, o `pip install` global costuma ser bloqueado (PEP 668); o README mostra a instalação por usuário. Comandos e instruções passam a citar `node scripts/...`. Os textos das decisões 0002 e 0018 ainda citam os scripts `.ps1` antigos; vale o nome atual registrado aqui.
+## Consequences
+The same prerequisites on both systems: Godot 4.7.x, Node 18+, Python with the pinned gdtoolkit and Git. On Linux, the global `pip install` is usually blocked (PEP 668); the README shows the per-user install. Commands and instructions now cite `node scripts/...`. The texts of decisions 0002 and 0018 still cite the old `.ps1` scripts; the current name recorded here is the one that holds.
