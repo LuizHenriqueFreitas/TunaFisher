@@ -12,7 +12,7 @@ Um `##` só ajuda se acompanha a função: quando o corpo muda e o texto fica co
 - **Toda função do jogo tem `##` na linha logo acima**, pública ou privada, virtual ou handler de sinal. Ficam de fora `test/` (os testes já se descrevem pelo nome `test_<comportamento>`), `addons/` e `.godot/`.
 - O `##` é uma linha com o contrato: o que a função faz ou garante, no presente, sem repetir o nome. Regra não óbvia, efeito colateral ou valor devolvido em casos de borda entram em mais linhas. O `#` continua para o **porquê** (regra de design, contorno de bug, valor não óbvio) e fica dentro do corpo.
 - **Função alterada tem o `##` revisado.** O check compara com o `HEAD`: se a assinatura ou o corpo mudou e o `##` não, ele reprova e lista a função. Quem alterou atualiza o texto ou, se ele continua correto, confirma com `node scripts/check-doc-review.mjs --reviewed "arquivo::funcao"`. A confirmação vale para aquele corpo (hash em `.doc-review`, ignorado pelo git); mexer de novo na função a invalida.
-- A etapa fica ligada por `documentacaoDasFuncoes` em `scripts/check.config.json`, depois de a migração das funções existentes ter sido concluída, sistema por sistema.
+- A etapa fica ligada por `functionDocs` em `scripts/check.config.json`, depois de a migração das funções existentes ter sido concluída, sistema por sistema.
 
 ## Alternativas descartadas
 - **`##` só em métodos públicos** (a regra antiga): os handlers e as funções privadas concentram a lógica de cena, e é onde a revisão mais precisa do contrato.

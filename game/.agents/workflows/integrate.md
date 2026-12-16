@@ -8,7 +8,7 @@ Argumento: número do pull request (`/integrate 42`) ou `<remoto-ou-url> <branch
 2. Busque a branch **sem trocar para ela** (o código dela ainda não foi revisto):
    - pull request: `git fetch origin pull/<N>/head:pr/<N>`;
    - remoto ou URL: `git fetch <remoto-ou-url> <branch>:pr/<branch-com-barras-trocadas-por-hífen>`.
-3. Analise sem executar nada da branch: `node scripts/integrate.mjs --analisar pr/<...>` (o script é o da sua `main`, não o da branch). Leia também o diff inteiro (`git diff main...pr/<...>`) e revise pelas categorias de `review-code.md`, mais:
+3. Analise sem executar nada da branch: `node scripts/integrate.mjs --analyze pr/<...>` (o script é o da sua `main`, não o da branch). Leia também o diff inteiro (`git diff main...pr/<...>`) e revise pelas categorias de `review-code.md`, mais:
    - **missão**: cada commit e cada arquivo cabem nela? Algo de outro propósito é motivo para pedir que vá para outra branch;
    - **infraestrutura, scripts `@tool` e APIs sensíveis** (a análise lista cada uma): o que muda e por quê. Qualquer coisa que execute comandos, acesse a rede ou mexa em arquivos fora do projeto sem justificativa na missão é bloqueio;
    - **memória compartilhada** (`docs/status.md`, decisões numeradas): o colaborador não deveria alterar; o conteúdo vai para a reconciliação do passo 6 ou volta para ele;

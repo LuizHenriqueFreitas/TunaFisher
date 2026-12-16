@@ -45,7 +45,7 @@ Se `python` abrir a Microsoft Store em vez de rodar, use `py` no lugar dele (é 
 
 ```powershell
 node scripts/setup.mjs                              # diagnóstico: mostra o que falta
-node scripts/setup.mjs --papel colaborador
+node scripts/setup.mjs --role contributor
 node scripts/setup.mjs --upstream <url-do-repositorio-original>
 node scripts/setup.mjs --godot "C:\Godot\Godot_v4.7.2-stable_win64.exe"
 git fetch upstream
@@ -144,7 +144,7 @@ Pode rodar quantas vezes precisar: o que já foi feito é mantido (Enter mantém
 
 | Mensagem | O que fazer |
 |---|---|
-| `não está no papel colaborador` | `node scripts/setup.mjs --papel colaborador` |
+| `não está no papel colaborador` | `node scripts/setup.mjs --role contributor` |
 | `falta o remoto upstream` | `node scripts/setup.mjs --upstream <url-do-original>` |
 | `há mudanças sem commit` | faça o commit (seção 3) ou descarte com `git restore <arquivo>` |
 | `GODOT_PATH não definido` | `node scripts/setup.mjs --godot "<caminho>"` |

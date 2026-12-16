@@ -1,6 +1,6 @@
-// Regras de documentação das funções (docs/decisions/*-docs-on-every-function.md):
-// - checkDocs: toda função do jogo tem ## logo acima dela;
-// - checkDocReview: função alterada em relação ao HEAD tem o ## alterado ou confirmado.
+// Function documentation rules (docs/decisions/*-docs-on-every-function.md):
+// - checkDocs: every game function has a ## right above it;
+// - checkDocReview: a function changed against HEAD has its ## changed or confirmed.
 import { createHash } from "node:crypto";
 import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -9,11 +9,11 @@ import { listGdFiles, projectRoot, readLines, run } from "./common.mjs";
 const FUNC_PATTERN = /^(\s*)(?:static\s+)?func\s+(\w+)/;
 const DOC_PATTERN = /^\s*##/;
 const HUNK_PATTERN = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/;
-// Pastas fora da regra: testes já se descrevem pelo nome test_<comportamento>.
+// Folders outside the rule: tests already describe themselves by the name test_<behavior>.
 const EXCLUDED = /^(addons|\.godot|test)\//;
 const REVIEW_FILE = ".doc-review";
 
-/** Devolve { ok, lines } com as funções sem ## logo acima, fora de test/ e addons/. */
+/** Returns { ok, lines } with the functions without a ## right above, outside test/ and addons/. */
 export function checkDocs(root = projectRoot) {
     const missing = [];
     for (const path of listGdFiles(root, ["test/"])) {
@@ -25,17 +25,17 @@ export function checkDocs(root = projectRoot) {
         });
     }
     if (missing.length > 0) {
-        return { ok: false, lines: [`Funções sem ## logo acima (${missing.length}):`, ...missing] };
+        return { ok: false, lines: [`Functions without a ## right above (${missing.length}):`, ...missing] };
     }
-    return { ok: true, lines: ["Toda função do jogo tem ##."] };
+    return { ok: true, lines: ["Every game function has a ##."] };
 }
 
 const indentOf = (line) => line.length - line.trimStart().length;
 const countOf = (line, char) => line.split(char).length - 1;
 
 /**
- * Linhas do arquivo atual (1 = primeira) tocadas pelo diff com o HEAD. Uma remoção marca a
- * linha que ficou logo antes dela, para contar como mudança da função onde aconteceu.
+ * Lines of the current file (1 = first) touched by the diff against HEAD. A removal marks the
+ * line right before it, so it counts as a change to the function where it happened.
  */
 function changedLines(root, path) {
     const changed = new Set();
@@ -61,7 +61,7 @@ function changedLines(root, path) {
 const bodyHash = (lines) =>
     createHash("sha256").update(lines.join("\n"), "utf8").digest("hex").toUpperCase();
 
-/** Funções de um arquivo versionado cuja assinatura ou corpo mudou e cujo ## não mudou. */
+/** Functions of a tracked file whose signature or body changed and whose ## did not. */
 function pendingFunctions(root, path) {
     const result = [];
     const changed = changedLines(root, path);
@@ -75,8 +75,8 @@ function pendingFunctions(root, path) {
             continue;
         }
         const indent = indentOf(lines[i]);
-        // A assinatura pode ocupar várias linhas: o `) -> T:` final tem a indentação do `func`
-        // e, sem pular até ele, o corpo seria lido como vazio.
+        // The signature can span several lines: the final `) -> T:` has the `func` indentation
+        // and, without skipping to it, the body would be read as empty.
         let signatureEnd = i;
         let depth = 0;
         for (let j = i; j < lines.length; j++) {
@@ -86,7 +86,7 @@ function pendingFunctions(root, path) {
                 break;
             }
         }
-        // O corpo vai até a próxima linha não vazia com indentação igual ou menor.
+        // The body runs until the next non-empty line with equal or smaller indentation.
         let bodyEnd = signatureEnd;
         for (let j = signatureEnd + 1; j < lines.length; j++) {
             if (lines[j].trim() === "") {
@@ -122,10 +122,10 @@ function pendingFunctions(root, path) {
 }
 
 /**
- * Devolve { ok, lines }. `reviewed` são chaves "<arquivo>::<função>" cujo ## foi revisado e
- * continua correto: o hash do corpo atual vai para .doc-review (ignorado pelo git), e mexer
- * de novo na função invalida a confirmação. Arquivos novos ficam de fora: o ## deles já é
- * exigido por checkDocs.
+ * Returns { ok, lines }. `reviewed` are "<file>::<function>" keys whose ## was reviewed and is
+ * still correct: the hash of the current body goes to .doc-review (ignored by git), and touching
+ * the function again voids the confirmation. New files are left out: checkDocs already requires
+ * their ##.
  */
 export function checkDocReview(root = projectRoot, reviewed = []) {
     const keys = reviewed
@@ -161,7 +161,7 @@ export function checkDocReview(root = projectRoot, reviewed = []) {
         }
     }
 
-    // Só ficam as confirmações que ainda valem para o diff atual.
+    // Only the confirmations that still hold for the current diff are kept.
     const stillValid = [];
     const unreviewed = [];
     const reviewedNow = [];
@@ -182,17 +182,17 @@ export function checkDocReview(root = projectRoot, reviewed = []) {
 
     const lines = [];
     if (invalid.length > 0) {
-        lines.push(`Não são funções alteradas com o ## pendente: ${invalid.join(", ")}`);
+        lines.push(`Not changed functions with a pending ##: ${invalid.join(", ")}`);
     }
     if (unreviewed.length > 0) {
-        lines.push(`Funções alteradas com o ## sem revisão (${unreviewed.length}):`);
+        lines.push(`Changed functions with an unreviewed ## (${unreviewed.length}):`);
         for (const fn of unreviewed) {
-            lines.push(`  ${fn.key} (linha ${fn.line})`);
+            lines.push(`  ${fn.key} (line ${fn.line})`);
             for (const docLine of fn.doc) {
                 lines.push(`      ${docLine.trim()}`);
             }
         }
-        lines.push("Atualize o ## ou, se ele continua correto, confirme com:");
+        lines.push("Update the ## or, if it is still correct, confirm it with:");
         const pendingKeys = [...new Set(unreviewed.map((fn) => fn.key))].sort().join(",");
         lines.push(`  node scripts/check-doc-review.mjs --reviewed "${pendingKeys}"`);
     }
@@ -200,8 +200,8 @@ export function checkDocReview(root = projectRoot, reviewed = []) {
         return { ok: false, lines };
     }
     if (reviewedNow.length > 0) {
-        lines.push(`## confirmados sem mudança: ${[...new Set(reviewedNow)].sort().join(", ")}`);
+        lines.push(`## confirmed unchanged: ${[...new Set(reviewedNow)].sort().join(", ")}`);
     }
-    lines.push("Toda função alterada tem o ## revisado.");
+    lines.push("Every changed function has its ## reviewed.");
     return { ok: true, lines };
 }

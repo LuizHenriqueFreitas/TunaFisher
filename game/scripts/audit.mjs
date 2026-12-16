@@ -1,27 +1,27 @@
-// Prepara a auditoria de comentários, duplicação e código morto por fluxo (decisão 0023). Não
-// julga nada: monta o mapa fluxo -> scripts a partir das notas de docs/systems/, o índice de
-// todas as funções do jogo e os candidatos a código morto, para os revisores do passo de
-// auditoria de .agents/workflows/review-code.md lerem.
+// Prepares the audit of comments, duplication and dead code by flow (decision 0023). It judges
+// nothing: it builds the flow -> scripts map from the notes in docs/systems/, the index of every
+// game function and the dead code candidates, for the reviewers of the audit step of
+// .agents/workflows/review-code.md to read.
 //
-// Uso: node scripts/audit.mjs                         fluxos tocados pelo diff
-//      node scripts/audit.mjs --tudo                  todos os fluxos
-//      node scripts/audit.mjs --fluxo pesca,combate   fluxos escolhidos
-// Saída em .auditoria/ (ignorada pelo git): indice.md e fluxos/<fluxo>.md.
+// Usage: node scripts/audit.mjs                        flows touched by the diff
+//        node scripts/audit.mjs --all                  every flow
+//        node scripts/audit.mjs --flow fishing,combat  chosen flows
+// Output in .audit/ (ignored by git): index.md and flows/<flow>.md.
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { projectRoot, readLines, run, toProjectPath } from "./lib/common.mjs";
 
 const root = projectRoot;
-const OUT_DIR = ".auditoria";
+const OUT_DIR = ".audit";
 const SYSTEMS_DIR = "docs/systems";
-const ORPHANS = "sem-sistema";
-// Scripts sem nota por grupo do --tudo, para nenhum revisor receber o jogo inteiro.
+const ORPHANS = "no-system";
+// Scripts without a note per group in --all, so no reviewer gets the whole game.
 const ORPHAN_GROUP_SIZE = 12;
 const FUNC_PATTERN = /^(\s*)(?:static\s+)?func\s+(\w+)/;
 const DOC_PATTERN = /^\s*##/;
 const CITED_PATTERN = /`(?:res:\/\/)?([^`\s]+\.(?:gd|tscn|tres))`/g;
 const NAME_PATTERN = /[A-Za-z_]\w*/g;
-// Chamadas pelo motor, nunca pelo código do jogo: não contam como candidatas a código morto.
+// Called by the engine, never by game code: they do not count as dead code candidates.
 const ENGINE_CALLBACKS = new Set([
     "_init", "_static_init", "_ready", "_enter_tree", "_exit_tree", "_process", "_physics_process",
     "_input", "_unhandled_input", "_unhandled_key_input", "_shortcut_input", "_gui_input",
@@ -33,11 +33,11 @@ const ENGINE_CALLBACKS = new Set([
 ]);
 
 function fail(message) {
-    console.log(`ERRO: ${message}`);
+    console.log(`ERROR: ${message}`);
     process.exit(1);
 }
 
-/** Arquivos com uma das extensões, relativos à raiz, sem addons/ nem pastas ocultas. */
+/** Files with one of the extensions, relative to the root, without addons/ or hidden folders. */
 function listFiles(extensions) {
     const result = [];
     const walk = (dir) => {
@@ -59,7 +59,7 @@ function listFiles(extensions) {
     return result.sort();
 }
 
-/** A linha sem o comentário `#`, mantendo strings (call("nome") é uma referência). */
+/** The line without the `#` comment, keeping strings (call("name") is a reference). */
 function codeOf(line) {
     let quote = null;
     for (let i = 0; i < line.length; i++) {
@@ -81,7 +81,7 @@ function codeOf(line) {
 
 const indentOf = (line) => line.length - line.trimStart().length;
 
-/** Funções de um script: nome, linha, assinatura e o ## em uma linha. */
+/** Functions of a script: name, line, signature and the ## on one line. */
 function functionsOf(path) {
     const lines = readLines(join(root, path));
     const result = [];
@@ -114,14 +114,14 @@ function functionsOf(path) {
     return result;
 }
 
-/** Onde cada nome aparece fora da própria definição: nome -> lista de arquivos (com repetição). */
+/** Where each name appears outside its own definition: name -> list of files (with repeats). */
 function referencesOf(names, files) {
     const refs = new Map([...names].map((name) => [name, []]));
     for (const path of files) {
         const isScript = path.endsWith(".gd");
         for (const raw of readLines(join(root, path))) {
             let code = isScript ? codeOf(raw) : raw;
-            // A definição não é uma referência a si mesma.
+            // The definition is not a reference to itself.
             code = code.replace(FUNC_PATTERN, "$1");
             for (const token of code.match(NAME_PATTERN) ?? []) {
                 refs.get(token)?.push(path);
@@ -131,7 +131,7 @@ function referencesOf(names, files) {
     return refs;
 }
 
-/** Expande `pasta/{a,b}.tres` em `pasta/a.tres` e `pasta/b.tres`. */
+/** Expands `folder/{a,b}.tres` into `folder/a.tres` and `folder/b.tres`. */
 function expandBraces(token) {
     const match = token.match(/^(.*)\{([^}]+)\}(.*)$/);
     if (!match) {
@@ -140,7 +140,7 @@ function expandBraces(token) {
     return match[2].split(",").map((part) => `${match[1]}${part.trim()}${match[3]}`);
 }
 
-/** Scripts ligados a uma cena ou recurso por ext_resource. */
+/** Scripts linked to a scene or resource by ext_resource. */
 function scriptsOfResource(path) {
     const result = [];
     for (const line of readLines(join(root, path))) {
@@ -155,8 +155,8 @@ function scriptsOfResource(path) {
 }
 
 /**
- * Lê as notas de sistema. Cada nota é um fluxo; seus membros são os arquivos citados entre
- * crases (caminho completo ou só o final, ex.: `bobber.gd`) e os scripts das cenas citadas.
+ * Reads the system notes. Each note is a flow; its members are the files cited between
+ * backticks (full path or just the end, e.g. `bobber.gd`) and the scripts of the cited scenes.
  */
 function readSystems(allFiles) {
     const systems = new Map();
@@ -174,8 +174,8 @@ function readSystems(allFiles) {
         const text = readLines(join(root, note)).join("\n");
         for (const match of text.matchAll(CITED_PATTERN)) {
             for (const token of expandBraces(match[1])) {
-                // Padrões como `<inimigo>.tres`, `*_animations.tres` ou `level_0N.tscn` descrevem
-                // uma família de arquivos; os nomes reais são sempre snake_case minúsculo.
+                // Patterns like `<enemy>.tres`, `*_animations.tres` or `level_0N.tscn` describe a
+                // family of files; real names are always lowercase snake_case.
                 if (/[<>*]/.test(token) || /[A-Z]/.test(token.split("/").at(-1))) {
                     continue;
                 }
@@ -196,13 +196,13 @@ function readSystems(allFiles) {
     return { systems, broken };
 }
 
-/** Arquivos tocados pelo diff: mudanças locais, arquivos novos e commits ainda não enviados. */
+/** Files touched by the diff: local changes, new files and commits not yet pushed. */
 function changedFiles() {
     const commands = [
         ["-c", "core.quotepath=off", "diff", "--name-only", "--relative", "HEAD"],
         ["-c", "core.quotepath=off", "ls-files", "--others", "--exclude-standard"],
     ];
-    // Colaborador compara com a main original; dono, com a própria main no remoto.
+    // A contributor compares with the original main; the owner, with their own main on the remote.
     for (const base of ["upstream/main", "origin/main"]) {
         if (run("git", ["rev-parse", "--verify", "--quiet", base], { cwd: root }).status === 0) {
             commands.push(["-c", "core.quotepath=off", "diff", "--name-only", "--relative", `${base}...HEAD`]);
@@ -224,26 +224,26 @@ function changedFiles() {
     return result;
 }
 
-// ---- Argumentos
+// ---- Arguments
 
 const args = process.argv.slice(2);
 let mode = "diff";
 let requested = [];
 for (let i = 0; i < args.length; i++) {
-    if (args[i] === "--tudo") {
-        mode = "tudo";
-    } else if (args[i] === "--fluxo" && i + 1 < args.length) {
-        mode = "fluxo";
+    if (args[i] === "--all") {
+        mode = "all";
+    } else if (args[i] === "--flow" && i + 1 < args.length) {
+        mode = "flow";
         requested = args[++i].split(",").map((name) => name.trim()).filter((name) => name !== "");
     } else {
-        fail(`argumento desconhecido: ${args[i]}`);
+        fail(`unknown argument: ${args[i]}`);
     }
 }
 
-// ---- Mapa, índice e referências
+// ---- Map, index and references
 
 const allFiles = listFiles([".gd", ".tscn", ".tres"]);
-// scripts/ guarda as ferramentas do projeto (parse_check.gd), não código do jogo.
+// scripts/ holds the project's tools (parse_check.gd), not game code.
 const gameScripts = allFiles.filter((file) => file.endsWith(".gd") && !file.startsWith("test/") && !file.startsWith("scripts/"));
 const { systems, broken } = readSystems(allFiles);
 for (const system of systems.values()) {
@@ -266,23 +266,23 @@ for (const fn of functions) {
     const outsideTests = where.filter((file) => !file.startsWith("test/"));
     let reason = null;
     if (where.length === 0) {
-        reason = "nenhuma referência fora da definição";
+        reason = "no reference outside the definition";
     } else if (outsideTests.length === 0) {
-        reason = `referenciada só em testes (${[...new Set(where)].join(", ")})`;
+        reason = `referenced only in tests (${[...new Set(where)].join(", ")})`;
     }
     if (reason) {
         deadCandidates.set(`${fn.path}::${fn.name}`, { ...fn, reason });
     }
 }
 
-// ---- Fluxos escolhidos
+// ---- Chosen flows
 
 const selected = new Map();
 const addOrphanGroups = (scripts) => {
     if (scripts.length === 0) {
         return;
     }
-    // Grupos do mesmo tamanho: 15 scripts viram 8 + 7, não 12 + 3.
+    // Groups of the same size: 15 scripts become 8 + 7, not 12 + 3.
     const groups = Math.ceil(scripts.length / ORPHAN_GROUP_SIZE);
     const size = Math.ceil(scripts.length / groups);
     for (let g = 0; g < groups; g++) {
@@ -290,13 +290,13 @@ const addOrphanGroups = (scripts) => {
         selected.set(name, { note: null, scripts: scripts.slice(g * size, (g + 1) * size) });
     }
 };
-if (mode === "tudo") {
+if (mode === "all") {
     systems.forEach((system, name) => selected.set(name, system));
     addOrphanGroups(orphans);
-} else if (mode === "fluxo") {
+} else if (mode === "flow") {
     for (const name of requested) {
         if (!systems.has(name)) {
-            fail(`fluxo desconhecido: ${name}. Fluxos: ${[...systems.keys()].join(", ")}`);
+            fail(`unknown flow: ${name}. Flows: ${[...systems.keys()].join(", ")}`);
         }
         selected.set(name, systems.get(name));
     }
@@ -311,18 +311,18 @@ if (mode === "tudo") {
     addOrphanGroups(orphans.filter((script) => changed.has(script)));
 }
 
-// ---- Saída
+// ---- Output
 
 rmSync(join(root, OUT_DIR), { recursive: true, force: true });
-mkdirSync(join(root, OUT_DIR, "fluxos"), { recursive: true });
+mkdirSync(join(root, OUT_DIR, "flows"), { recursive: true });
 
 const index = [
-    "# Índice de funções",
+    "# Function index",
     "",
-    "Todas as funções do jogo (fora de `test/` e `addons/`): linha, assinatura e o `##` em uma linha.",
-    "Gerado por `node scripts/audit.mjs`; não edite.",
+    "Every game function (outside `test/` and `addons/`): line, signature and the `##` on one line.",
+    "Generated by `node scripts/audit.mjs`; do not edit.",
 ];
-// Map.groupBy só existe a partir do Node 21; o projeto aceita 18.
+// Map.groupBy only exists from Node 21 on; the project accepts 18.
 const byScript = new Map();
 for (const fn of functions) {
     if (!byScript.has(fn.path)) {
@@ -332,55 +332,55 @@ for (const fn of functions) {
 }
 for (const script of gameScripts) {
     const flows = flowsOfScript.get(script);
-    index.push("", `## ${script} (fluxos: ${flows.length > 0 ? flows.join(", ") : ORPHANS})`);
+    index.push("", `## ${script} (flows: ${flows.length > 0 ? flows.join(", ") : ORPHANS})`);
     for (const fn of byScript.get(script) ?? []) {
-        index.push(`- ${fn.line} \`${fn.signature}\` — ${fn.doc || "(sem ##)"}`);
+        index.push(`- ${fn.line} \`${fn.signature}\` — ${fn.doc || "(no ##)"}`);
     }
 }
-writeFileSync(join(root, OUT_DIR, "indice.md"), `${index.join("\n")}\n`, "utf8");
+writeFileSync(join(root, OUT_DIR, "index.md"), `${index.join("\n")}\n`, "utf8");
 
 const summary = [];
 for (const [name, flow] of selected) {
     const scripts = flow.scripts;
     const dead = [...deadCandidates.values()].filter((fn) => scripts.includes(fn.path));
-    const file = `${OUT_DIR}/fluxos/${name}.md`;
+    const file = `${OUT_DIR}/flows/${name}.md`;
     const text = [
-        `# Fluxo: ${name}`,
+        `# Flow: ${name}`,
         "",
-        `- Nota do sistema: ${flow.note ? `\`${flow.note}\`` : "nenhuma (scripts que nenhuma nota de `docs/systems/` cita)"}`,
-        `- Índice de todas as funções do jogo: \`${OUT_DIR}/indice.md\``,
+        `- System note: ${flow.note ? `\`${flow.note}\`` : "none (scripts no note in `docs/systems/` cites)"}`,
+        `- Index of every game function: \`${OUT_DIR}/index.md\``,
         "",
         "## Scripts",
         ...(scripts.length > 0
-            ? scripts.map((script) => `- \`${script}\` (${readLines(join(root, script)).length} linhas, ${(byScript.get(script) ?? []).length} funções)`)
-            : ["- Nenhum script citado pela nota."]),
+            ? scripts.map((script) => `- \`${script}\` (${readLines(join(root, script)).length} lines, ${(byScript.get(script) ?? []).length} functions)`)
+            : ["- No script cited by the note."]),
         "",
-        "## Candidatos a código morto",
-        "Contagem por nome em `.gd`, `.tscn` e `.tres`, fora de comentários; confirme antes de reportar.",
-        ...(dead.length > 0 ? dead.map((fn) => `- \`${fn.path}:${fn.line}\` \`${fn.name}\`: ${fn.reason}`) : ["- Nenhum."]),
+        "## Dead code candidates",
+        "Count by name in `.gd`, `.tscn` and `.tres`, outside comments; confirm before reporting.",
+        ...(dead.length > 0 ? dead.map((fn) => `- \`${fn.path}:${fn.line}\` \`${fn.name}\`: ${fn.reason}`) : ["- None."]),
     ];
     writeFileSync(join(root, file), `${text.join("\n")}\n`, "utf8");
-    summary.push(`  ${name}: ${file} (${scripts.length} scripts, ${dead.length} candidatos a código morto)`);
+    summary.push(`  ${name}: ${file} (${scripts.length} scripts, ${dead.length} dead code candidates)`);
 }
 
 if (selected.size === 0) {
-    console.log(mode === "diff" ? "Nenhum fluxo tocado pelo diff." : "Nenhum fluxo a revisar.");
+    console.log(mode === "diff" ? "No flow touched by the diff." : "No flow to review.");
 } else {
-    const label = { diff: "tocados pelo diff", tudo: "todos", fluxo: "escolhidos" }[mode];
-    console.log(`Fluxos a revisar (${label}, ${selected.size}):`);
+    const label = { diff: "touched by the diff", all: "all", flow: "chosen" }[mode];
+    console.log(`Flows to review (${label}, ${selected.size}):`);
     summary.forEach((line) => console.log(line));
 }
-// Fora do --tudo, só o que diz respeito aos fluxos escolhidos (os scripts sem nota tocados pelo
-// diff já estão no grupo sem-sistema).
-const reportedOrphans = mode === "tudo" ? orphans : [];
+// Outside --all, only what concerns the chosen flows (the scripts without a note touched by the
+// diff are already in the no-system group).
+const reportedOrphans = mode === "all" ? orphans : [];
 const selectedNotes = new Set([...selected.values()].map((flow) => flow.note));
 const reportedBroken = broken.filter((item) => selectedNotes.has(item.note));
 if (reportedOrphans.length > 0) {
-    console.log(`Scripts que nenhuma nota de ${SYSTEMS_DIR}/ cita (${reportedOrphans.length}):`);
+    console.log(`Scripts no note in ${SYSTEMS_DIR}/ cites (${reportedOrphans.length}):`);
     reportedOrphans.forEach((script) => console.log(`  ${script}`));
 }
 if (reportedBroken.length > 0) {
-    console.log(`Arquivos citados nas notas que não existem (${reportedBroken.length}):`);
+    console.log(`Files cited in the notes that do not exist (${reportedBroken.length}):`);
     reportedBroken.forEach((item) => console.log(`  ${item.note}: \`${item.token}\``));
 }
-console.log(`Índice: ${OUT_DIR}/indice.md (${functions.length} funções em ${gameScripts.length} scripts).`);
+console.log(`Index: ${OUT_DIR}/index.md (${functions.length} functions in ${gameScripts.length} scripts).`);

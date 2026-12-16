@@ -1,3 +1,3 @@
-# Ferramentas Python do check. Versão exata: versões diferentes do gdformat podem formatar
-# diferente. Instale com: pip install -r requirements.txt
+# Python tools for the check. Exact version: different gdformat versions can format
+# differently. Install with: pip install -r requirements.txt
 gdtoolkit==4.5.0

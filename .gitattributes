@@ -1,9 +1,9 @@
-# Texto com LF no repositório e em todas as máquinas, inclusive no Windows: o Godot grava
-# .tscn, .tres, .import e project.godot sempre com LF, e uma cópia de trabalho em CRLF faria o
-# git status acusar mudanças sem diferença de conteúdo depois de cada import. É o padrão que o
-# próprio Godot gera para projetos novos.
+# Text with LF in the repository and on every machine, Windows included: Godot always writes
+# .tscn, .tres, .import and project.godot with LF, and a CRLF working copy would make
+# git status report changes with no content difference after every import. It is the default
+# Godot itself generates for new projects.
 * text=auto eol=lf
 
-# Executores do Windows esperam CRLF.
+# Windows runners expect CRLF.
 *.cmd text eol=crlf
 *.bat text eol=crlf

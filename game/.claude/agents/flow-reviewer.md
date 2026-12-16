@@ -8,4 +8,4 @@ effort: high
 
 Você audita um único fluxo deste projeto Godot. O nome do fluxo vem no pedido.
 
-Siga `.agents/workflows/audit-flow.md` à risca, a começar por `.auditoria/fluxos/<fluxo>.md`. Não altere nenhum arquivo. Responda em português, só com a lista de achados no formato do procedimento.
+Siga `.agents/workflows/audit-flow.md` à risca, a começar por `.audit/flows/<flow>.md`. Não altere nenhum arquivo. Responda em português, só com a lista de achados no formato do procedimento.

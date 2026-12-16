@@ -1,11 +1,11 @@
-// Diagnóstico e configuração desta máquina para trabalhar no projeto (fluxo configurar).
+// Diagnosis and setup of this machine to work on the project (setup workflow).
 //
-// Uso (a partir da raiz do projeto):
-//   node scripts/setup.mjs                      diagnóstico: o que está OK e o que falta
-//   node scripts/setup.mjs --godot <caminho>    grava GODOT_PATH no .env (cria a partir do .env.example)
-//   node scripts/setup.mjs --papel <dono|colaborador>
-//   node scripts/setup.mjs --upstream <url>     remoto do repositório original (colaborador)
-// Instalar programas (Godot, Node, Python) não é feito aqui: o agente mostra o comando e pergunta.
+// Usage (from the project root):
+//   node scripts/setup.mjs                      diagnosis: what is OK and what is missing
+//   node scripts/setup.mjs --godot <path>       writes GODOT_PATH to .env (created from .env.example)
+//   node scripts/setup.mjs --role <owner|contributor>
+//   node scripts/setup.mjs --upstream <url>     remote of the original repository (contributor)
+// Installing programs (Godot, Node, Python) is not done here: the agent shows the command and asks.
 import { copyFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -32,88 +32,88 @@ function setEnvValue(key, value) {
 
 if (option("--godot") !== undefined) {
     setEnvValue("GODOT_PATH", option("--godot"));
-    console.log(`OK: GODOT_PATH gravado em .env`);
+    console.log(`OK: GODOT_PATH written to .env`);
 }
-if (option("--papel") !== undefined) {
-    const role = option("--papel");
-    if (role !== "dono" && role !== "colaborador") {
-        console.log("ERRO: papel deve ser dono ou colaborador.");
+if (option("--role") !== undefined) {
+    const role = option("--role");
+    if (role !== "owner" && role !== "contributor") {
+        console.log("ERROR: the role must be owner or contributor.");
         process.exit(1);
     }
-    git(["config", "projeto.papel", role]);
-    console.log(`OK: papel desta máquina: ${role} (git config projeto.papel, fora do repositório)`);
+    git(["config", "project.role", role]);
+    console.log(`OK: this machine's role: ${role} (git config project.role, outside the repository)`);
 }
 if (option("--upstream") !== undefined) {
     const url = option("--upstream");
     const hasUpstream = git(["remote"]).split(/\s+/).includes("upstream");
     run("git", ["remote", hasUpstream ? "set-url" : "add", "upstream", url]);
-    console.log(`OK: remoto upstream -> ${url}`);
+    console.log(`OK: upstream remote -> ${url}`);
 }
 if (args.length > 0) {
     process.exit(0);
 }
 
-// Diagnóstico
+// Diagnosis
 loadEnv();
 const results = [];
 const report = (status, item, detail) => results.push({ status, item, detail });
 
 const nodeMajor = Number(process.versions.node.split(".")[0]);
-report(nodeMajor >= 18 ? "OK" : "FALTA", "Node 18+", `encontrado ${process.versions.node}`);
+report(nodeMajor >= 18 ? "OK" : "MISSING", "Node 18+", `found ${process.versions.node}`);
 
 const gitVersion = run("git", ["--version"]);
-report(gitVersion.status === 0 ? "OK" : "FALTA", "Git", gitVersion.output.trim() || "não encontrado");
+report(gitVersion.status === 0 ? "OK" : "MISSING", "Git", gitVersion.output.trim() || "not found");
 const userName = git(["config", "user.name"]);
 const userEmail = git(["config", "user.email"]);
-report(userName && userEmail ? "OK" : "FALTA", "Identidade do git", userName && userEmail ? `${userName} <${userEmail}>` : "defina git config --global user.name e user.email");
+report(userName && userEmail ? "OK" : "MISSING", "Git identity", userName && userEmail ? `${userName} <${userEmail}>` : "set git config --global user.name and user.email");
 
 const pinned = readFileSync(join(root, "requirements.txt"), "utf8").match(/gdtoolkit==([\d.]+)/)?.[1];
 const gdformat = run("gdformat", ["--version"]);
 const installed = gdformat.output.match(/(\d+\.\d+\.\d+)/)?.[1];
 if (gdformat.status !== 0 || !installed) {
-    const command = isWindows ? "pip install -r requirements.txt" : `pipx install "$(grep '^gdtoolkit==' requirements.txt)" (ou: pip3 install --user --break-system-packages -r requirements.txt)`;
-    report("FALTA", "gdtoolkit", `instale com: ${command}`);
+    const command = isWindows ? "pip install -r requirements.txt" : `pipx install "$(grep '^gdtoolkit==' requirements.txt)" (or: pip3 install --user --break-system-packages -r requirements.txt)`;
+    report("MISSING", "gdtoolkit", `install it with: ${command}`);
 } else {
-    report(installed === pinned ? "OK" : "AVISO", "gdtoolkit", installed === pinned ? installed : `${installed} instalado; o projeto fixa ${pinned}`);
+    report(installed === pinned ? "OK" : "WARNING", "gdtoolkit", installed === pinned ? installed : `${installed} installed; the project pins ${pinned}`);
 }
 
 if (!existsSync(join(root, ".env"))) {
-    report("FALTA", ".env", "crie com: node scripts/setup.mjs --godot <caminho do executável do Godot>");
+    report("MISSING", ".env", "create it with: node scripts/setup.mjs --godot <path to the Godot executable>");
 }
 const version = checkGodotVersion(root);
-report(version.ok ? "OK" : "FALTA", "Godot 4.7.x em GODOT_PATH", version.message.replace(/^(OK|ERRO|AVISO): /, ""));
+report(version.ok ? "OK" : "MISSING", "Godot 4.7.x in GODOT_PATH", version.message.replace(/^(OK|ERROR|WARNING): /, ""));
 if (!version.ok) {
     const candidates = godotCandidates();
     if (candidates.length > 0) {
-        report("INFO", "Executáveis do Godot encontrados", candidates.join(" | "));
+        report("INFO", "Godot executables found", candidates.join(" | "));
     }
 }
 
 const role = currentRole(root);
-report(role ? "OK" : "FALTA", "Papel desta máquina", role || "defina com: node scripts/setup.mjs --papel <dono|colaborador>");
+report(role ? "OK" : "MISSING", "This machine's role", role || "set it with: node scripts/setup.mjs --role <owner|contributor>");
 
 const remotes = git(["remote"]).split(/\s+/).filter(Boolean);
 const origin = git(["remote", "get-url", "origin"]);
-report(origin ? "OK" : "FALTA", "Remoto origin", origin || "sem origin: clone o repositório (dono) ou o seu fork (colaborador)");
-if (role === "colaborador") {
+report(origin ? "OK" : "MISSING", "origin remote", origin || "no origin: clone the repository (owner) or your fork (contributor)");
+if (role === "contributor") {
     const upstream = git(["remote", "get-url", "upstream"]);
     if (!remotes.includes("upstream")) {
-        report("FALTA", "Remoto upstream (repositório original)", "defina com: node scripts/setup.mjs --upstream <url do repositório original>");
+        report("MISSING", "upstream remote (original repository)", "set it with: node scripts/setup.mjs --upstream <url of the original repository>");
     } else if (upstream === origin) {
-        report("FALTA", "Remoto upstream (repositório original)", "upstream e origin apontam para o mesmo lugar; origin deve ser o seu fork");
+        report("MISSING", "upstream remote (original repository)", "upstream and origin point to the same place; origin must be your fork");
     } else {
-        report("OK", "Remoto upstream (repositório original)", upstream);
+        report("OK", "upstream remote (original repository)", upstream);
     }
 }
 
 for (const { status, item, detail } of results) {
     console.log(`${status}: ${item} — ${detail}`);
 }
-const missing = results.filter((result) => result.status === "FALTA").length;
-console.log(missing === 0 ? "\nMáquina pronta." : `\n${missing} item(ns) faltando.`);
+const missing = results.filter((result) => result.status === "MISSING").length;
+console.log(missing === 0 ? "\nMachine ready." : `\n${missing} item(s) missing.`);
 process.exit(missing === 0 ? 0 : 1);
 
-/** Executáveis do Godot 4.7 em lugares comuns, para sugerir o GODOT_PATH. */
+/** Godot 4.7 executables in common places, to suggest a GODOT_PATH. */
 function godotCandidates() {
     const found = [];
     const look = (dir, test) => {
@@ -124,7 +124,7 @@ function godotCandidates() {
                 }
             }
         } catch {
-            // Pasta inexistente: nada a sugerir dela.
+            // Folder does not exist: nothing to suggest from it.
         }
     };
     if (isWindows) {

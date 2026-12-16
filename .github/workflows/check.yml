@@ -1,7 +1,7 @@
-# Roda o check do projeto em Linux a cada pull request e a cada push na main.
-# Em pull request, aplica as regras de colaborador (branch, missão, arquivos protegidos e tipos
-# de commit): o PR é validado aqui, numa máquina do GitHub, antes de qualquer código dele rodar
-# na máquina de quem integra. Decisão: game/docs/decisions/*-contribution-by-fork.md.
+# Runs the project's check on Linux on every pull request and every push to main.
+# On a pull request, it applies the contributor rules (branch, mission, protected files and
+# commit types): the PR is validated here, on a GitHub machine, before any of its code runs on
+# the integrator's machine. Decision: game/docs/decisions/*-contribution-by-fork.md.
 name: check
 
 on:
@@ -20,12 +20,12 @@ jobs:
       run:
         working-directory: game
     env:
-      # Versão exata do Godot no CI. Ao migrar de versão (decisão 0002), atualize aqui também.
+      # Exact Godot version in CI. When moving to another version (decision 0002), update it here too.
       GODOT_VERSION: 4.7.2-stable
     steps:
       - uses: actions/checkout@v4
         with:
-          # Histórico completo: a regra de colaboração compara a branch com a main.
+          # Full history: the contribution rule compares the branch with main.
           fetch-depth: 0
 
       - uses: actions/setup-node@v4
@@ -39,7 +39,7 @@ jobs:
       - name: gdtoolkit
         run: pip install -r requirements.txt
 
-      - name: Tela virtual e drivers gráficos por software (o servidor não tem tela)
+      - name: Virtual display and software graphics drivers (the server has no display)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri mesa-vulkan-drivers libfontconfig1
 
       - name: Godot ${{ env.GODOT_VERSION }}
@@ -50,7 +50,7 @@ jobs:
 
       - name: Check
         env:
-          PROJETO_PAPEL: ${{ github.event_name == 'pull_request' && 'colaborador' || 'dono' }}
-          PROJETO_BRANCH: ${{ github.head_ref }}
-          PROJETO_BASE: origin/${{ github.base_ref || 'main' }}
+          PROJECT_ROLE: ${{ github.event_name == 'pull_request' && 'contributor' || 'owner' }}
+          PROJECT_BRANCH: ${{ github.head_ref }}
+          PROJECT_BASE: origin/${{ github.base_ref || 'main' }}
         run: node scripts/check.mjs

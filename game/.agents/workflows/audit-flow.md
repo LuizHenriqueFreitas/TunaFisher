@@ -2,13 +2,13 @@
 
 Usado pelo passo de auditoria de `review-code.md`, um fluxo por vez (no Claude Code, pelo subagente `flow-reviewer`). Não é um comando. **Só leitura: não altere nenhum arquivo.**
 
-Um fluxo é uma nota de `docs/systems/` com os scripts que ela cita, ou o grupo `sem-sistema` (scripts que nenhuma nota cita). O comentário que não bate com a função é o defeito mais grave desta auditoria: quem lê o `##`, confia nele e não encontra a função que já faz o que precisa acaba escrevendo outra igual.
+Um fluxo é uma nota de `docs/systems/` com os scripts que ela cita, ou o grupo `no-system` (scripts que nenhuma nota cita). O comentário que não bate com a função é o defeito mais grave desta auditoria: quem lê o `##`, confia nele e não encontra a função que já faz o que precisa acaba escrevendo outra igual.
 
 1. Leia, inteiros:
-   - `.auditoria/fluxos/<fluxo>.md`, gerado por `node scripts/audit.mjs`: a nota, os scripts e os candidatos a código morto;
+   - `.audit/flows/<flow>.md`, gerado por `node scripts/audit.mjs`: a nota, os scripts e os candidatos a código morto;
    - a nota do sistema, se houver;
    - cada script listado;
-   - `.auditoria/indice.md`: todas as funções do jogo, com a assinatura e o `##` em uma linha.
+   - `.audit/index.md`: todas as funções do jogo, com a assinatura e o `##` em uma linha.
 2. Procure, nesta ordem:
    - **Comentário divergente**. Para cada função, compare o `##` com o corpo, linha a linha. É divergência:
      - algo que o `##` afirma e o código não faz, ou faz diferente (condição, valor, unidade, ordem);

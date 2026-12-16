@@ -1,6 +1,7 @@
-// Contexto de início de sessão: versão do Godot e papel desta máquina na colaboração.
-// Roda no hook SessionStart do Claude Code (a saída entra no contexto do agente) e no fluxo inicio.
-// Uso: node scripts/session-start.mjs   (exit 1 só quando a versão do Godot está errada)
+// Session start context: Godot version and this machine's role in the collaboration.
+// Runs in Claude Code's SessionStart hook (the output goes into the agent's context) and in the
+// start workflow.
+// Usage: node scripts/session-start.mjs   (exit 1 only when the Godot version is wrong)
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadEnv, projectRoot } from "./lib/common.mjs";
@@ -14,19 +15,19 @@ console.log(version.message);
 const role = currentRole();
 const branch = currentBranch();
 if (role === "") {
-    console.log("AVISO: papel desta máquina não configurado. Rode /setup antes de trabalhar.");
-} else if (role === "colaborador") {
+    console.log("WARNING: this machine's role is not configured. Run /setup before working.");
+} else if (role === "contributor") {
     if (branch === "" || branch === "main") {
-        console.log("Modo colaborador, mas na main: não altere nada aqui. Crie a branch da tarefa com /colaborar.");
+        console.log("Contributor mode, but on main: do not change anything here. Create the task's branch with /contribute.");
     } else {
         const missionPath = join(projectRoot, branchDir(branch), "mission.md");
         const mission = existsSync(missionPath) ? readFileSync(missionPath, "utf8") : "";
-        const goal = mission ? missionFirstLine(mission, "Objetivo") : "(missão ausente: rode /contribute)";
-        console.log(`Modo colaborador | branch: ${branch} | base: ${baseRef()}`);
-        console.log(`Missão: ${goal}`);
-        console.log(`Leia ${branchDir(branch)}/mission.md antes de qualquer tarefa; o que não couber na missão vai para outra branch.`);
+        const goal = mission ? missionFirstLine(mission, "Goal") : "(mission missing: run /contribute)";
+        console.log(`Contributor mode | branch: ${branch} | base: ${baseRef()}`);
+        console.log(`Mission: ${goal}`);
+        console.log(`Read ${branchDir(branch)}/mission.md before any task; what does not fit the mission goes to another branch.`);
     }
 } else {
-    console.log(`Modo dono | branch: ${branch || "(HEAD solto)"}`);
+    console.log(`Owner mode | branch: ${branch || "(detached HEAD)"}`);
 }
 process.exit(version.ok ? 0 : 1);

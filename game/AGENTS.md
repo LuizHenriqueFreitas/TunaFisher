@@ -76,7 +76,7 @@ node scripts/check.mjs                # check completo
 
 ## Colaboração
 
-Decisão `0021`. O projeto aceita colaboradores por fork e pull request. O papel de cada máquina fica fora do repositório (`git config projeto.papel`), definido no `/setup`; o início de sessão mostra o papel, a branch e a missão.
+Decisão `0021`. O projeto aceita colaboradores por fork e pull request. O papel de cada máquina fica fora do repositório (`git config project.role`), definido no `/setup`; o início de sessão mostra o papel, a branch e a missão.
 
 - **Dono**: segue a seção **Git** abaixo e integra contribuições só pelo `/integrate`, nunca pelo botão de merge do GitHub.
 - **Colaborador**: trabalha no próprio fork (`origin`), com o repositório original como `upstream`.

@@ -1,7 +1,7 @@
-// Perguntas no terminal para os scripts que o colaborador roda sem agente de IA
-// (contribute.mjs sem argumentos e finish-contributor.mjs). Só módulos nativos do Node.
-// Lê linha a linha pelo iterador do readline, que funciona igual com teclado e com entrada
-// redirecionada (o rl.question perde as linhas que chegam antes da pergunta).
+// Terminal questions for the scripts a contributor runs without an AI agent
+// (contribute.mjs without arguments and finish-contributor.mjs). Only built-in Node modules.
+// Reads line by line through the readline iterator, which works the same with a keyboard and
+// with redirected input (rl.question loses the lines that arrive before the question).
 import { createInterface } from "node:readline";
 
 let lines = null;
@@ -14,7 +14,7 @@ function nextLine() {
     return lines.next().then(({ value, done }) => (done ? "" : value.trim()));
 }
 
-/** Faz uma pergunta e devolve a resposta (sem espaços nas pontas). Vazia vira `fallback`. */
+/** Asks a question and returns the answer (trimmed). An empty answer becomes `fallback`. */
 export async function ask(question, fallback = "") {
     const hint = fallback ? ` [${fallback}]` : "";
     process.stdout.write(`${question}${hint}: `);
@@ -22,20 +22,20 @@ export async function ask(question, fallback = "") {
     return answer === "" ? fallback : answer;
 }
 
-/** Pergunta até a resposta não ser vazia. */
+/** Asks until the answer is not empty. */
 export async function askRequired(question) {
     for (;;) {
         const answer = await ask(question);
         if (answer !== "") {
             return answer;
         }
-        console.log("  (resposta obrigatória)");
+        console.log("  (an answer is required)");
     }
 }
 
-/** Lê vários itens, um por linha, até uma linha vazia. */
+/** Reads several items, one per line, until an empty line. */
 export async function askList(question) {
-    console.log(`${question} (um por linha; linha vazia termina)`);
+    console.log(`${question} (one per line; an empty line ends)`);
     const items = [];
     for (;;) {
         process.stdout.write("  - ");
@@ -47,29 +47,30 @@ export async function askList(question) {
     }
 }
 
-/** Pergunta sim/não. Enter vale `fallback`. */
+/** Yes/no question. Enter means `fallback`. */
 export async function confirm(question, fallback = true) {
-    const answer = (await ask(`${question} (${fallback ? "S/n" : "s/N"})`)).toLowerCase();
+    const answer = (await ask(`${question} (${fallback ? "Y/n" : "y/N"})`)).toLowerCase();
     if (answer === "") {
         return fallback;
     }
-    return answer.startsWith("s") || answer.startsWith("y");
+    // "s" (sim) is still accepted for those who answer in Portuguese.
+    return answer.startsWith("y") || answer.startsWith("s");
 }
 
-/** Escolha numa lista numerada; devolve o valor escolhido. */
+/** Choice from a numbered list; returns the chosen value. */
 export async function choose(question, options) {
     console.log(question);
     options.forEach(({ label }, index) => console.log(`  ${index + 1}. ${label}`));
     for (;;) {
-        const answer = Number(await ask("Número"));
+        const answer = Number(await ask("Number"));
         if (Number.isInteger(answer) && answer >= 1 && answer <= options.length) {
             return options[answer - 1].value;
         }
-        console.log(`  (escolha um número de 1 a ${options.length})`);
+        console.log(`  (choose a number from 1 to ${options.length})`);
     }
 }
 
-/** Texto em kebab-case sem acento: "Corrige o pulo duplo!" -> "corrige-o-pulo-duplo". */
+/** Text in kebab-case without accents: "Fix the double jump!" -> "fix-the-double-jump". */
 export function slug(text) {
     return text
         .normalize("NFD")
@@ -79,7 +80,7 @@ export function slug(text) {
         .replace(/^-+|-+$/g, "");
 }
 
-/** Encerra a leitura do teclado para o processo poder terminar. */
+/** Stops reading the keyboard so the process can exit. */
 export function closeInput() {
     if (lines !== null) {
         process.stdin.destroy();

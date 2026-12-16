@@ -3,9 +3,9 @@
 1. Revise o diff atual (`git diff` e `git diff --staged`), os commits ainda não enviados (`git diff origin/main...HEAD`) ou os arquivos indicados.
 2. Compare com `docs/gdscript-conventions.md` e com as decisões em `docs/decisions/`.
 3. Audite os fluxos tocados (decisão 0023): comentários, duplicação e código morto. Só neste comando; o `/finish` e o `/integrate` usam as categorias abaixo, mas não rodam este passo.
-   - Prepare: `node scripts/audit.mjs`. Ele escolhe os fluxos tocados pelo diff (cada nota de `docs/systems/` é um fluxo; scripts que nenhuma nota cita formam o grupo `sem-sistema`). Com o argumento `tudo`, use `--tudo`; com nomes de sistemas, `--fluxo <a,b>`. Nenhum fluxo: pule para o passo 4.
+   - Prepare: `node scripts/audit.mjs`. Ele escolhe os fluxos tocados pelo diff (cada nota de `docs/systems/` é um fluxo; scripts que nenhuma nota cita formam o grupo `no-system`). Com o argumento `tudo`, use `--all`; com nomes de sistemas, `--flow <a,b>`. Nenhum fluxo: pule para o passo 4.
    - Revise cada fluxo listado por `.agents/workflows/audit-flow.md`. No Claude Code: um subagente `flow-reviewer` por fluxo, todos em paralelo, com o nome do fluxo no pedido. Nos demais agentes: siga o procedimento você mesmo, um fluxo por vez.
-   - Consolide: junte achados repetidos entre fluxos e procure no `.auditoria/indice.md` duplicação entre os fluxos revisados. **Confira cada achado no código antes de reportar** e descarte o que não se confirmar.
+   - Consolide: junte achados repetidos entre fluxos e procure no `.audit/index.md` duplicação entre os fluxos revisados. **Confira cada achado no código antes de reportar** e descarte o que não se confirmar.
    - Scripts sem nota e arquivos citados que não existem, listados pelo script, entram em **Comentário divergente** como nota de sistema desatualizada.
 4. Reporte separado nestas categorias, omitindo as vazias:
    - **Missão** (só em branch de colaborador ou no `/integrate`: commit ou arquivo que não cabe na missão de `docs/branches/<branch>/mission.md`)

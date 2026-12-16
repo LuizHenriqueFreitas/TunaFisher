@@ -1,22 +1,23 @@
 extends SceneTree
-## Etapa de parse do check (docs/decisions/*-single-parse-with-autoloads.md). Compila cada script
-## recebido depois de "--", já com os autoloads registrados, e sai com 1 se algum não compilar.
-## Fica em scripts/ (ignorado pelo Godot) porque não faz parte do jogo.
+## Parse step of the check (docs/decisions/*-single-parse-with-autoloads.md). Compiles each
+## script given after "--", with the autoloads already registered, and exits with 1 if any of
+## them fails to compile. It lives in scripts/ (ignored by Godot) because it is not part of the
+## game.
 
 
-## Compila os scripts recebidos na linha de comando, lista os que falharem e sai com o código do
-## resultado.
+## Compiles the scripts given on the command line, lists the ones that fail and exits with the
+## result's code.
 func _initialize() -> void:
 	var paths: PackedStringArray = OS.get_cmdline_user_args()
 	var failed: PackedStringArray = []
 	for path: String in paths:
-		# Ignora o cache: cada script é compilado de novo, mesmo que já tenha sido carregado.
+		# Ignores the cache: each script is compiled again, even if it was already loaded.
 		var script: Script = (
 			ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as Script
 		)
 		if script == null or not script.can_instantiate():
 			failed.append(path)
 	for path: String in failed:
-		printerr("Não compilou: %s" % path)
-	print("Scripts compilados: %d de %d" % [paths.size() - failed.size(), paths.size()])
+		printerr("Did not compile: %s" % path)
+	print("Scripts compiled: %d of %d" % [paths.size() - failed.size(), paths.size()])
 	quit(1 if not failed.is_empty() else 0)
