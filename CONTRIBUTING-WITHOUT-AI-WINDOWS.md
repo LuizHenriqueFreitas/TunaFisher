@@ -1,22 +1,22 @@
-# Colaborar sem agente de IA (Windows)
+# Contributing without an AI agent (Windows)
 
-Guia para quem contribui com este projeto **sem Claude, Codex ou outro agente**, no **Windows**. Usa Linux? Veja o [CONTRIBUTING-WITHOUT-AI-LINUX.md](CONTRIBUTING-WITHOUT-AI-LINUX.md).
+A guide for those who contribute to this project **without Claude, Codex or another agent**, on **Windows**. Using Linux? See [CONTRIBUTING-WITHOUT-AI-LINUX.md](CONTRIBUTING-WITHOUT-AI-LINUX.md).
 
-O fluxo é o mesmo dos agentes (fork, uma branch por contribuição, pull request); a diferença é que você roda os scripts direto no terminal. **Uma vez por máquina** você configura; **a cada contribuição** roda dois comandos, um no começo e um no fim:
+The workflow is the same as the agents' (fork, one branch per contribution, pull request); the difference is that you run the scripts directly in the terminal. **Once per machine** you set things up; **for each contribution** you run two commands, one at the start and one at the end:
 
 ```powershell
-node scripts/contribute.mjs        # começa: pergunta a missão e cria a branch
-# ... trabalha no Godot e faz commits ...
-node scripts/finish-contributor.mjs  # termina: check, missão, envio e texto do pull request
+node scripts/contribute.mjs        # start: asks for the mission and creates the branch
+# ... work in Godot and commit ...
+node scripts/finish-contributor.mjs  # finish: check, mission, push and pull request text
 ```
 
-Todos os comandos deste guia rodam no PowerShell (ou no terminal do VS Code: *Terminal > New Terminal*), **dentro da pasta `game/`** do projeto.
+Every command in this guide runs in PowerShell (or in the VS Code terminal: *Terminal > New Terminal*), **inside the project's `game/` folder**.
 
-## 1. Uma vez por máquina
+## 1. Once per machine
 
-### Programas
+### Programs
 
-Instale pelo PowerShell (feche e abra o terminal depois, para os comandos novos serem encontrados):
+Install them from PowerShell (close and reopen the terminal afterwards, so the new commands are found):
 
 ```powershell
 winget install OpenJS.NodeJS.LTS
@@ -24,140 +24,140 @@ winget install Python.Python.3.12
 winget install Git.Git
 ```
 
-| Programa | Para quê | Como conferir |
+| Program | What for | How to check |
 |---|---|---|
-| Godot **4.7.x**: pela Steam ou pelo [site oficial](https://godotengine.org/download) (o `.zip` traz o `.exe`; guarde numa pasta fixa, ex.: `C:\Godot`) | o jogo | abrir o Godot e ver a versão |
-| Node.js 18+ | os scripts do projeto | `node --version` |
-| Python 3 | formatador e lint do GDScript | `py --version` |
-| Git | versionamento | `git --version` |
-| Conta no GitHub | fork e pull request | — |
-| VS Code + extensão godot-tools (opcional) | editar GDScript e resolver conflitos | — |
+| Godot **4.7.x**: through Steam or the [official site](https://godotengine.org/download) (the `.zip` has the `.exe`; keep it in a fixed folder, e.g. `C:\Godot`) | the game | open Godot and see the version |
+| Node.js 18+ | the project's scripts | `node --version` |
+| Python 3 | GDScript formatter and lint | `py --version` |
+| Git | version control | `git --version` |
+| GitHub account | fork and pull request | — |
+| VS Code + godot-tools extension (optional) | editing GDScript and resolving conflicts | — |
 
-Se `python` abrir a Microsoft Store em vez de rodar, use `py` no lugar dele (é o mesmo Python, instalado pelo winget).
+If `python` opens the Microsoft Store instead of running, use `py` in its place (it is the same Python, installed by winget).
 
-### Fork e clone
+### Fork and clone
 
-1. No GitHub, abra o repositório original e clique em **Fork**. Isso cria uma cópia na sua conta.
-2. Clone **o seu fork** (não o original): `git clone <url-do-seu-fork>`.
-3. Entre na pasta `game/` do clone: `cd <pasta-do-clone>/game`.
+1. On GitHub, open the original repository and click **Fork**. This creates a copy in your account.
+2. Clone **your fork** (not the original): `git clone <url-of-your-fork>`.
+3. Go into the clone's `game/` folder: `cd <clone-folder>/game`.
 
-### Configurar
+### Set up
 
 ```powershell
-node scripts/setup.mjs                              # diagnóstico: mostra o que falta
+node scripts/setup.mjs                              # diagnosis: shows what is missing
 node scripts/setup.mjs --role contributor
-node scripts/setup.mjs --upstream <url-do-repositorio-original>
+node scripts/setup.mjs --upstream <url-of-the-original-repository>
 node scripts/setup.mjs --godot "C:\Godot\Godot_v4.7.2-stable_win64.exe"
 git fetch upstream
 ```
 
-- O caminho do Godot é o do **arquivo** executável, não da pasta. O diagnóstico sugere os que encontrar.
-- Formatador e lint do GDScript (gdtoolkit, na versão fixada em `requirements.txt`):
+- The Godot path is the path to the executable **file**, not to its folder. The diagnosis suggests the ones it finds.
+- GDScript formatter and lint (gdtoolkit, at the version pinned in `requirements.txt`):
 
   ```powershell
   py -m pip install -r requirements.txt
   ```
 
-  Depois, `gdformat --version` deve mostrar a versão. Se disser que não encontra o comando, reabra o terminal.
-- Se o diagnóstico disser que falta a identidade do git: `git config --global user.name "Seu Nome"` e `git config --global user.email "seu@email"`.
-- Repita `node scripts/setup.mjs` até aparecer **"Máquina pronta"**. Depois rode o check completo uma vez: `node scripts/check.mjs` (a primeira vez demora: o Godot importa o projeto).
+  Afterwards, `gdformat --version` should show the version. If it says the command is not found, reopen the terminal.
+- If the diagnosis says the git identity is missing: `git config --global user.name "Your Name"` and `git config --global user.email "you@email"`.
+- Repeat `node scripts/setup.mjs` until **"Machine ready"** shows up. Then run the full check once: `node scripts/check.mjs` (the first time takes a while: Godot imports the project).
 
-## 2. Começar uma contribuição
+## 2. Start a contribution
 
 ```powershell
 node scripts/contribute.mjs
 ```
 
-O script pergunta, nesta ordem:
+The script asks, in this order:
 
-1. **Tipo** da mudança: `feat` (algo novo), `fix` (correção), `refactor`, `perf`, `test`, `docs`, `assets` (arte, som, fontes), `chore`.
-2. **Descrição curta**, que vira o nome da branch (ex.: `fix/corrige-pulo-duplo`). Pode aceitar a sugestão com Enter ou digitar outro nome.
-3. **Objetivo**: o que muda para quem joga ou para o projeto.
-4. **O que entra** e **o que fica de fora**: um item por linha, linha vazia termina.
-5. **Pastas** que você espera alterar (ex.: `player/`, `test/unit/`).
+1. The **type** of change: `feat` (something new), `fix` (a fix), `refactor`, `perf`, `test`, `docs`, `assets` (art, sound, fonts), `chore`.
+2. A **short description**, which becomes the branch name (e.g. `fix/double-jump`). You can accept the suggestion with Enter or type another name.
+3. The **goal**: what changes for the player or for the project.
+4. **What goes in** and **what stays out**: one item per line, an empty line ends.
+5. The **folders** you expect to change (e.g. `player/`, `test/unit/`).
 
-Ele cria a branch a partir da `main` do original (não precisa atualizar o fork antes), grava a missão em `docs/branches/<branch>/mission.md` e faz o commit dela.
+It creates the branch from the original's `main` (no need to update the fork first), writes the mission to `docs/branches/<branch>/mission.md` and commits it.
 
-**Uma branch, um propósito.** Corrigir o pulo e criar um menu são duas contribuições: duas branches, dois pull requests. O check reprova commit de tipo que não cabe na branch (ex.: `feat` numa branch `fix/`).
+**One branch, one purpose.** Fixing the jump and creating a menu are two contributions: two branches, two pull requests. The check fails a commit of a type that does not fit the branch (e.g. `feat` on a `fix/` branch).
 
-## 3. Trabalhar
+## 3. Work
 
-### Regras de código (o check cobra)
+### Code rules (the check enforces them)
 
-Detalhes em `docs/gdscript-conventions.md`. O essencial:
+Details in `docs/gdscript-conventions.md`. The essentials:
 
-- **Tipo escrito em tudo**: `var speed: float = 200.0`, `func jump() -> void:`, `for enemy: Enemy in enemies:`. Nunca `:=`.
-- **Sintaxe do Godot 4**: `@export`, `@onready`, `await`, `signal.connect(callable)`.
-- **`##` acima de toda função** (fora de `test/` e `addons/`), dizendo o que ela faz ou devolve.
-- Mudou uma função e o `##` dela continua certo? Confirme: `node scripts/check-doc-review.mjs --reviewed "player/player.gd::jump"`. O check avisa quando isso é preciso e mostra o comando.
-- Mecânica nova vem com teste em `test/unit/` (gdUnit4). Arquivos `<alvo>_test.gd`, funções `test_<comportamento>`.
-- Nomes de arquivos, nós e variáveis em inglês; comentários em português.
+- **Type written on everything**: `var speed: float = 200.0`, `func jump() -> void:`, `for enemy: Enemy in enemies:`. Never `:=`.
+- **Godot 4 syntax**: `@export`, `@onready`, `await`, `signal.connect(callable)`.
+- **`##` above every function** (outside `test/` and `addons/`), saying what it does or returns.
+- Changed a function and its `##` is still right? Confirm it: `node scripts/check-doc-review.mjs --reviewed "player/player.gd::jump"`. The check tells you when this is needed and shows the command.
+- A new mechanic comes with a test in `test/unit/` (gdUnit4). Files `<target>_test.gd`, functions `test_<behavior>`.
+- Everything in English: names of files, nodes and variables, comments, commit messages (decision 0030).
 
-### Arquivos que você não altera
+### Files you do not change
 
-`docs/status.md`, `docs/decisions/`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/`, `.claude/`, `.gemini/`, `.mcp.json`, `scripts/`, `addons/`, `requirements.txt`, `.gitignore`, `.editorconfig` e tudo fora de `game/` (menos `notes/`). São a memória e as ferramentas do projeto; o check reprova se mudarem. Se a sua missão realmente precisar de um deles, liste-o em "Arquivos protegidos autorizados" na `mission.md` e explique no pull request.
+`docs/status.md`, `docs/decisions/`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/`, `.claude/`, `.gemini/`, `.mcp.json`, `scripts/`, `addons/`, `requirements.txt`, `.gitignore`, `.editorconfig` and everything outside `game/` (except `notes/`). They are the project's memory and tools; the check fails if they change. If your mission really needs one of them, list it under "Authorized protected files" in `mission.md` and explain it in the pull request.
 
-`docs/architecture.md` e `docs/systems/` você atualiza, sim, junto com o código que os mudou.
+`docs/architecture.md` and `docs/systems/` you do update, together with the code that changed them.
 
 ### Commits
 
-Faça um commit a cada parte pronta e funcionando (um componente com seus testes, uma correção), não um único commit no fim.
+Commit each part that is done and working (a component with its tests, a fix), not a single commit at the end.
 
 ```powershell
-node scripts/check.mjs --fix --fast    # formata e roda o check rápido; precisa passar
-git status                             # confira o que mudou
+node scripts/check.mjs --fix --fast    # formats and runs the fast check; it must pass
+git status                             # check what changed
 git add player/player.gd player/player.gd.uid test/unit/player_test.gd
-git commit -m "fix(player): corrige pulo duplo ao sair da plataforma"
+git commit -m "fix(player): fix double jump when leaving the platform"
 ```
 
-- Mensagem: `<tipo>(<escopo>): <resumo>`, em português, verbo no presente, minúsculo, sem ponto final. Ex.: `feat(hud): adiciona barra de stamina`, `test(player): cobre pulo no limite da plataforma`.
-- Tipos que cada branch aceita: `feat/` → feat, test, docs, assets; `fix/` → fix, test, docs; `refactor/` e `perf/` → o próprio tipo, test, docs; `test/` → test, docs; `docs/` → docs; `assets/` → assets, docs; `chore/` → chore, docs.
-- Script novo: o `.uid` que o Godot (ou o check) gera para ele vai **no mesmo commit**.
-- Pelo VS Code também funciona (aba *Source Control*): marque os arquivos, escreva a mensagem no mesmo formato e faça o commit.
+- Message: `<type>(<scope>): <summary>`, in English, imperative verb, lowercase, no final period. E.g. `feat(hud): add stamina bar`, `test(player): cover jump at the edge of the platform`.
+- Types each branch accepts: `feat/` → feat, test, docs, assets; `fix/` → fix, test, docs; `refactor/` and `perf/` → their own type, test, docs; `test/` → test, docs; `docs/` → docs; `assets/` → assets, docs; `chore/` → chore, docs.
+- New script: the `.uid` that Godot (or the check) generates for it goes **in the same commit**.
+- VS Code works too (*Source Control* tab): select the files, write the message in the same format and commit.
 
-## 4. Terminar
+## 4. Finish
 
 ```powershell
 node scripts/finish-contributor.mjs
 ```
 
-O script:
+The script:
 
-1. Para se houver mudança sem commit (faça o commit e rode de novo).
-2. Busca a `main` original. Se ela mudou de um jeito que conflita com a sua branch, ele traz as mudanças para a branch; havendo conflito, explica como resolver.
-3. Roda o **check completo**. Falhou: corrija, faça o commit e rode de novo.
-4. Pergunta o **estado** (o que ficou feito e o que falta), o que o dono deve **testar jogando** e se houve alguma **decisão de projeto** a registrar. Grava tudo na missão e faz o commit.
-5. Pede confirmação e **envia a branch para o seu fork**.
-6. Mostra o **título e a descrição do pull request** e o link para abri-lo.
+1. Stops if there are uncommitted changes (commit them and run it again).
+2. Fetches the original `main`. If it changed in a way that conflicts with your branch, it brings the changes into the branch; if there is a conflict, it explains how to resolve it.
+3. Runs the **full check**. Failed: fix it, commit and run it again.
+4. Asks for the **status** (what is done and what is left), what the owner should **test by playing** and whether there was any **design decision** to record. It writes everything into the mission and commits it.
+5. Asks for confirmation and **pushes the branch to your fork**.
+6. Shows the **pull request's title and description** and the link to open it.
 
-Pode rodar quantas vezes precisar: o que já foi feito é mantido (Enter mantém o que estava registrado).
+You can run it as many times as needed: what was already done is kept (Enter keeps what was recorded).
 
 ## 5. Pull request
 
-1. Abra o link que o script mostrou (ou, na página do seu fork, **Compare & pull request**). O destino é a `main` do repositório **original**.
-2. Cole o título e a descrição e crie o pull request.
-3. O GitHub roda o check (CI) com as mesmas regras. Se falhar, a página do PR mostra o motivo.
-4. O dono revisa. Pediu mudanças? Continue **na mesma branch**, faça os commits e rode `node scripts/finish-contributor.mjs` de novo: o pull request se atualiza sozinho.
-5. Integrado: comece a próxima contribuição com `node scripts/contribute.mjs`. Ele lista as branches antigas que já podem ser apagadas.
+1. Open the link the script showed (or, on your fork's page, **Compare & pull request**). The target is the **original** repository's `main`.
+2. Paste the title and the description and create the pull request.
+3. GitHub runs the check (CI) with the same rules. If it fails, the PR page shows why.
+4. The owner reviews it. Changes requested? Keep going **on the same branch**, commit and run `node scripts/finish-contributor.mjs` again: the pull request updates itself.
+5. Merged: start the next contribution with `node scripts/contribute.mjs`. It lists the old branches that can already be deleted.
 
-## Problemas comuns
+## Common problems
 
-| Mensagem | O que fazer |
+| Message | What to do |
 |---|---|
-| `não está no papel colaborador` | `node scripts/setup.mjs --role contributor` |
-| `falta o remoto upstream` | `node scripts/setup.mjs --upstream <url-do-original>` |
-| `há mudanças sem commit` | faça o commit (seção 3) ou descarte com `git restore <arquivo>` |
-| `GODOT_PATH não definido` | `node scripts/setup.mjs --godot "<caminho>"` |
-| `gdformat não encontrado` | `py -m pip install -r requirements.txt` e reabra o terminal |
-| `python` abre a Microsoft Store | use `py` no lugar de `python` |
-| check acusa formatação | `node scripts/check.mjs --fix --fast` e faça o commit do resultado |
-| check acusa função sem `##` ou com `##` não revisado | escreva ou atualize o `##`, ou confirme com o comando que o check mostra |
-| check acusa tipo de commit que a branch não aceita | o commit é de outro propósito: ele deveria estar em outra branch. Peça ajuda ao dono antes de mexer em commits já feitos |
-| conflito no fim | siga as instruções que o script mostra; para desistir: `git merge --abort` |
-| `ERROR: Remote Debugger ... port` nos testes | ruído conhecido, não é falha |
+| `not in the contributor role` | `node scripts/setup.mjs --role contributor` |
+| `the upstream remote is missing` | `node scripts/setup.mjs --upstream <url-of-the-original>` |
+| `there are uncommitted changes` | commit (section 3) or discard with `git restore <file>` |
+| `GODOT_PATH is not set` | `node scripts/setup.mjs --godot "<path>"` |
+| `gdformat not found` | `py -m pip install -r requirements.txt` and reopen the terminal |
+| `python` opens the Microsoft Store | use `py` in place of `python` |
+| the check reports formatting | `node scripts/check.mjs --fix --fast` and commit the result |
+| the check reports a function without `##` or with an unreviewed `##` | write or update the `##`, or confirm it with the command the check shows |
+| the check reports a commit type the branch does not accept | the commit has another purpose: it should be on another branch. Ask the owner for help before touching commits already made |
+| conflict at the end | follow the instructions the script shows; to give up: `git merge --abort` |
+| `ERROR: Remote Debugger ... port` in the tests | known noise, not a failure |
 
-Nunca use `git push --force` nem altere commits já enviados. Na dúvida, pare e pergunte ao dono.
+Never use `git push --force` or change commits already pushed. When in doubt, stop and ask the owner.
 
-## Para quem usa agente
+## For those who use an agent
 
-Os mesmos passos existem como comandos: `/setup`, `/contribute`, `/finish` (e `/plan-task`, `/review-code`). Este guia e os comandos podem ser misturados: uma branch criada à mão pode ser terminada pelo agente, e vice-versa.
+The same steps exist as commands: `/setup`, `/contribute`, `/finish` (and `/plan-task`, `/review-code`). This guide and the commands can be mixed: a branch created by hand can be finished by the agent, and vice versa.
