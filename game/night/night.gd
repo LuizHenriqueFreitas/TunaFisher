@@ -1,31 +1,32 @@
 class_name Night
 extends Node3D
-## Uma noite de pesca: gera o pedido, entrega-o ao diário do jogador, põe o bilhete na mesa,
-## sorteia a tempestade e repassa a intensidade dela, registra os peixes guardados no freezer, mata
-## o jogador que cai no mar e encerra a ação dos personagens ao amanhecer ou com a morte dele.
+## A night of fishing: generates the order, hands it to the player's journal, puts the note on the
+## table, draws the storm and passes on its strength, records the fish stored in the freezer, kills
+## the player who falls into the sea and ends the characters' action at dawn or with their death.
 
 signal night_finished(order: NightOrder)
 signal player_died
 
-## Número da noite na run. A Run define este valor antes de a noite começar.
+## The night's number in the run. The Run sets this value before the night starts.
 @export var night_number: int = 1
 @export var fish_species: Array[FishData] = []
-## Cena criada no convés quando o jogador larga um item.
+## Scene created on the deck when the player drops an item.
 @export var dropped_item_scene: PackedScene
-## Como a noite fica mais difícil pelo night_number. Sem curva, a noite usa os valores do
-## inspetor.
+## How the night gets harder by night_number. Without a curve, the night uses the inspector's
+## values.
 @export var difficulty: DifficultyCurve
 
 var order: NightOrder
-## Bilhete dos clientes na mesa. A Run define antes de a noite entrar na árvore; sem texto, a
-## mesa fica sem bilhete.
+## The clients' note on the table. The Run sets it before the night enters the tree; without text,
+## the table has no note.
 var table_note_text: String = ""
 var table_note_pin: RunRules.Pin = RunRules.Pin.BLUE
-## Bônus da run (cartas). A Run define antes de a noite entrar na árvore; sem isso, nenhum bônus.
+## The run's bonuses (cards). The Run sets them before the night enters the tree; without them, no
+## bonus.
 var player_stats: PlayerStats = PlayerStats.new()
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
-## A noite já terminou, pelo amanhecer ou pela morte. Só o primeiro fim vale.
+## The night has already ended, by dawn or by death. Only the first ending counts.
 var _ended: bool = false
 
 @onready var _clock: NightClock = $NightClock
@@ -45,9 +46,10 @@ var _ended: bool = false
 @onready var _table_note: TableNote = $TableNote
 
 
-## Gera o pedido e o entrega ao diário e ao volante, põe o bilhete na mesa, liga os sinais, inicia
-## os spawners (o de peixes-homens recebe a altura do mar), liga o afogamento e o balanço à
-## compensação da câmera do jogador, aplica os bônus e a dificuldade e sorteia a tempestade.
+## Generates the order and hands it to the journal and the helm, puts the note on the table,
+## connects the signals, starts the spawners (the fishman one receives the sea's height), links the
+## drowning and the sway to the player's camera compensation, applies the bonuses and the difficulty
+## and draws the storm.
 func _ready() -> void:
 	_rng.randomize()
 	order = NightOrder.new(OrderRules.generate(night_number, fish_species, _rng))
@@ -65,30 +67,30 @@ func _ready() -> void:
 	_flyer_spawner.start(_storm, _lighting, _player, _player.health)
 	_storm.strength_changed.connect(_on_storm_strength_changed)
 	_sway.sway_changed.connect(_player.view_stabilizer.set_sway)
-	# Bônus antes da dificuldade (a bateria recebe os dois) e os dois antes do sorteio da
-	# tempestade, que usa a chance desta noite.
+	# Bonuses before the difficulty (the battery gets both) and both before the storm draw,
+	# which uses this night's chance.
 	_apply_player_stats()
 	_apply_difficulty()
 	_storm.roll(night_number, _rng)
 
 
-## A noite já terminou, pelo amanhecer ou pela morte.
+## The night has already ended, by dawn or by death.
 func is_ended() -> bool:
 	return _ended
 
 
-## Encerra a noite no amanhecer.
+## Ends the night at dawn.
 func _on_night_clock_dawn_reached() -> void:
 	_finish_night()
 
 
-## O jogador voltou ao porto pelo volante, com o pedido completo: a noite acaba como no amanhecer.
+## The player returned to port through the helm, with the order complete: the night ends as at dawn.
 func _on_helm_steered() -> void:
 	_finish_night()
 
 
-## Encerra a noite pelo amanhecer ou pelo volante, se ela ainda não acabou, e avisa pelo sinal
-## night_finished.
+## Ends the night by dawn or by the helm, if it has not ended yet, and announces it through the
+## night_finished signal.
 func _finish_night() -> void:
 	if _ended:
 		return
@@ -96,24 +98,25 @@ func _finish_night() -> void:
 	night_finished.emit(order)
 
 
-## Encerra a noite com a morte do jogador, se ela ainda não acabou; para o relógio e avisa pelo
-## sinal player_died.
+## Ends the night with the player's death, if it has not ended yet; stops the clock and announces it
+## through the player_died signal.
 func _on_player_health_died() -> void:
 	if _ended:
 		return
 	_end()
-	# O relógio para junto: o amanhecer não pode chegar durante a tela de morte.
+	# The clock stops too: dawn cannot come during the death screen.
 	_clock.process_mode = Node.PROCESS_MODE_DISABLED
 	player_died.emit()
 
 
-## O jogador caiu no mar: tira toda a vida dele, e a morte segue o caminho de sempre.
+## The player fell into the sea: takes all their health, and the death follows the usual path.
 func _on_drown_zone_player_drowned() -> void:
 	_player.health.damage(_player.health.max_health)
 
 
-## Marca a noite como encerrada e para só os personagens, a manutenção e a tempestade: mar, céu e
-## balanço continuam como estão. Sem isso, o gerador ainda poderia quebrar na tela do amanhecer.
+## Marks the night as ended and stops only the characters, the maintenance and the storm: sea, sky
+## and sway go on as they are. Without this, the generator could still break down on the dawn
+## screen.
 func _end() -> void:
 	_ended = true
 	_actors.process_mode = Node.PROCESS_MODE_DISABLED
@@ -122,7 +125,7 @@ func _end() -> void:
 	_weather.process_mode = Node.PROCESS_MODE_DISABLED
 
 
-## Aplica ao jogador e ao tempo de manutenção os bônus da run.
+## Applies the run's bonuses to the player and to the maintenance time.
 func _apply_player_stats() -> void:
 	_player.apply_stats(player_stats)
 	_lighting.set_maintenance_time_multiplier(
@@ -130,8 +133,8 @@ func _apply_player_stats() -> void:
 	)
 
 
-## Aplica a dificuldade desta noite aos inimigos, à manutenção, à bateria e à tempestade. Sem curva,
-## não muda nada.
+## Applies this night's difficulty to the enemies, the maintenance, the battery and the storm.
+## Without a curve, changes nothing.
 func _apply_difficulty() -> void:
 	if difficulty == null:
 		return
@@ -152,7 +155,7 @@ func _apply_difficulty() -> void:
 			* DifficultyRules.value(difficulty.flashlight_battery, night_number)
 		)
 	)
-	# Cópia dos ajustes da tempestade: o .tres é compartilhado entre as noites.
+	# A copy of the storm's settings: the .tres is shared between nights.
 	var storm_settings: StormSettings = _storm.settings.duplicate() as StormSettings
 	storm_settings.chance = DifficultyRules.value(difficulty.storm_chance, night_number)
 	var duration: float = DifficultyRules.value(difficulty.storm_duration, night_number)
@@ -161,7 +164,7 @@ func _apply_difficulty() -> void:
 	_storm.settings = storm_settings
 
 
-## Repassa a intensidade da tempestade ao céu, ao balanço, ao clima e às falhas de manutenção.
+## Passes the storm's strength on to the sky, the sway, the weather and the maintenance failures.
 func _on_storm_strength_changed(strength: float) -> void:
 	_sky_driver.set_storm_strength(strength)
 	_sway.set_storm_strength(strength)
@@ -169,12 +172,12 @@ func _on_storm_strength_changed(strength: float) -> void:
 	_lighting.set_storm_strength(strength)
 
 
-## Registra no pedido os peixes guardados no freezer.
+## Records in the order the fish stored in the freezer.
 func _on_freezer_fish_stored(fish: FishData, amount: int) -> void:
 	order.deliver(fish, amount)
 
 
-## Cria no convés o item que o jogador largou.
+## Creates on the deck the item the player dropped.
 func _on_hands_item_dropped(item: ItemData, amount: int, at: Vector3) -> void:
 	var dropped: DroppedItem = dropped_item_scene.instantiate() as DroppedItem
 	dropped.item = item

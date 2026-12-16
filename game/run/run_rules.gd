@@ -1,14 +1,14 @@
 class_name RunRules
 extends RefCounted
-## Regras puras da run: o resultado de cada noite e qual bilhete aparece na mesa.
+## Pure rules of the run: the result of each night and which note shows up on the table.
 
 enum Outcome { NONE, COMPLETED, FREE_PASS, FAILED }
 enum NoteKind { INTRO, COMPLETED, FREE_PASS, FIRST_WARNING, LAST_WARNING }
 enum Pin { BLUE, YELLOW, RED }
 
 
-## Avalia o pedido no amanhecer. Faltando exatamente 1 peixe, o passe livre secreto salva a
-## noite, se ainda estiver disponível.
+## Evaluates the order at dawn. With exactly 1 fish missing, the secret free pass saves the
+## night, if it is still available.
 static func evaluate_night(missing_fish: int, free_pass_available: bool) -> Outcome:
 	if missing_fish <= 0:
 		return Outcome.COMPLETED
@@ -17,7 +17,7 @@ static func evaluate_night(missing_fish: int, free_pass_available: bool) -> Outc
 	return Outcome.FAILED
 
 
-## Bilhete do início da noite, a partir do resultado da noite anterior e das falhas somadas.
+## Note at the start of the night, from the previous night's result and the failures in total.
 static func note_kind(last_outcome: Outcome, failures: int) -> NoteKind:
 	match last_outcome:
 		Outcome.COMPLETED:
@@ -29,7 +29,7 @@ static func note_kind(last_outcome: Outcome, failures: int) -> NoteKind:
 	return NoteKind.INTRO
 
 
-## O alfinete mostra o resultado da noite anterior: azul quando não houve vida perdida.
+## The pin shows the previous night's result: blue when no life was lost.
 static func pin_for(kind: NoteKind) -> Pin:
 	match kind:
 		NoteKind.FIRST_WARNING:
@@ -39,6 +39,6 @@ static func pin_for(kind: NoteKind) -> Pin:
 	return Pin.BLUE
 
 
-## Noites que o jogador sobreviveu. Na morte, a noite em que ele morreu não conta.
+## Nights the player survived. On death, the night on which they died does not count.
 static func nights_survived(night_number: int, died: bool) -> int:
 	return maxi(night_number - 1, 0) if died else night_number

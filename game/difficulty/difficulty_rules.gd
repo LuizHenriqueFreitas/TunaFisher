@@ -1,9 +1,9 @@
 class_name DifficultyRules
 extends RefCounted
-## Regra pura da dificuldade por noite.
+## Pure rule of the difficulty per night.
 
 
-## Valor de [param scaling] na noite [param night] (a primeira é 1), sem passar do limite.
+## Value of [param scaling] on night [param night] (the first is 1), without going past the limit.
 static func value(scaling: ScalingValue, night: int) -> float:
 	var raw: float = scaling.first_night_value + scaling.per_night * maxi(night - 1, 0)
 	if scaling.per_night >= 0.0:

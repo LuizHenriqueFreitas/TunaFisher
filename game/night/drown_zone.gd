@@ -1,17 +1,17 @@
 class_name DrownZone
 extends Area3D
-## Volume sob a superfície do mar. O jogador que entra nele se afogou.
-## Fica dentro do OutsideWorld para acompanhar a altura do mar e o balanço.
+## Volume under the sea's surface. The player who enters it has drowned.
+## It sits inside the OutsideWorld to follow the sea's height and the sway.
 
 signal player_drowned
 
 
-## Escuta quem entra no volume.
+## Listens to whoever enters the volume.
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 
-## Avisa o afogamento quando o corpo que entrou é o jogador.
+## Announces the drowning when the body that entered is the player.
 func _on_body_entered(body: Node3D) -> void:
 	if body is Player:
 		player_drowned.emit()

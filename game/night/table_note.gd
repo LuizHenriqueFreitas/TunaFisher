@@ -1,7 +1,7 @@
 class_name TableNote
 extends Interactable
-## Bilhete dos clientes na mesa da cabine. O alfinete colorido mostra de longe como foi a
-## noite anterior; o texto é lido no HUD, apertando E.
+## The clients' note on the cabin table. The colored pin shows from afar how the previous night
+## went; the text is read on the HUD, by pressing E.
 
 const PIN_COLORS: Dictionary[RunRules.Pin, Color] = {
 	RunRules.Pin.BLUE: Color(0.2, 0.45, 1.0),
@@ -23,18 +23,18 @@ var _reading: bool = false
 @onready var _mark: Label3D = $Mark
 
 
-## Avisa se falta HudEvents e começa sem bilhete na mesa.
+## Warns if HudEvents is missing and starts with no note on the table.
 func _ready() -> void:
 	if hud_events == null:
-		push_warning("TableNote sem HudEvents: o bilhete não pode ser lido.")
+		push_warning("TableNote without HudEvents: the note cannot be read.")
 	visible = false
 
 
-## Põe o bilhete na mesa. Texto vazio deixa a mesa sem bilhete.
+## Puts the note on the table. An empty text leaves the table without a note.
 func show_note(text: String, pin: RunRules.Pin) -> void:
 	_text = text
 	visible = not text.is_empty()
-	# Sem sombreamento, para o alfinete chamar atenção mesmo com pouca luz.
+	# Unshaded, so the pin draws attention even in low light.
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.albedo_color = PIN_COLORS[pin]
@@ -43,14 +43,14 @@ func show_note(text: String, pin: RunRules.Pin) -> void:
 	_mark.modulate = PIN_COLORS[pin]
 
 
-## Devolve a dica de interação (ler ou largar o bilhete); vazia se não há bilhete ou HudEvents.
+## Returns the interaction hint (read or put down the note); empty if there is no note or HudEvents.
 func get_prompt(_hands: Hands) -> String:
 	if _text.is_empty() or hud_events == null:
 		return ""
 	return "Put down note" if _reading else "Read note"
 
 
-## Abre a leitura do bilhete no HUD ou, se já está aberta, a fecha.
+## Opens the note's reading on the HUD or, if it is already open, closes it.
 func interact(_hands: Hands) -> void:
 	if _reading:
 		_close()
@@ -59,13 +59,13 @@ func interact(_hands: Hands) -> void:
 		hud_events.note_opened.emit(_text)
 
 
-## Fecha a leitura quando a mira sai do bilhete.
+## Closes the reading when the crosshair leaves the note.
 func focus_exited() -> void:
 	if _reading:
 		_close()
 
 
-## Fecha a leitura do bilhete no HUD.
+## Closes the note's reading on the HUD.
 func _close() -> void:
 	_reading = false
 	hud_events.note_closed.emit()

@@ -1,15 +1,16 @@
 class_name Run
 extends Node
-## Uma run: oferece cartas antes da primeira noite e entre as noites, cria cada noite, avalia o
-## pedido no amanhecer e encerra a run na terceira falha ou com a morte do jogador. As regras
-## ficam em RunState, RunRules e CardRules (decisão 0013).
+## A run: offers cards before the first night and between nights, creates each night, evaluates the
+## order at dawn and ends the run on the third failure or with the player's death. The rules
+## live in RunState, RunRules and CardRules (decision 0013).
 
 signal run_over
 signal new_run_requested
 signal main_menu_requested
-## O jogador saiu pelo menu de pausa: os pontos já foram pagos e a Main volta ao menu.
+## The player left through the pause menu: the points have already been paid and Main goes back to
+## the menu.
 signal quit_to_menu_requested
-## Um menu (seleção de cartas ou pausa) abriu ou fechou: a Main solta ou recaptura o mouse.
+## A menu (card selection or pause) opened or closed: Main frees or recaptures the mouse.
 signal menu_opened
 signal menu_closed
 
@@ -19,7 +20,7 @@ const DEATH_TITLE: String = "YOU DIED"
 @export var night_scene: PackedScene
 @export var note_lines: NoteLines
 @export var card_pool: CardPool
-## Tempo parado na tela do amanhecer antes de seguir, em segundos.
+## Time held on the dawn screen before moving on, in seconds.
 @export var dawn_hold_seconds: float = 3.0
 
 var state: RunState = RunState.new()
@@ -27,7 +28,7 @@ var state: RunState = RunState.new()
 var _night: Night
 var _selection: Array[CardData] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
-## Os pontos da run são pagos uma vez só, no fim (acordo quebrado, morte ou saída).
+## The run's points are paid only once, at the end (deal off, death or quitting).
 var _points_paid: bool = false
 
 @onready var _hud: Hud = $Hud
@@ -38,8 +39,8 @@ var _points_paid: bool = false
 @onready var _run_over_screen: RunOverScreen = $RunOverScreen
 
 
-## Sorteia a semente, monta o pool de cartas, liga os sinais das telas e abre a primeira seleção de
-## cartas.
+## Draws the seed, builds the card pool, connects the screens' signals and opens the first card
+## selection.
 func _ready() -> void:
 	_rng.randomize()
 	state.start_card_pool(card_pool.cards)
@@ -56,32 +57,32 @@ func _ready() -> void:
 	_offer_cards()
 
 
-## Noite em andamento, ou null entre as noites.
+## Night in progress, or null between nights.
 func current_night() -> Night:
 	return _night
 
 
-## A pausa só abre com uma noite em andamento: na seleção de cartas, no amanhecer e no fim de run,
-## pausar prenderia as transições que a Run aguarda.
+## The pause only opens with a night in progress: on the card selection, at dawn and on run over,
+## pausing would lock the transitions the Run awaits.
 func can_pause() -> bool:
 	return _night != null and not _night.is_ended() and not _card_screen.visible
 
 
-## Pausa o jogo e abre o menu de pausa.
+## Pauses the game and opens the pause menu.
 func _pause() -> void:
 	get_tree().paused = true
 	_pause_menu.open()
 	menu_opened.emit()
 
 
-## Retoma o jogo e fecha o menu de pausa.
+## Resumes the game and closes the pause menu.
 func _resume() -> void:
 	get_tree().paused = false
 	_pause_menu.close()
 	menu_closed.emit()
 
 
-## Esc: retoma se está pausado; senão pausa, se a pausa é permitida agora.
+## Esc: resumes if paused; otherwise pauses, if pausing is allowed now.
 func _on_pause_menu_toggle_requested() -> void:
 	if get_tree().paused:
 		_resume()
@@ -89,7 +90,7 @@ func _on_pause_menu_toggle_requested() -> void:
 		_pause()
 
 
-## Sair conta como derrota: os peixes já entregues valem, e os pontos são pagos.
+## Quitting counts as a defeat: the fish already delivered count, and the points are paid.
 func _on_pause_menu_quit_requested() -> void:
 	get_tree().paused = false
 	_pause_menu.close()
@@ -98,7 +99,7 @@ func _on_pause_menu_quit_requested() -> void:
 	quit_to_menu_requested.emit()
 
 
-## Mostra a seleção de cartas; com o pool vazio, pula direto para a noite.
+## Shows the card selection; with the pool empty, skips straight to the night.
 func _offer_cards() -> void:
 	_selection = CardRules.draw_selection(
 		state.card_pool,
@@ -114,15 +115,15 @@ func _offer_cards() -> void:
 	menu_opened.emit()
 
 
-## Fecha a seleção de cartas e começa a noite.
+## Closes the card selection and starts the night.
 func _close_cards() -> void:
 	_card_screen.close()
 	menu_closed.emit()
 	_start_night()
 
 
-## Cria a noite com o bilhete, os bônus e o número da noite, a coloca na árvore e mostra a transição
-## de entrada.
+## Creates the night with the note, the bonuses and the night's number, puts it in the tree and
+## shows the entry transition.
 func _start_night() -> void:
 	var kind: RunRules.NoteKind = RunRules.note_kind(state.last_outcome, state.failures)
 	_night = night_scene.instantiate() as Night
@@ -137,19 +138,19 @@ func _start_night() -> void:
 	_transition.reveal("NIGHT %d" % state.night_number)
 
 
-## Equipa a carta escolhida e começa a noite.
+## Equips the chosen card and starts the night.
 func _on_card_screen_card_chosen(card: CardData) -> void:
 	state.choose(card)
 	_close_cards()
 
 
-## Troca a carta equipada pela escolhida e começa a noite.
+## Swaps the equipped card for the chosen one and starts the night.
 func _on_card_screen_card_replaced(old_card: CardData, new_card: CardData) -> void:
 	state.replace(old_card, new_card)
 	_close_cards()
 
 
-## Gasta um reroll, se houver, e sorteia uma seleção nova.
+## Spends a reroll, if any, and draws a new selection.
 func _on_card_screen_reroll_requested() -> void:
 	if not state.use_reroll():
 		return
@@ -157,8 +158,8 @@ func _on_card_screen_reroll_requested() -> void:
 	_offer_cards()
 
 
-## No amanhecer, registra os peixes entregues e avalia o pedido: encerra a run na terceira falha;
-## senão, cobre a tela e oferece as cartas da próxima noite.
+## At dawn, records the delivered fish and evaluates the order: ends the run on the third failure;
+## otherwise, covers the screen and offers the next night's cards.
 func _on_night_night_finished(order: NightOrder) -> void:
 	_hud.hide()
 	await _transition.play_dawn()
@@ -169,13 +170,14 @@ func _on_night_night_finished(order: NightOrder) -> void:
 		_show_run_over(DEAL_BROKEN_TITLE, note_lines.run_over)
 		return
 	await _transition.cover()
-	# A noite antiga sai no fim do frame; a seleção e a próxima noite entram sob a tela preta.
+	# The old night leaves at the end of the frame; the selection and the next night come in under
+	# the black screen.
 	_night.queue_free()
 	_night = null
 	_offer_cards()
 
 
-## Com a morte do jogador, registra os peixes entregues, encerra a run e mostra a tela de fim.
+## With the player's death, records the delivered fish, ends the run and shows the end screen.
 func _on_night_player_died() -> void:
 	_hud.hide()
 	state.add_delivered_fish(_night.order.delivered_total())
@@ -184,14 +186,15 @@ func _on_night_player_died() -> void:
 	_show_run_over(DEATH_TITLE, note_lines.death)
 
 
-## Mostra a tela de fim de run com as noites vividas e os pontos pagos, e avisa pelo sinal run_over.
+## Shows the run over screen with the nights lived and the points paid, and announces it through the
+## run_over signal.
 func _show_run_over(title: String, message: String) -> void:
 	var nights: int = RunRules.nights_survived(state.night_number, state.died)
 	_run_over_screen.show_summary(title, message, nights, _pay_points())
 	run_over.emit()
 
 
-## Paga os pontos da run no MetaProgress, uma vez só. Devolve quanto foi pago.
+## Pays the run's points into MetaProgress, only once. Returns how much was paid.
 func _pay_points() -> int:
 	if _points_paid:
 		return 0

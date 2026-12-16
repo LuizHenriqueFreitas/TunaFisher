@@ -1,18 +1,18 @@
 class_name PlayerStats
 extends RefCounted
-## Bônus da run sobre os atributos do jogador e do barco, somados por atributo: as cartas
-## equipadas e os upgrades permanentes.
+## The run's bonuses on the attributes of the player and the boat, summed per attribute: the
+## equipped cards and the permanent upgrades.
 
 var _percents: Dictionary[StatModifier.Stat, float] = {}
 
 
-## Cria um PlayerStats só com os bônus das cartas, sem upgrades permanentes.
+## Creates a PlayerStats with only the cards' bonuses, without permanent upgrades.
 static func from_cards(cards: Array[CardData]) -> PlayerStats:
 	return from_sources(cards, {})
 
 
-## Soma as cartas e os upgrades permanentes por atributo: +20% de carta e +10% de upgrade dão
-## +30%.
+## Sums the cards and the permanent upgrades per attribute: +20% from a card and +10% from an
+## upgrade give +30%.
 static func from_sources(
 	cards: Array[CardData], upgrade_percents: Dictionary[StatModifier.Stat, float]
 ) -> PlayerStats:
@@ -24,16 +24,17 @@ static func from_sources(
 	return stats
 
 
-## Bônus total do atributo, em percentual; zero se o atributo não tem bônus.
+## The attribute's total bonus, as a percentage; zero if the attribute has no bonus.
 func percent(stat: StatModifier.Stat) -> float:
 	return _percents.get(stat, 0.0)
 
 
-## Valor base com o bônus: +20% sobre 100 dá 120, -50% sobre 4 s dá 2 s. Nunca fica negativo.
+## Base value with the bonus: +20% over 100 gives 120, -50% over 4 s gives 2 s. It is never
+## negative.
 func apply(stat: StatModifier.Stat, base: float) -> float:
 	return maxf(base * (1.0 + percent(stat) / 100.0), 0.0)
 
 
-## Bônus lido como chance de 0 a 1 (50% dá 0,5).
+## Bonus read as a chance from 0 to 1 (50% gives 0.5).
 func chance(stat: StatModifier.Stat) -> float:
 	return clampf(percent(stat) / 100.0, 0.0, 1.0)

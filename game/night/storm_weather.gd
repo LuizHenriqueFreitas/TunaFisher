@@ -1,10 +1,10 @@
 class_name StormWeather
 extends Node3D
-## Clima da tempestade: chuva caindo sobre o barco (sem chover dentro da cabine) e relâmpagos.
-## A Night define a intensidade de 0 a 1; a chuva acompanha a intensidade, e os relâmpagos só
-## caem perto do pico.
+## The storm's weather: rain falling on the boat (without raining inside the cabin) and lightning.
+## The Night sets the strength from 0 to 1; the rain follows the strength, and lightning only
+## strikes near the peak.
 
-## Intensidade mínima da tempestade para cair relâmpago.
+## Minimum storm strength for lightning to strike.
 @export var lightning_min_strength: float = 0.6
 @export var lightning_min_seconds: float = 5.0
 @export var lightning_max_seconds: float = 14.0
@@ -19,7 +19,7 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 @onready var _lightning: DirectionalLight3D = $Lightning
 
 
-## Sorteia a semente, esconde o relâmpago, zera a chuva e agenda o primeiro relâmpago.
+## Draws the seed, hides the lightning, zeroes the rain and schedules the first lightning.
 func _ready() -> void:
 	_rng.randomize()
 	_lightning.visible = false
@@ -27,8 +27,8 @@ func _ready() -> void:
 	_schedule_lightning()
 
 
-## Com intensidade de pelo menos lightning_min_strength, conta o intervalo e faz cair um relâmpago,
-## sorteando o próximo.
+## With a strength of at least lightning_min_strength, counts the interval and strikes a lightning,
+## drawing the next one.
 func _process(delta: float) -> void:
 	if _strength < lightning_min_strength:
 		return
@@ -38,21 +38,21 @@ func _process(delta: float) -> void:
 		_schedule_lightning()
 
 
-## Intensidade da tempestade, limitada de 0 a 1: define a quantidade de chuva, que para em 0.
-## Relâmpagos só caem a partir de lightning_min_strength.
+## The storm's strength, limited to 0 to 1: sets the amount of rain, which stops at 0.
+## Lightning only strikes from lightning_min_strength on.
 func set_strength(strength: float) -> void:
 	_strength = clampf(strength, 0.0, 1.0)
 	_rain.amount_ratio = _strength
 	_rain.emitting = _strength > 0.0
 
 
-## Sorteia quanto falta para o próximo relâmpago.
+## Draws how long until the next lightning.
 func _schedule_lightning() -> void:
 	_until_lightning = _rng.randf_range(lightning_min_seconds, lightning_max_seconds)
 
 
-## Faz o clarão duplo do relâmpago (sobe, cai, sobe e some) e esconde a luz no fim, para não
-## renderizar sombra sem necessidade.
+## Makes the lightning's double flash (rises, falls, rises and fades) and hides the light at the
+## end, so it does not render shadows needlessly.
 func _strike() -> void:
 	if _flash != null:
 		_flash.kill()

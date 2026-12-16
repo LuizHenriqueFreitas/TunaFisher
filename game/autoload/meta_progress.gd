@@ -1,7 +1,7 @@
 extends Node
-## Meta-progressão entre as runs (decisão 0015): pontos e níveis dos upgrades, salvos num
-## arquivo do usuário a cada mudança. É o único autoload do projeto; o estado de uma run fica na
-## Run (decisão 0013).
+## Meta progress between runs (decision 0015): points and upgrade levels, saved to a user file on
+## every change. It is the project's only autoload; the state of a run lives in the
+## Run (decision 0013).
 
 signal changed
 
@@ -17,13 +17,13 @@ var state: MetaState
 var _save_path: String = DEFAULT_SAVE_PATH
 
 
-## Carrega o save padrão ao entrar na árvore.
+## Loads the default save on entering the tree.
 func _ready() -> void:
 	use_save_path(DEFAULT_SAVE_PATH)
 
 
-## Troca o arquivo de save e carrega dele. Os testes usam um caminho próprio, para não mexer no
-## save do jogador.
+## Swaps the save file and loads from it. The tests use their own path, so they do not touch the
+## player's save.
 func use_save_path(path: String) -> void:
 	if state != null and state.changed.is_connected(_on_state_changed):
 		state.changed.disconnect(_on_state_changed)
@@ -33,25 +33,26 @@ func use_save_path(path: String) -> void:
 	changed.emit()
 
 
-## Soma pontos ao saldo do jogador (valor zero ou negativo é ignorado) e salva.
+## Adds points to the player's balance (zero or negative values are ignored) and saves.
 func add_points(amount: int) -> void:
 	state.add_points(amount)
 
 
-## Compra o próximo nível do upgrade e salva. Devolve false se os pontos não cobrirem o custo ou se
-## o upgrade já estiver no máximo.
+## Buys the upgrade's next level and saves. Returns false if the points do not cover the cost or if
+## the upgrade is already at the maximum.
 func buy(upgrade: UpgradeData) -> bool:
 	return state.buy(upgrade)
 
 
-## Percentual dos upgrades comprados, por atributo.
+## Percentage of the purchased upgrades, per attribute.
 func upgrade_percents() -> Dictionary[StatModifier.Stat, float]:
 	return state.percents(UPGRADES)
 
 
-## Salva a cada mudança do estado (se a gravação falhar, só avisa no console) e emite changed.
+## Saves on every change of the state (if writing fails, only warns in the console) and emits
+## changed.
 func _on_state_changed() -> void:
 	var error: Error = state.save(_save_path)
 	if error != OK:
-		push_warning("MetaProgress não conseguiu salvar em %s (erro %d)." % [_save_path, error])
+		push_warning("MetaProgress could not save to %s (error %d)." % [_save_path, error])
 	changed.emit()

@@ -1,21 +1,21 @@
 class_name NightClock
 extends Node
-## Relógio da noite: vai de 23:00 a 06:00 em [member duration_seconds] reais e avisa quando
-## amanhece.
+## The night's clock: goes from 23:00 to 06:00 in [member duration_seconds] real seconds and
+## announces when dawn comes.
 
 signal dawn_reached
 
-## Duração da noite em segundos reais: 7 min reais valem as 7 horas do jogo.
+## The night's duration in real seconds: 7 real minutes stand for the game's 7 hours.
 @export var duration_seconds: float = 420.0
 
-## Fração da noite já passada, de 0 a 1.
+## Fraction of the night already passed, from 0 to 1.
 var progress: float = 0.0
 
 var _elapsed: float = 0.0
 var _finished: bool = false
 
 
-## Passa o tempo da noite e avisa pelo sinal dawn_reached, uma só vez, no amanhecer.
+## Passes the night's time and announces it through the dawn_reached signal, only once, at dawn.
 func _process(delta: float) -> void:
 	if _finished:
 		return
@@ -26,6 +26,6 @@ func _process(delta: float) -> void:
 		dawn_reached.emit()
 
 
-## Hora do jogo em minutos desde a meia-noite.
+## Game time in minutes since midnight.
 func clock_minutes() -> float:
 	return NightTimeRules.clock_minutes(progress)
