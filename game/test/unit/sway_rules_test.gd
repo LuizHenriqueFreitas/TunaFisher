@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Regra do balanço do barco.
+## Rule of the boat's sway.
 
 const PITCH_AMPLITUDE: float = 0.03
 const PITCH_PERIOD: float = 9.0
@@ -85,7 +85,7 @@ func test_compensation_outside_zero_to_one_is_limited() -> void:
 
 
 func test_to_local_keeps_the_rotation_axis_for_any_look_direction() -> void:
-	# Rolagem do barco (eixo Z do barco), vista por quem olha para o lado e para trás.
+	# The boat's roll (the boat's Z axis), seen by someone looking to the side and backwards.
 	var tilt: Basis = Basis(Vector3.BACK, 0.05)
 	for yaw: float in [0.0, PI * 0.5, PI, PI * 1.25]:
 		var head: Basis = Basis(Vector3.UP, yaw)

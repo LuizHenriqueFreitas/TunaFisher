@@ -1,13 +1,13 @@
 extends GdUnitTestSuite
-## Comportamento principal da fisgada: ao fisgar, a vara recua, a câmera gira até o anzol e a
-## puxada começa com a roda de QTE no HUD; o botão direito desiste do peixe.
+## Main behavior of the hook set: on setting the hook, the rod pulls back, the camera turns to the
+## hook and the reel starts with the QTE wheel on the HUD; the right button gives up the fish.
 
 const NIGHT_SCENE: String = "res://night/night.tscn"
 const PLAYER_ON_DECK: Vector3 = Vector3(0.0, 1.0, 1.0)
-## Ponto no mar, a boreste, na altura da cabeça do jogador.
+## A point in the sea, to starboard, at the player's head height.
 const SEA_LOOK_POINT: Vector3 = Vector3(40.0, 2.6, 1.0)
 const BITE_HINT: String = "Something's biting! Click to hook it."
-## Quanto o jogador desvia o olhar do anzol antes da fisgada, em radianos.
+## How far the player turns their gaze away from the hook before the hook set, in radians.
 const LOOK_AWAY_RADIANS: float = 1.8
 const BITE_WAIT_STEPS: int = 150
 
@@ -40,7 +40,7 @@ func test_hooking_the_fish_turns_the_camera_to_the_hook_and_starts_the_fight() -
 			break
 		await await_millis(100)
 	assert_int(bites[0]).is_equal(1)
-	# O jogador olha para outro lado enquanto espera; a fisgada precisa trazer o olhar de volta.
+	# The player looks elsewhere while waiting; the hook set has to bring the gaze back.
 	head.rotate_y(LOOK_AWAY_RADIANS)
 
 	runner.simulate_action_pressed("primary_action")

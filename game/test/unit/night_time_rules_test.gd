@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Regras de tempo da noite: progresso, hora do jogo e ponteiros.
+## Rules of the night's time: progress, game time and hands.
 
 const TOLERANCE: float = 0.001
 

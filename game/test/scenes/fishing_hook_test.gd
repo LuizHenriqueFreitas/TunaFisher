@@ -1,14 +1,14 @@
 extends GdUnitTestSuite
-## Comportamento principal do anzol físico: voa em arco com arrasto, pousa na água e boia; bater no
-## barco não encerra o voo, só parar nele.
+## Main behavior of the physical hook: flies in an arc with drag, lands on the water and floats;
+## hitting the boat does not end the flight, only stopping on it does.
 
 const HOOK_SCENE: PackedScene = preload("res://fishing/fishing_hook.tscn")
 const WORLD_LAYER: int = 1
 const WATER_LAYER: int = 8
-## Origem do voo, alto sobre a água, como a ponta da vara.
+## Origin of the flight, high above the water, like the rod's tip.
 const ORIGIN: Vector3 = Vector3(0.0, 2.5, 0.0)
 const FLIGHT_VELOCITY: Vector3 = Vector3(0.0, 6.0, -10.0)
-## Altura do convés de teste.
+## Height of the test deck.
 const DECK_Y: float = 1.0
 
 
@@ -23,11 +23,11 @@ func test_hook_lands_on_the_water_and_floats_there() -> void:
 	await await_millis(3500)
 
 	assert_int(landings.size()).is_equal(1)
-	# Voo de uns 2 s a 10 m/s, caindo de 2,5 m: pousa bem longe da vara.
+	# A flight of about 2 s at 10 m/s, falling from 2.5 m: it lands well away from the rod.
 	assert_float(Vector2(landings[0].x, landings[0].z).length()).is_between(8.0, 30.0)
 	assert_int(hook.state).is_equal(FishingHook.State.FLOATING)
-	# A superfície do mar do teste fica em y = -0,6; o centro da boia assenta uns centímetros acima
-	# dela (a boia flutua com pouco mais de um terço submerso).
+	# The test's sea surface is at y = -0.6; the bobber's center settles a few centimeters above
+	# it (the bobber floats with a little over a third submerged).
 	assert_float(hook.global_position.y).is_between(-0.65, -0.45)
 	assert_float(hook.linear_velocity.length()).is_less(0.5)
 
@@ -54,7 +54,7 @@ func test_a_fast_hook_slows_down_in_the_water_instead_of_stopping_dead_or_diving
 	assert_float(after_one_frame).is_less(speeds[0])
 	assert_float(after_one_frame).is_greater(0.0)
 	assert_float(hook.linear_velocity.length()).is_less(0.5)
-	# Chega a mais de 1 m de profundidade? Não: a boia volta e assenta na superfície.
+	# Does it reach more than 1 m deep? No: the bobber comes back and settles on the surface.
 	assert_float(hook.global_position.y).is_between(-0.65, -0.4)
 
 
@@ -70,7 +70,7 @@ func test_cast_can_go_beyond_thirty_two_meters_with_full_power() -> void:
 	await await_millis(5000)
 
 	assert_int(landings.size()).is_equal(1)
-	# Sem arrasto iria a 80 m; com o do ar, uns 37 m.
+	# Without drag it would go 80 m; with the air's, about 37 m.
 	assert_float(Vector2(landings[0].x, landings[0].z).length()).is_between(33.0, 45.0)
 
 
@@ -99,7 +99,7 @@ func test_taut_line_holds_the_hook_back() -> void:
 	await await_millis(4000)
 
 	var offset: Vector3 = hook.global_position - ORIGIN
-	# A boia chega perto do comprimento pedido, e não o ultrapassa por muito.
+	# The bobber gets close to the requested length, and does not exceed it by much.
 	assert_float(offset.length()).is_between(2.5, 6.0)
 
 
@@ -149,8 +149,8 @@ func test_stow_hides_and_stops_the_hook() -> void:
 	assert_bool(hook.visible).is_false()
 
 
-## Mar plano em y = -0,6, uma parede a 8 m (que desce até abaixo do mar) e o anzol com a âncora na
-## origem. Com [param with_deck], um convés sólido a 1 m sob a origem.
+## A flat sea at y = -0.6, a wall at 8 m (which goes down below the sea) and the hook with its
+## anchor at the origin. With [param with_deck], a solid deck 1 m below the origin.
 func _create_world(with_deck: bool = false) -> Node3D:
 	var world: Node3D = Node3D.new()
 	world.add_child(_box_body(Vector3(400.0, 0.2, 400.0), Vector3(0.0, -0.7, 0.0), WATER_LAYER))

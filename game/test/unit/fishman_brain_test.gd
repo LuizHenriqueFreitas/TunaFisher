@@ -1,12 +1,12 @@
 extends GdUnitTestSuite
-## Peixe-homem: sobe, persegue, prepara o golpe, acerta só se o alvo continua perto, fica
-## atordoado com imunidade depois, foge quando a luz volta e morto ignora tudo.
+## Fishman: climbs, chases, winds up the blow, hits only if the target is still close, gets
+## stunned with immunity afterwards, flees when the light comes back and dead ignores everything.
 
 const FAR: float = 10.0
 const NEAR: float = 1.0
 
 var _brain: FishmanBrain
-## Golpes que acertaram. Array para a lambda alterar por referência.
+## Blows that hit. An array so the lambda can change it by reference.
 var _hits: Array[int] = [0]
 
 

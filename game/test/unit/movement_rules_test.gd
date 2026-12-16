@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Regras do movimento do jogador no modelo do Source (atrito, aceleração e ar).
+## Rules of the player's movement in the Source model (friction, acceleration and air).
 
 const MAX_SPEED: float = 3.5
 const ACCELERATION: float = 10.0
@@ -30,7 +30,7 @@ func test_reaches_but_never_exceeds_max_speed() -> void:
 
 func test_reaches_full_speed_quickly() -> void:
 	var velocity: Vector3 = Vector3.ZERO
-	# 0,2 s: o Source chega à velocidade máxima em pouco mais de 0,1 s.
+	# 0.2 s: Source reaches the maximum speed in a little over 0.1 s.
 	for _frame: int in 12:
 		velocity = _ground(velocity, Vector3.FORWARD, DELTA)
 
@@ -52,7 +52,7 @@ func test_friction_stops_without_input() -> void:
 		velocity = _ground(velocity, Vector3.ZERO, DELTA)
 		frames += 1
 
-	# Com atrito 4 e stop_speed 2,54 m/s, para em cerca de 0,33 s.
+	# With friction 4 and stop_speed 2.54 m/s, it stops in about 0.33 s.
 	assert_float(frames * DELTA).is_between(0.25, 0.45)
 
 
@@ -71,7 +71,7 @@ func test_reversing_is_faster_than_stopping() -> void:
 		velocity = _ground(velocity, Vector3.BACK, DELTA)
 		frames += 1
 
-	# Atrito e aceleração somam: inverter leva menos de 0,25 s (antes eram 0,35 s).
+	# Friction and acceleration add up: reversing takes less than 0.25 s (it used to be 0.35 s).
 	assert_float(frames * DELTA).is_less(0.25)
 
 
@@ -101,7 +101,7 @@ func test_air_brakes_but_does_not_build_speed_backwards() -> void:
 	for _frame: int in 60:
 		velocity = _air(velocity, Vector3.BACK, DELTA)
 
-	# Puxar para trás no ar freia, mas não passa do limite do ar no sentido novo.
+	# Pulling back in the air brakes, but does not exceed the air limit in the new direction.
 	assert_float(velocity.z).is_between(AIR_SPEED_CAP - TOLERANCE, AIR_SPEED_CAP + TOLERANCE)
 
 

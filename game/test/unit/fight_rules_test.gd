@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Dificuldade da puxada pelo nível do peixe e pelo poder de pesca.
+## The reel's difficulty from the fish's level and the fishing power.
 
 
 func test_higher_levels_have_more_qtes() -> void:
@@ -34,7 +34,7 @@ func test_higher_levels_wait_less_between_qtes_down_to_a_floor() -> void:
 	var hard: Vector2 = FightRules.wait_range(5)
 	var absurd: Vector2 = FightRules.wait_range(100)
 
-	# Vector2 guarda float de 32 bits: compara com tolerância.
+	# Vector2 stores 32-bit floats: compares with a tolerance.
 	assert_float(easy.x).is_between(
 		FightRules.MIN_WAIT_SECONDS - 0.001, FightRules.MIN_WAIT_SECONDS + 0.001
 	)

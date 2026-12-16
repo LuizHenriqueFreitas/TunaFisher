@@ -1,9 +1,9 @@
 extends GdUnitTestSuite
-## Comportamento principal do volante: com o pedido completo, segurar E nele encerra a noite; antes
-## disso, não faz nada.
+## Main behavior of the helm: with the order complete, holding E on it ends the night; before
+## that, it does nothing.
 
 const NIGHT_SCENE: String = "res://night/night.tscn"
-## Na cabine, de frente para o volante.
+## In the cabin, facing the helm.
 const PLAYER_AT_HELM: Vector3 = Vector3(0.0, 1.0, -4.6)
 const WHEEL_CENTER: Vector3 = Vector3(0.0, 2.15, -5.55)
 const HOLD_MS: int = 2200

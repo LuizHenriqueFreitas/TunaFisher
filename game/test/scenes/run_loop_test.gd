@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Comportamento principal da run: um pedido não cumprido custa uma vida e, depois da seleção
-## de cartas, a próxima noite começa com o pedido maior e o bilhete de aviso na mesa.
+## Main behavior of the run: an unfulfilled order costs a life and, after the card selection,
+## the next night starts with a bigger order and the warning note on the table.
 
 const RUN_SCENE: String = "res://run/run.tscn"
 const SHORT_NIGHT_SECONDS: float = 0.3
@@ -18,7 +18,7 @@ func test_unfinished_order_costs_a_life_and_starts_the_next_night() -> void:
 	var clock: NightClock = run.current_night().find_child("NightClock") as NightClock
 	clock.duration_seconds = SHORT_NIGHT_SECONDS
 
-	# Entre as noites há outra seleção: escolhe a primeira carta e espera a noite 2.
+	# Between nights there is another selection: chooses the first card and waits for night 2.
 	var waited: int = 0
 	while (
 		(run.current_night() == null or run.current_night().night_number < 2)

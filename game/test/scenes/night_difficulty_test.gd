@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Comportamento principal da dificuldade: uma noite avançada começa com a bateria menor e mais
-## chance de tempestade que a primeira.
+## Main behavior of the difficulty: an advanced night starts with a smaller battery and a higher
+## storm chance than the first.
 
 const NIGHT_SCENE: String = "res://night/night.tscn"
 const LATE_NIGHT: int = 5
@@ -8,7 +8,8 @@ const BASE_BATTERY_SECONDS: float = 90.0
 
 
 func test_late_night_is_harder_than_the_first() -> void:
-	# Criada à mão para receber o número antes do _ready; auto_free a libera no fim do teste.
+	# Created by hand to receive the number before _ready; auto_free frees it at the end of the
+	# test.
 	var night: Night = auto_free((load(NIGHT_SCENE) as PackedScene).instantiate()) as Night
 	night.night_number = LATE_NIGHT
 	var runner: GdUnitSceneRunner = scene_runner(night)
@@ -22,5 +23,5 @@ func test_late_night_is_harder_than_the_first() -> void:
 		BASE_BATTERY_SECONDS * battery, 0.01
 	)
 	assert_float(storm.settings.chance).is_greater(0.5)
-	# O .tres compartilhado continua com a chance base.
+	# The shared .tres keeps the base chance.
 	assert_float((load("res://night/storm_settings.tres") as StormSettings).chance).is_equal(0.5)

@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Regras do lançamento: velocidade pela força e espera pela mordida pela distância.
+## Rules of the cast: speed from the power and the wait for the bite from the distance.
 
 const MIN_SPEED: float = 6.0
 const MAX_SPEED: float = 20.0

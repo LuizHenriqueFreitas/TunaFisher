@@ -1,11 +1,11 @@
 extends GdUnitTestSuite
-## Comportamento principal do lançamento: o primeiro clique ergue a vara e abre o medidor, o segundo
-## golpeia com ela, e o anzol sai da ponta quando ela para, voa sobre a amurada, pousa no mar e fica
-## esperando a mordida.
+## Main behavior of the cast: the first click raises the rod and opens the meter, the second swings
+## it, and the hook leaves the tip when it stops, flies over the railing, lands in the sea and stays
+## waiting for the bite.
 
 const NIGHT_SCENE: String = "res://night/night.tscn"
 const PLAYER_ON_DECK: Vector3 = Vector3(0.0, 1.0, 1.0)
-## Ponto no mar, a boreste, na altura da cabeça do jogador: a câmera olha para o horizonte.
+## A point in the sea, to starboard, at the player's head height: the camera looks at the horizon.
 const SEA_LOOK_POINT: Vector3 = Vector3(40.0, 2.6, 1.0)
 const WAITING_HINT: String = "Waiting for a bite..."
 
@@ -39,11 +39,11 @@ func test_two_clicks_cast_the_hook_into_the_sea() -> void:
 
 	assert_int(meters[1]).is_equal(1)
 	assert_int(hook.state).is_equal(FishingHook.State.FLOATING)
-	# O anzol está no mar, a boreste e longe do jogador.
+	# The hook is in the sea, to starboard and far from the player.
 	assert_float(hook.global_position.x).is_greater(3.0)
 	assert_float(hook.global_position.y).is_between(-1.5, 0.5)
 	assert_array(hints).contains([WAITING_HINT])
-	# A linha desenhada vai da ponta da vara ao anzol, no mundo.
+	# The drawn line goes from the rod's tip to the hook, in the world.
 	var line: Node3D = runner.find_child("FishingLine") as Node3D
 	var tip: Node3D = runner.find_child("Tip") as Node3D
 	var drawn: MeshInstance3D = line.get_child(0) as MeshInstance3D
@@ -65,8 +65,8 @@ func test_every_cast_leaves_from_the_rod_tip_even_after_the_hook_was_stowed_far_
 	camera.look_at(SEA_LOOK_POINT)
 	await await_millis(100)
 
-	# Tempos diferentes entre os cliques, porque a falha dependia de quando o input chegava em
-	# relação ao passo de física.
+	# Different times between the clicks, because the failure depended on when the input arrived
+	# relative to the physics step.
 	var gaps_ms: Array[int] = [30, 120, 260, 410, 560, 700]
 	var starts: Array[float] = []
 	for gap_ms: int in gaps_ms:
@@ -79,12 +79,12 @@ func test_every_cast_leaves_from_the_rod_tip_even_after_the_hook_was_stowed_far_
 				break
 		await get_tree().physics_frame
 		starts.append(hook.global_position.distance_to(tip.global_position))
-		# Deixa voar uns metros e recolhe: o próximo lançamento parte com o anzol guardado longe.
+		# Lets it fly a few meters and reels in: the next cast starts with the hook stowed far away.
 		await await_millis(500)
 		runner.simulate_action_pressed("secondary_action")
 		await await_millis(100)
 
-	# Um quadro de voo a 40 m/s anda menos de 0,7 m.
+	# One frame of flight at 40 m/s covers less than 0.7 m.
 	for start: float in starts:
 		assert_float(start).is_less(1.5)
 
@@ -107,14 +107,15 @@ func test_the_rod_rises_while_charging_and_the_hook_leaves_only_when_the_swing_e
 
 	runner.simulate_action_pressed("primary_action")
 	await await_millis(400)
-	# Com o medidor aberto, a vara está erguida para trás.
+	# With the meter open, the rod is raised backwards.
 	assert_float(rad_to_deg(grip.rotation.x - rest)).is_between(
 		swing.raise_degrees - 5.0, swing.raise_degrees + 5.0
 	)
 
 	runner.simulate_action_pressed("primary_action")
 	await await_millis(60)
-	# O segundo clique já travou a força (o medidor fechou), mas a vara ainda está no golpe.
+	# The second click has already locked the power (the meter closed), but the rod is still in the
+	# swing.
 	assert_int(closed[0]).is_equal(1)
 	assert_bool(hook.is_deployed()).is_false()
 

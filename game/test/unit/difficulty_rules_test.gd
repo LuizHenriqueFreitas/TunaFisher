@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Dificuldade por noite: a noite 1 usa o valor inicial, o valor muda a cada noite e para no
-## limite, para cima ou para baixo.
+## Difficulty per night: night 1 uses the initial value, the value changes each night and stops at
+## the limit, upwards or downwards.
 
 
 func test_first_night_uses_the_first_value() -> void:
@@ -35,7 +35,7 @@ func test_mvp_curve_changes_nothing_on_the_first_night() -> void:
 		curve.storm_duration,
 	]:
 		assert_float(DifficultyRules.value(scaling, 1)).is_equal_approx(1.0, 0.001)
-	# Tempestade só a partir da noite 2: a chance base de 50% vale nela.
+	# Storm only from night 2 on: the base chance of 50% applies on it.
 	assert_float(DifficultyRules.value(curve.storm_chance, 2)).is_equal_approx(0.5, 0.001)
 
 

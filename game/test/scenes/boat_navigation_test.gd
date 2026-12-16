@@ -1,11 +1,11 @@
 extends GdUnitTestSuite
-## Comportamento principal da navegação: depois de montada a malha, existe caminho do convés
-## aberto até dentro da cabine, passando pela porta.
+## Main behavior of the navigation: after the mesh is built, there is a path from the open deck
+## to inside the cabin, going through the door.
 
 const NIGHT_SCENE: String = "res://night/night.tscn"
 const ON_DECK: Vector3 = Vector3(0.0, 1.0, 3.0)
 const INSIDE_CABIN: Vector3 = Vector3(0.0, 1.0, -4.5)
-## Plano da porta da cabine (parede de trás, em z = -2.275) e meia largura do vão.
+## Plane of the cabin door (back wall, at z = -2.275) and half the opening's width.
 const DOOR_Z: float = -2.275
 const DOOR_HALF_WIDTH: float = 0.5
 const ARRIVAL_TOLERANCE: float = 0.5
@@ -20,7 +20,7 @@ func test_path_goes_from_the_deck_into_the_cabin() -> void:
 	while navigation.navigation_mesh.get_polygon_count() == 0 and waited < TIMEOUT_MILLIS:
 		await await_millis(POLL_MILLIS)
 		waited += POLL_MILLIS
-	# O mapa de navegação só incorpora a malha nova no frame de física seguinte.
+	# The navigation map only takes in the new mesh on the next physics frame.
 	await await_millis(100)
 
 	var map: RID = navigation.get_navigation_map()

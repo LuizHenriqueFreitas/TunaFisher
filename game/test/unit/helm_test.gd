@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Volante da cabine: só oferece a volta ao porto com o pedido completo.
+## The cabin's helm: only offers the return to port with the order complete.
 
 const MACKEREL: FishData = preload("res://fish/data/mackerel.tres")
 
@@ -36,7 +36,7 @@ func test_steers_only_with_the_order_complete() -> void:
 	assert_array(steered).is_equal([0, 1])
 
 
-## Volante com um pedido de 2 Mackerel, dos quais [param delivered] já foram entregues.
+## A helm with an order of 2 Mackerel, of which [param delivered] have already been delivered.
 func _helm_with_order(delivered: int) -> Helm:
 	var required: Dictionary[FishData, int] = {MACKEREL: 2}
 	var order: NightOrder = NightOrder.new(required)

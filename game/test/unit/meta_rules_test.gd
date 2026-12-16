@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Meta-progressão: pontos por noite cumprida e por peixe, custo crescente e compra só com pontos
-## e abaixo do nível máximo.
+## Meta progress: points per completed night and per fish, growing cost and purchase only with
+## points and below the maximum level.
 
 
 func test_run_points_count_nights_and_fish() -> void:

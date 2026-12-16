@@ -1,11 +1,11 @@
 extends GdUnitTestSuite
-## Comportamento principal da morte: o jogador sem vida encerra a run na hora, com a tela de
-## fim de run de morte, e os peixes entregues naquela noite viram pontos.
+## Main behavior of death: the player without health ends the run at once, with the death
+## run over screen, and the fish delivered that night become points.
 
 const RUN_SCENE: String = "res://run/run.tscn"
 const SHORT_TRANSITION_SECONDS: float = 0.05
 const LETHAL_DAMAGE: float = 1000.0
-## Save próprio do teste, para não mexer no progresso do jogador.
+## The test's own save, so it does not touch the player's progress.
 const TEST_SAVE_PATH: String = "user://test_player_death_meta.cfg"
 const MACKEREL: FishData = preload("res://fish/data/mackerel.tres")
 const DELIVERED_FISH: int = 3
@@ -27,7 +27,7 @@ func test_player_death_ends_the_run() -> void:
 	var overlay: TransitionOverlay = runner.find_child("TransitionOverlay") as TransitionOverlay
 	overlay.cover_seconds = SHORT_TRANSITION_SECONDS
 	var run_over_screen: RunOverScreen = runner.find_child("RunOverScreen") as RunOverScreen
-	# Array para a lambda alterar o contador por referência.
+	# An array so the lambda can change the counter by reference.
 	var run_over_count: Array[int] = [0]
 	run.run_over.connect(func() -> void: run_over_count[0] += 1)
 	var cards: CardSelectionScreen = runner.find_child("CardSelectionScreen") as CardSelectionScreen
@@ -44,5 +44,5 @@ func test_player_death_ends_the_run() -> void:
 	assert_int(run_over_count[0]).is_equal(1)
 	assert_bool(run_over_screen.visible).is_true()
 	assert_str((run_over_screen.find_child("Title") as Label).text).is_equal(Run.DEATH_TITLE)
-	# Nenhuma noite cumprida; 1 ponto por peixe entregue.
+	# No completed night; 1 point per delivered fish.
 	assert_int(MetaProgress.state.points).is_equal(DELIVERED_FISH)

@@ -1,10 +1,10 @@
 extends GdUnitTestSuite
-## Comportamento principal da entrega: com um peixe nas mãos, mirar o freezer e apertar E
-## entrega o peixe ao pedido e esvazia as mãos.
+## Main behavior of the delivery: with a fish in hand, aiming at the freezer and pressing E
+## delivers the fish to the order and empties the hands.
 
 const NIGHT_SCENE: String = "res://night/night.tscn"
 const MACKEREL: FishData = preload("res://fish/data/mackerel.tres")
-## Um passo à frente do freezer, dentro da cabine.
+## One step in front of the freezer, inside the cabin.
 const IN_FRONT_OF_FREEZER: Vector3 = Vector3(-0.1, 1.0, -4.8)
 
 
@@ -18,7 +18,7 @@ func test_storing_the_carried_fish_delivers_it() -> void:
 	await await_millis(100)
 	camera.look_at(freezer.global_position)
 	player.hands.carry_item(MACKEREL)
-	# Dá tempo de a mira de interação achar o freezer.
+	# Gives the interaction crosshair time to find the freezer.
 	await await_millis(200)
 
 	runner.simulate_action_pressed("interact")

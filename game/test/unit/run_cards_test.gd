@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Cartas da run: escolher ocupa slot e tira do pool, substituir não devolve a antiga, recusar
-## só com os slots cheios e mantém a carta no pool, 3 rerolls por run.
+## The run's cards: choosing occupies a slot and takes it out of the pool, replacing does not return
+## the old one, refusing only with the slots full and keeps the card in the pool, 3 rerolls per run.
 
 var _state: RunState
 var _cards: Array[CardData] = []

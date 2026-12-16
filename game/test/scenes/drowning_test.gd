@@ -1,11 +1,11 @@
 extends GdUnitTestSuite
-## Comportamento principal do afogamento: cair no mar mata o jogador e encerra a run.
+## Main behavior of drowning: falling into the sea kills the player and ends the run.
 
 const RUN_SCENE: String = "res://run/run.tscn"
 const SHORT_TRANSITION_SECONDS: float = 0.05
-## Save próprio do teste, para não mexer no progresso do jogador.
+## The test's own save, so it does not touch the player's progress.
 const TEST_SAVE_PATH: String = "user://test_drowning_meta.cfg"
-## Ponto fora do casco, bem abaixo da superfície do mar.
+## A point outside the hull, well below the sea's surface.
 const SEA_POINT: Vector3 = Vector3(12.0, -3.0, 0.0)
 
 

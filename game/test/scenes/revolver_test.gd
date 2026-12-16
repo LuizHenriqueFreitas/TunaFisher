@@ -1,13 +1,13 @@
 extends GdUnitTestSuite
-## Comportamento principal do revólver: com ele na mão, cada clique acerta o alvo na mira, e
-## três tiros matam um alvo de 75 de vida.
+## Main behavior of the revolver: with it in hand, each click hits the target under the aim, and
+## three shots kill a 75-health target.
 
 const NIGHT_SCENE: String = "res://night/night.tscn"
 const PLAYER_ON_DECK: Vector3 = Vector3(0.0, 1.0, 1.0)
 const TARGET_POSITION: Vector3 = Vector3(0.0, 2.2, 4.0)
 const TARGET_HEALTH: float = 75.0
 const SHOTS_TO_KILL: int = 3
-## Um pouco mais que a cadência do revólver (0,35 s).
+## A little more than the revolver's fire interval (0.35 s).
 const MILLIS_BETWEEN_SHOTS: int = 450
 
 
@@ -22,7 +22,7 @@ func test_three_shots_kill_a_target_in_the_aim() -> void:
 	player.hands.state.select_tool(HandsState.Tool.REVOLVER)
 	await await_millis(100)
 	camera.look_at(TARGET_POSITION)
-	# Dá tempo de o alvo entrar no espaço de física.
+	# Gives the target time to enter the physics space.
 	await await_millis(200)
 
 	for shot: int in SHOTS_TO_KILL:
@@ -33,7 +33,7 @@ func test_three_shots_kill_a_target_in_the_aim() -> void:
 	assert_int(revolver.state.loaded).is_equal(revolver.capacity - SHOTS_TO_KILL)
 
 
-# Alvo de teste: uma Hurtbox de 1×2×1 m ligada a um Health, na frente do jogador.
+# Test target: a 1×2×1 m Hurtbox linked to a Health, in front of the player.
 func _add_target(night: Night) -> Health:
 	var health: Health = Health.new()
 	health.max_health = TARGET_HEALTH

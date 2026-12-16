@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Revólver: cada tiro gasta uma bala, a cadência separa os tiros e a recarga leva tempo e
-## enche o tambor.
+## Revolver: each shot spends a round, the fire rate separates the shots and the reload takes time
+## and fills the cylinder.
 
 const CAPACITY: int = 6
 const FIRE_INTERVAL: float = 0.35

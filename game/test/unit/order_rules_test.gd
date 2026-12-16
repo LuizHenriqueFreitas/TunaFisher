@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Regras de tamanho e sorteio do pedido da noite.
+## Rules of the size and draw of the night's order.
 
 var _mackerel: FishData
 var _swordfish: FishData

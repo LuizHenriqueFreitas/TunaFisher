@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Regras da postura do jogador: andar, correr e agachar.
+## Rules of the player's stance: walking, sprinting and crouching.
 
 const STAND_HEIGHT: float = 1.8
 const CROUCH_HEIGHT: float = 1.1

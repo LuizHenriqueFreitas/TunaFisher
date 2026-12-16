@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Tentativa de pesca: força do lançamento, espera, mordida, fisgada, puxada com QTEs e fim.
+## Fishing attempt: the cast's power, wait, bite, hook set, reel with QTEs and end.
 
 const STEP: float = 1.0 / 60.0
 const BITE_DELAY: float = 1.0
@@ -13,7 +13,7 @@ var _attempt: FishingAttempt
 
 
 func before_test() -> void:
-	# Mordida em tempo fixo, para tempos previsíveis.
+	# Bite at a fixed time, for predictable times.
 	_fish = FishData.new()
 	_fish.bite_delay_min = BITE_DELAY
 	_fish.bite_delay_max = BITE_DELAY
@@ -59,7 +59,7 @@ func test_landing_starts_the_wait_and_the_bite_follows_the_species_delay() -> vo
 func test_a_far_cast_bites_sooner() -> void:
 	_cast(HALF_DISTANCE)
 
-	# Na distância de meia espera, a espera cai para metade (1 s × 0,5).
+	# At the half-wait distance, the wait drops to half (1 s × 0.5).
 	_run(BITE_DELAY * 0.5 - 0.1)
 	assert_int(_attempt.state).is_equal(FishingAttempt.State.WAITING)
 
@@ -177,7 +177,7 @@ func test_missing_the_first_qte_loses_the_fish() -> void:
 	_attempt.press()
 	_run_until_the_qte()
 
-	# Clique logo no começo da volta, longe da zona.
+	# Click right at the start of the turn, far from the zone.
 	_attempt.press()
 
 	assert_int(_attempt.state).is_equal(FishingAttempt.State.ESCAPED)
@@ -221,13 +221,13 @@ func _new_attempt(fish: FishData, seed_value: int) -> FishingAttempt:
 	return FishingAttempt.new(fish, 1.0, rng, METER_SPEED, HALF_DISTANCE, MIN_MULTIPLIER)
 
 
-## Trava a força e pousa o anzol à distância pedida, em metros.
+## Locks the power and lands the hook at the requested distance, in meters.
 func _cast(distance: float) -> void:
 	_attempt.press()
 	_attempt.land(distance)
 
 
-## Espera, com a tentativa rodando, o próximo QTE aparecer.
+## Waits, with the attempt running, for the next QTE to show up.
 func _run_until_the_qte() -> void:
 	var guard: int = 0
 	while _attempt.fight.state == FishingFight.State.WAITING and guard < 2000:
@@ -235,7 +235,7 @@ func _run_until_the_qte() -> void:
 		guard += 1
 
 
-## Espera o QTE, gira o marcador até o meio da zona e clica.
+## Waits for the QTE, turns the marker to the middle of the zone and clicks.
 func _hit_the_next_qte() -> void:
 	_run_until_the_qte()
 	var check: SkillCheck = _attempt.fight.current_check

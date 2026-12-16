@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Comportamento principal do voador: chega ao barco, circula, avisa e mergulha no jogador à
-## vista no convés aberto, tirando vida.
+## Main behavior of the flyer: arrives at the boat, circles, warns and dives at the player in
+## sight on the open deck, taking health.
 
 const NIGHT_SCENE: String = "res://night/night.tscn"
 const PLAYER_ON_DECK: Vector3 = Vector3(0.0, 1.0, 3.0)
@@ -17,7 +17,7 @@ func test_flyer_dives_at_the_player_in_the_open() -> void:
 	)
 	failures.process_mode = Node.PROCESS_MODE_DISABLED
 	player.global_position = PLAYER_ON_DECK
-	# Chega perto e rápido, circula pouco e sempre escolhe o jogador.
+	# Arrives close and fast, circles briefly and always chooses the player.
 	spawner.spawn_distance = 9.0
 	var flyer: Flyer = spawner.spawn()
 	flyer.cruise_speed = 10.0

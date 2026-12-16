@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Corda de Verlet da linha de pesca.
+## The fishing line's Verlet rope.
 
 const POINT_COUNT: int = 16
 const GRAVITY: Vector3 = Vector3(0.0, -9.8, 0.0)
@@ -31,7 +31,7 @@ func test_taut_rope_sags_far_less_than_a_slack_one() -> void:
 
 	_settle(rope, START, END)
 
-	# Uma corda esticada ainda cede um pouco (o relaxamento não é perfeito), mas pouco.
+	# A taut rope still gives a little (the relaxation is not perfect), but only a little.
 	assert_float(rope.points[POINT_COUNT / 2].y).is_between(START.y - 0.35, START.y + TOLERANCE)
 
 
@@ -50,7 +50,7 @@ func test_rope_does_not_stretch_past_its_length() -> void:
 
 	_settle(rope, START, END)
 
-	# O relaxamento deixa um alongamento pequeno; uma corda de 6,5 m não passa de ~7 m.
+	# The relaxation leaves a small stretch; a 6.5 m rope does not go past ~7 m.
 	assert_float(rope.polyline_length()).is_between(6.4, 7.0)
 
 

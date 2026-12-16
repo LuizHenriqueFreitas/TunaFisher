@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## QTE de roda: acerto na zona, erro fora dela e erro por tempo.
+## Wheel QTE: hit in the zone, miss outside it and miss by time.
 
 const SPEED: float = 1.0
 const ZONE_SIZE: float = 0.2
@@ -90,7 +90,7 @@ func test_faster_marker_covers_the_lap_sooner() -> void:
 	assert_float(fast.marker).is_greater(slow.marker)
 
 
-## Gira o marcador em passos pequenos até a posição pedida, sem passar dela.
+## Turns the marker in small steps up to the requested position, without passing it.
 func _advance_to(check: SkillCheck, position: float) -> void:
 	while check.marker + STEP * check.speed <= position and check.state == SkillCheck.State.RUNNING:
 		check.update(STEP)

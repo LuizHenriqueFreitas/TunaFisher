@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Puxada do peixe: QTEs em sequência e a regra de que os erros nunca podem passar os acertos.
+## The fish's reel: QTEs in sequence and the rule that the misses can never exceed the hits.
 
 const STEP: float = 1.0 / 60.0
 const LEVEL: int = 1
@@ -56,7 +56,7 @@ func test_missing_the_first_qte_loses_the_fish() -> void:
 
 	_miss_the_check()
 
-	# Com 0 acertos, o primeiro erro já deixa os erros à frente.
+	# With 0 hits, the first miss already puts the misses ahead.
 	assert_int(_fight.state).is_equal(FishingFight.State.ESCAPED)
 
 
@@ -67,7 +67,7 @@ func test_a_miss_is_forgiven_while_hits_cover_it() -> void:
 
 	_miss_the_check()
 
-	# 1 acerto e 1 erro: os erros não passam os acertos.
+	# 1 hit and 1 miss: the misses do not exceed the hits.
 	assert_int(_fight.state).is_equal(FishingFight.State.WAITING)
 	assert_int(_fight.hits).is_equal(1)
 	assert_int(_fight.misses).is_equal(1)
@@ -86,7 +86,7 @@ func test_a_second_miss_ahead_of_the_hits_loses_the_fish() -> void:
 
 
 func test_ending_with_balanced_hits_and_misses_still_catches() -> void:
-	# Total 3: acerto, erro, acerto. Erros nunca passam acertos.
+	# Total 3: hit, miss, hit. Misses never exceed hits.
 	_wait_for_the_check()
 	_hit_the_check()
 	_wait_for_the_check()
@@ -141,7 +141,7 @@ func test_progress_grows_with_each_resolved_qte() -> void:
 	assert_float(_fight.progress()).is_between(1.0 / 3.0 - 0.001, 1.0 / 3.0 + 0.001)
 
 
-## Passa o tempo até o próximo QTE aparecer.
+## Passes the time until the next QTE shows up.
 func _wait_for_the_check() -> void:
 	var guard: int = 0
 	while _fight.state == FishingFight.State.WAITING and guard < 1000:
@@ -149,7 +149,7 @@ func _wait_for_the_check() -> void:
 		guard += 1
 
 
-## Gira o marcador até o meio da zona e clica.
+## Turns the marker to the middle of the zone and clicks.
 func _hit_the_check() -> void:
 	var check: SkillCheck = _fight.current_check
 	var middle: float = check.zone_start + check.zone_size / 2.0
@@ -158,7 +158,7 @@ func _hit_the_check() -> void:
 	_fight.press()
 
 
-## Clica logo no começo da volta, bem antes da zona.
+## Clicks right at the start of the turn, well before the zone.
 func _miss_the_check() -> void:
 	_fight.press()
 

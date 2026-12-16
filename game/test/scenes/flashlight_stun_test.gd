@@ -1,9 +1,9 @@
 extends GdUnitTestSuite
-## Comportamento principal do atordoamento: com a lanterna acesa apontada para o rosto, o
-## peixe-homem que vem pelo convés fica atordoado.
+## Main behavior of the stun: with the lit flashlight pointed at its face, the
+## fishman coming along the deck gets stunned.
 
 const NIGHT_SCENE: String = "res://night/night.tscn"
-## No convés, na mesma linha do primeiro ponto de subida (PortFore, em x = -2 e z = 1,5).
+## On the deck, in line with the first climb point (PortFore, at x = -2 and z = 1.5).
 const PLAYER_ON_DECK: Vector3 = Vector3(1.0, 1.0, 1.5)
 const FACE_HEIGHT: float = 1.65
 const POLL_MILLIS: int = 50

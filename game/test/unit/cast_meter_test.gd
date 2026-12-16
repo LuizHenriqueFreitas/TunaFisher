@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Medidor de força do lançamento: sobe, desce e trava.
+## The cast's power meter: rises, falls and locks.
 
 const SPEED: float = 2.0
 const TOLERANCE: float = 0.001
@@ -19,7 +19,7 @@ func test_turns_back_at_the_top() -> void:
 
 	meter.update(0.6)
 
-	# Subiu até 1 e voltou 0,2.
+	# Rose to 1 and came back 0.2.
 	assert_float(meter.value).is_between(0.8 - TOLERANCE, 0.8 + TOLERANCE)
 
 
@@ -29,7 +29,7 @@ func test_turns_back_at_the_bottom_and_stays_in_range() -> void:
 		meter.update(1.0 / 60.0)
 		assert_float(meter.value).is_between(0.0, 1.0)
 
-	# Em 10 s a 2 trilhos/s são 10 ciclos completos: de volta perto do fundo.
+	# In 10 s at 2 tracks/s there are 10 full cycles: back near the bottom.
 	assert_float(meter.value).is_less(0.1)
 
 

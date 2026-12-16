@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Comportamento principal da tela de upgrades: com pontos suficientes, comprar sobe o nível e
-## desconta os pontos (num save de teste, sem mexer no progresso do jogador).
+## Main behavior of the upgrades screen: with enough points, buying raises the level and
+## deducts the points (in a test save, without touching the player's progress).
 
 const SCREEN_SCENE: String = "res://ui/upgrades/upgrades_screen.tscn"
 const TEST_SAVE_PATH: String = "user://test_upgrade_purchase_meta.cfg"
@@ -27,7 +27,7 @@ func test_buying_raises_the_level_and_spends_points() -> void:
 
 	assert_int(MetaProgress.state.level(health)).is_equal(1)
 	assert_int(MetaProgress.state.points).is_equal(30)
-	# 30 pontos não pagam o nível 2 (40): o botão fica desligado.
+	# 30 points do not pay for level 2 (40): the button is disabled.
 	assert_bool(screen.buy_buttons()[0].disabled).is_true()
-	# A compra foi salva no arquivo de teste.
+	# The purchase was saved in the test file.
 	assert_int(MetaState.load_from(TEST_SAVE_PATH).level(health)).is_equal(1)

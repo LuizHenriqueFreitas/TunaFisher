@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Física pura do anzol: arrasto do ar, empuxo, arrasto da água, assentamento e limite da linha.
+## Pure physics of the hook: air drag, buoyancy, water drag, settling and the line's limit.
 
 const GRAVITY: float = 9.8
 const RADIUS: float = 0.08
@@ -43,7 +43,7 @@ func test_buoyancy_of_a_whole_sphere_is_the_weight_of_the_displaced_water() -> v
 	var accel: float = HookRules.buoyancy_acceleration(2.0 * RADIUS, RADIUS, MASS, GRAVITY)
 
 	assert_float(accel).is_equal_approx(HookRules.WATER_DENSITY * sphere * GRAVITY / MASS, 0.01)
-	# A boia é muito menos densa que a água: afundada, ela sobe com muito mais que a gravidade.
+	# The bobber is much less dense than water: sunk, it rises with much more than gravity.
 	assert_float(accel).is_greater(GRAVITY * 5.0)
 
 
@@ -94,7 +94,8 @@ func test_a_hook_dropped_in_the_water_settles_where_buoyancy_balances_the_weight
 	var expected: float = _equilibrium_immersion(0.0)
 	var settled: Array[float] = _drop_in_water(0.0)
 
-	# A boia pesa 0,2 kg e é bem menos densa que a água: assenta com poucos cm submersos.
+	# The bobber weighs 0.2 kg and is much less dense than water: it settles with a few cm
+	# submerged.
 	assert_float(settled[0]).is_between(expected - 0.004, expected + 0.004)
 	assert_float(absf(settled[1])).is_less(0.05)
 	assert_float(expected).is_between(0.01, 0.06)
@@ -163,8 +164,8 @@ func test_pull_is_zero_with_slack_and_points_to_the_rod_when_stretched() -> void
 	assert_float(stretched.x).is_equal(0.0)
 
 
-## Alcance de um lançamento de [param speed] em [param angle] (rad) a partir do nível da chegada,
-## integrando gravidade e arrasto do ar para um anzol de massa [param mass].
+## Range of a cast at [param speed] at [param angle] (rad) from the arrival level, integrating
+## gravity and air drag for a hook of mass [param mass].
 func _flight_range(speed: float, angle: float, mass: float) -> float:
 	var position: Vector2 = Vector2.ZERO
 	var velocity: Vector2 = Vector2(cos(angle), sin(angle)) * speed
@@ -180,7 +181,7 @@ func _flight_range(speed: float, angle: float, mass: float) -> float:
 	return position.x
 
 
-## Imersão, em metros, em que o empuxo iguala o peso, achada por bisseção.
+## Immersion, in meters, at which the buoyancy equals the weight, found by bisection.
 func _equilibrium_immersion(pull_force: float) -> float:
 	var low: float = 0.0
 	var high: float = 2.0 * RADIUS
@@ -198,8 +199,8 @@ func _equilibrium_immersion(pull_force: float) -> float:
 	return low
 
 
-## Solta a boia de 0,3 m acima da superfície e integra por 6 s. Devolve [imersão, velocidade
-## vertical] no fim.
+## Drops the bobber from 0.3 m above the surface and integrates for 6 s. Returns [immersion,
+## vertical velocity] at the end.
 func _drop_in_water(pull_force: float) -> Array[float]:
 	var height: float = 0.3
 	var velocity: float = 0.0

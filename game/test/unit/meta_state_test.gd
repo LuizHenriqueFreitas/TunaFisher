@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Estado salvo entre as runs: pontos, compra de níveis, percentual por atributo e save que
-## sobrevive a recarregar e começa do zero quando o arquivo falta ou está estragado.
+## State saved between runs: points, purchase of levels, percentage per attribute and a save that
+## survives reloading and starts from zero when the file is missing or broken.
 
 const SAVE_PATH: String = "user://test_meta_state.cfg"
 

@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Comportamento principal da compensação do balanço: com compensação total, o mundo de fora
-## aparece parado para a câmera do jogador, mesmo com o balanço exagerado e o jogador virado.
+## Main behavior of the sway compensation: with full compensation, the outside world
+## appears still to the player's camera, even with an exaggerated sway and the player turned.
 
 const NIGHT_SCENE: String = "res://night/night.tscn"
 
@@ -12,13 +12,14 @@ func test_full_compensation_keeps_the_outside_world_still_on_screen() -> void:
 	var camera: Camera3D = runner.find_child("Camera3D") as Camera3D
 	sway.intensity = 6.0
 	stabilizer.compensation = 1.0
-	# Jogador olhando para o lado, para a rolagem do barco virar arfagem na câmera.
+	# The player looking to the side, so the boat's roll becomes pitch in the camera.
 	stabilizer.look.rotate_y(PI * 0.5)
 
 	await await_millis(1500)
 
-	# Sem balanço, a câmera veria o mundo girado só pela orientação do Head (a do jogador mais o
-	# olhar para o lado). Com a compensação total, é isso que sobra, em qualquer instante.
+	# Without sway, the camera would see the world turned only by the Head's orientation (the
+	# player's plus the look to the side). With full compensation, that is what is left, at any
+	# instant.
 	var head: Node3D = stabilizer.look
 	var seen: Basis = camera.global_basis.inverse() * sway.global_basis
 	var expected: Basis = head.global_basis.inverse()
