@@ -1,17 +1,17 @@
-# 0005 — Pipeline de verificação
+# 0005 — Verification pipeline
 
-- **Data**: 2026-10
-- **Status**: substituída por 0018
+- **Date**: 2026-10
+- **Status**: superseded by 0018
 
-## Contexto
-Agentes precisam de feedback objetivo para saber se uma mudança está correta antes de declará-la pronta.
+## Context
+Agents need objective feedback to know whether a change is correct before declaring it done.
 
-## Decisão
-`scripts/check.ps1` encadeia: versão do Godot → `gdformat --check` → `gdlint` → parse headless (`--import`) → testes gdUnit4. `-Fast` roda só `test/unit`; `-Fix` formata antes. Check completo é obrigatório antes de concluir uma tarefa. godot-mcp complementa com execução do jogo e leitura do console.
+## Decision
+`scripts/check.ps1` chains: Godot version → `gdformat --check` → `gdlint` → headless parse (`--import`) → gdUnit4 tests. `-Fast` runs only `test/unit`; `-Fix` formats first. The full check is mandatory before finishing a task. godot-mcp complements it by running the game and reading the console.
 
-## Alternativas descartadas
-- **GUT**: mais simples, mas sem o scene runner de input simulado do gdUnit4.
-- **Só rodar o jogo**: pega erros apenas no caminho executado.
+## Alternatives discarded
+- **GUT**: simpler, but without gdUnit4's scene runner with simulated input.
+- **Only running the game**: catches errors only on the path that was executed.
 
-## Consequências
-Testes de cena são mais lentos e frágeis: no máximo um por mecânica, com asserções por faixa.
+## Consequences
+Scene tests are slower and more fragile: at most one per mechanic, with range assertions.

@@ -1,18 +1,18 @@
-# 0010 — Renderer Forward+
+# 0010 — Forward+ renderer
 
-- **Data**: 2026-11
-- **Status**: aceita
+- **Date**: 2026-11
+- **Status**: accepted
 
-## Contexto
-O documento de game loop no Notion previa o renderer Compatibility, que faz sentido para web e hardware fraco. O jogo será lançado só para Windows.
+## Context
+The game loop document in Notion planned for the Compatibility renderer, which makes sense for the web and weak hardware. The game will be released only for Windows.
 
-## Decisão
-Usar o renderer Forward+ (padrão do Godot), configurado no `project.godot`.
+## Decision
+Use the Forward+ renderer (Godot's default), configured in `project.godot`.
 
-## Alternativas descartadas
-- **Compatibility**: sem neblina volumétrica nem compute shaders (que vários oceanos prontos usam), e com limite de luzes por objeto. Não há exportação web que justifique essas perdas.
+## Alternatives discarded
+- **Compatibility**: no volumetric fog or compute shaders (which several ready-made oceans use), and with a limit of lights per object. There is no web export to justify those losses.
 
-## Consequências
-- Ficam disponíveis neblina volumétrica para o clima de terror e oceanos prontos baseados em compute shader (FFT).
-- Sem limite prático de luzes por malha, o que importa para as lâmpadas do barco.
-- Exige GPU com Vulkan ou Direct3D 12, aceitável para um jogo de PC.
+## Consequences
+- Volumetric fog for the horror atmosphere and ready-made oceans based on compute shaders (FFT) become available.
+- No practical limit of lights per mesh, which matters for the boat's bulbs.
+- Requires a GPU with Vulkan or Direct3D 12, acceptable for a PC game.

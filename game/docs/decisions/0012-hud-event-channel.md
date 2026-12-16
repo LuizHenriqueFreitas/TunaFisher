@@ -1,26 +1,26 @@
-# 0012 — Canal de eventos entre o mundo e o HUD
+# 0012 — Event channel between the world and the HUD
 
-- **Data**: 2026-11
-- **Status**: aceita
+- **Date**: 2026-11
+- **Status**: accepted
 
-## Contexto
-O mundo 3D roda dentro de um `SubViewport` de baixa resolução, e a interface fica fora dele, em resolução nativa (decisão 0009). A partir do M2, componentes do jogador precisam mostrar coisas na tela: ação disponível na mira, dicas, isca atual e o minijogo de pesca. Do M4 em diante entram bateria, vida e munição.
+## Context
+The 3D world runs inside a low-resolution `SubViewport`, and the interface stays outside it, at native resolution (decision 0009). From M2 on, the player's components need to show things on screen: the action available under the crosshair, hints, the current bait and the fishing minigame. From M4 on come battery, health and ammo.
 
-Pela regra "sinal para cima", cada mensagem teria de ser reemitida no `Player` e de novo na `Night` até chegar à interface. Seriam vários sinais repetidos em duas camadas, crescendo a cada marco.
+By the "signal up" rule, each message would have to be re-emitted on the `Player` and again on the `Night` until it reached the interface. That would be several repeated signals in two layers, growing with each milestone.
 
-## Decisão
-- Um Resource compartilhado, `ui/hud/hud_events.tres` (classe `HudEvents`), contém só sinais.
-- Quem emite (componentes do mundo) e o `Hud` recebem o mesmo `.tres` por `@export`. Como o Godot carrega um recurso uma vez por caminho, todos usam a mesma instância.
-- O canal carrega **apenas apresentação**: o que mostrar na tela. Regras e estado de jogo continuam em sinais e chamadas diretas (por exemplo, o freezer avisa a `Night` da entrega por sinal próprio, e não pelo canal).
-- O HUD nunca decide nada de jogo a partir do canal.
+## Decision
+- A shared Resource, `ui/hud/hud_events.tres` (class `HudEvents`), contains only signals.
+- The emitters (world components) and the `Hud` receive the same `.tres` through `@export`. Since Godot loads a resource once per path, they all use the same instance.
+- The channel carries **only presentation**: what to show on screen. Game rules and state stay in signals and direct calls (for example, the freezer notifies the `Night` of the delivery through its own signal, not through the channel).
+- The HUD never decides anything about the game from the channel.
 
-## Alternativas descartadas
-- **Reemitir sinais no `Player` e na `Night`**: explícito, mas repetitivo e frágil a cada mensagem nova.
-- **Autoload de eventos**: dependência global escondida, sem aparecer no inspetor.
-- **Passar a referência do HUD para baixo** (`Main` → `Night` → `Player` → componentes): cada componente passaria a depender da classe do HUD e a checar nulo.
-- **HUD dentro do `SubViewport`**: dispensaria o canal, mas deixaria o texto em 576×324, contra a decisão 0009.
+## Alternatives discarded
+- **Re-emitting signals on the `Player` and the `Night`**: explicit, but repetitive and fragile with each new message.
+- **An events autoload**: a hidden global dependency, not shown in the inspector.
+- **Passing the HUD's reference down** (`Main` → `Night` → `Player` → components): each component would come to depend on the HUD's class and to check for null.
+- **The HUD inside the `SubViewport`**: it would make the channel unnecessary, but would leave the text at 576×324, against decision 0009.
 
-## Consequências
-- A dependência fica visível no inspetor (`hud_events`). Testes podem usar o `.tres` ou um `HudEvents.new()` próprio.
-- Risco de o canal virar depósito de tudo. Por isso a regra é só apresentação, e cada sinal novo deve ser documentado em `docs/architecture.md`.
-- O canal não guarda o último valor. Por isso, na cena que contém os dois (hoje a `Run`), o `Hud` vem **antes** do `LowResView`: o `_ready` do `Hud` roda antes do mundo e ele já está conectado quando os componentes emitem o estado inicial (a isca, por exemplo). Como é um `CanvasLayer`, continua desenhado por cima do 3D.
+## Consequences
+- The dependency is visible in the inspector (`hud_events`). Tests can use the `.tres` or their own `HudEvents.new()`.
+- Risk of the channel becoming a dumping ground. That is why the rule is presentation only, and each new signal must be documented in `docs/architecture.md`.
+- The channel does not keep the last value. That is why, in the scene that contains both (today the `Run`), the `Hud` comes **before** the `LowResView`: the `Hud`'s `_ready` runs before the world's and it is already connected when the components emit their initial state (the bait, for example). Since it is a `CanvasLayer`, it is still drawn on top of the 3D.

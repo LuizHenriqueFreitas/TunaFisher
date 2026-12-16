@@ -1,21 +1,21 @@
-# 0008 — Primeira pessoa e balanço visual do barco
+# 0008 — First person and visual boat sway
 
-- **Data**: 2026-11
-- **Status**: aceita (aberta a revisão depois de jogar)
+- **Date**: 2026-11
+- **Status**: accepted (open to review after playing)
 
-## Contexto
-O jogo é em primeira pessoa (concept 1 em `notes/`). O barco precisa balançar com as ondas, mas o jogador anda sobre ele, e inimigos sobem a bordo e voam ao redor. No Godot, um `CharacterBody3D` sobre uma plataforma que gira treme e escorrega, e o problema se repete em cada inimigo.
+## Context
+The game is in first person (concept 1 in `notes/`). The boat needs to sway with the waves, but the player walks on it, and enemies climb aboard and fly around it. In Godot, a `CharacterBody3D` on a rotating platform jitters and slides, and the problem repeats for each enemy.
 
-## Decisão
-- Câmera em primeira pessoa.
-- O barco fica parado na física. Jogador, inimigos e objetos do barco vivem nesse referencial estático.
-- O balanço é visual: o "mundo de fora" (mar, lua, luz da lua) gira com o inverso do balanço, e o céu acompanha por `Environment.sky_rotation`. Para quem está a bordo, o horizonte inclina e a água sobe e desce no casco, como num barco de verdade.
-- O balanço atrapalha a visão, mas não empurra o jogador. A intensidade é ajustável (a tempestade aumenta).
-- O mundo de fora, céu e lua incluídos, gira sempre por inteiro: com a câmera presa ao barco, é isso que a física dá, e mexer só no céu o separaria do horizonte. O jogador tenta ficar na vertical por uma compensação parcial na câmera (`ViewStabilizer`), que não altera o mundo de fora.
+## Decision
+- First-person camera.
+- The boat stays still in the physics. Player, enemies and the boat's objects live in that static frame.
+- The sway is visual: the "outside world" (sea, moon, moonlight) turns by the inverse of the sway, and the sky follows through `Environment.sky_rotation`. For whoever is aboard, the horizon tilts and the water rises and falls on the hull, as on a real boat.
+- The sway disturbs the view, but does not push the player. The strength is adjustable (the storm increases it).
+- The outside world, sky and moon included, always turns as a whole: with the camera attached to the boat, that is what the physics gives, and moving only the sky would separate it from the horizon. The player tries to stay upright through a partial compensation in the camera (`ViewStabilizer`), which does not alter the outside world.
 
-## Alternativas descartadas
-- **Barco físico se movendo de verdade**: tremor e escorregão do personagem e dos inimigos, colisões instáveis.
-- **Inclinar só a câmera**: o barco inclinaria junto com o horizonte na tela, o que não parece balanço de barco visto de dentro.
+## Alternatives discarded
+- **A physical boat really moving**: jitter and sliding of the character and the enemies, unstable collisions.
+- **Tilting only the camera**: the boat would tilt together with the horizon on screen, which does not look like a boat's sway seen from inside.
 
-## Consequências
-Tudo que está fora do barco (mar, lua, objetos distantes) precisa ficar dentro do nó que recebe o balanço. Se o balanço tiver de afetar a jogabilidade (escorregar, desequilibrar), isso entra como força aplicada ao jogador, sem mudar o referencial.
+## Consequences
+Everything outside the boat (sea, moon, distant objects) has to sit inside the node that receives the sway. If the sway has to affect gameplay (sliding, losing balance), that comes in as a force applied to the player, without changing the frame.

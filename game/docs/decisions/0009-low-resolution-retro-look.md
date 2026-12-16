@@ -1,19 +1,19 @@
-# 0009 — Visual retrô em baixa resolução (provisório)
+# 0009 — Low-resolution retro look (provisional)
 
-- **Data**: 2026-11
-- **Status**: aceita, provisória
+- **Date**: 2026-11
+- **Status**: accepted, provisional
 
-## Contexto
-O concept 1 tem cara de jogo de PS1: "realista antigo", com referências em Resident Evil 1 e Metal Gear Solid. O estilo pode mudar no futuro para algo mais moderno e realista, ou para algo mais cartunesco. Os assets virão de fontes CC0 diferentes e precisam parecer do mesmo jogo.
+## Context
+Concept 1 looks like a PS1 game: "old realistic", with Resident Evil 1 and Metal Gear Solid as references. The style may change in the future to something more modern and realistic, or to something more cartoonish. The assets will come from different CC0 sources and need to look like they belong to the same game.
 
-## Decisão
-- O mundo 3D é renderizado num `SubViewport` em resolução reduzida (`stretch_shrink` do `SubViewportContainer`) e ampliado sem filtro (`texture_filter` nearest).
-- A interface (HUD, menus, cartas) fica fora do `SubViewport`, em resolução nativa, para o texto continuar legível.
-- Para desfazer o efeito, basta pôr `stretch_shrink` em 1. Efeitos mais pesados de PS1 (vértices tremendo, textura afim, paleta reduzida) ficam de fora até o estilo se firmar.
+## Decision
+- The 3D world is rendered in a `SubViewport` at a reduced resolution (the `SubViewportContainer`'s `stretch_shrink`) and scaled up without filtering (`texture_filter` nearest).
+- The interface (HUD, menus, cards) stays outside the `SubViewport`, at native resolution, so the text stays readable.
+- To undo the effect, set `stretch_shrink` to 1. Heavier PS1 effects (jittering vertices, affine textures, reduced palette) stay out until the style settles.
 
-## Alternativas descartadas
-- **Stretch mode `viewport` no projeto inteiro**: pixelaria também a interface e o texto das cartas.
-- **Shader PS1 completo desde já**: mais trabalho e mais difícil de desfazer se o estilo mudar.
+## Alternatives discarded
+- **Stretch mode `viewport` on the whole project**: it would also pixelate the interface and the cards' text.
+- **A full PS1 shader right away**: more work and harder to undo if the style changes.
 
-## Consequências
-O movimento do mouse dentro do `SubViewport` chega escalado: a câmera usa `InputEventMouseMotion.screen_relative`, que não depende da escala. O áudio 3D exige `audio_listener_enable_3d` no `SubViewport`. Mudar de estilo depois afeta os assets e o pós-processamento, não a lógica do jogo.
+## Consequences
+Mouse motion inside the `SubViewport` arrives scaled: the camera uses `InputEventMouseMotion.screen_relative`, which does not depend on the scale. 3D audio requires `audio_listener_enable_3d` on the `SubViewport`. Changing style later affects the assets and the post-processing, not the game logic.

@@ -1,20 +1,20 @@
-# 0007 — Git: commits por módulo, push no fim e multiagente
+# 0007 — Git: commits per module, push at the end and multi-agent
 
-- **Data**: 2026-11
-- **Status**: substituída por 0017
+- **Date**: 2026-11
+- **Status**: superseded by 0017
 
-## Contexto
-Antes, o agente nunca fazia commit: só sugeria uma mensagem no `fim`. O histórico ficava com poucos commits grandes, montados à mão. Também faltava um jeito de dividir tarefas grandes entre vários agentes em paralelo.
+## Context
+Before, the agent never committed: it only suggested a message in `finish`. The history ended up with few large commits, put together by hand. There was also no way to split large tasks among several agents in parallel.
 
-## Decisão
-- Trabalho direto na `main`. O agente faz um commit ao fim de cada módulo, com check passando, no modelo `<tipo>(<escopo>): <resumo>` descrito em `AGENTS.md`, sem rodapé de coautoria.
-- O fluxo `fim` revisa os commits não enviados e faz push da `main` se o check e a revisão passarem. Nunca `--force`.
-- O fluxo `multiagente` (a pedido) distribui tarefas a subagentes, cada um em branch `agente/<slug>` e worktree em `game/.worktrees/`. O orquestrador revisa, testa e faz merge `--no-ff` na `main`; as branches são apagadas localmente e nunca vão ao remoto.
+## Decision
+- Work directly on `main`. The agent makes a commit at the end of each module, with the check passing, in the `<type>(<scope>): <summary>` format described in `AGENTS.md`, without a co-author footer.
+- The `finish` workflow reviews the unpushed commits and pushes `main` if the check and the review pass. Never `--force`.
+- The `multiagente` (multi-agent) workflow (on request) distributes tasks to subagents, each on an `agente/<slug>` branch and a worktree in `game/.worktrees/`. The orchestrator reviews, tests and merges `--no-ff` into `main`; the branches are deleted locally and never go to the remote.
 
-## Alternativas descartadas
-- **Branch por tarefa com pull request**: processo pesado para um desenvolvedor só.
-- **Um commit por sessão**: mistura módulos e dificulta reverter uma parte.
-- **Subagentes na mesma pasta, sem worktree**: edições e checks paralelos se atropelam.
+## Alternatives discarded
+- **A branch per task with a pull request**: a heavy process for a single developer.
+- **One commit per session**: mixes modules and makes it hard to revert a part.
+- **Subagents in the same folder, without a worktree**: parallel edits and checks trip over each other.
 
-## Consequências
-O histórico mostra cada módulo separado e o remoto fica em dia ao fim de cada sessão. O agente passa a ter permissão de commit e push, então o check e a revisão do `fim` são a barreira antes do push. Cada worktree importa o projeto do zero no primeiro check, o que deixa o primeiro check de cada subagente mais lento.
+## Consequences
+The history shows each module separately and the remote is up to date at the end of each session. The agent gets permission to commit and push, so the check and the `finish` review are the barrier before the push. Each worktree imports the project from scratch on the first check, which makes each subagent's first check slower.

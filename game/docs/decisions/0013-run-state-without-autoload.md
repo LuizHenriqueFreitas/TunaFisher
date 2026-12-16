@@ -1,22 +1,22 @@
-# 0013 — Estado da run na cena Run, sem autoload
+# 0013 — Run state in the Run scene, without an autoload
 
-- **Data**: 2026-11
-- **Status**: aceita
+- **Date**: 2026-11
+- **Status**: accepted
 
-## Contexto
-A run atravessa várias noites. Cada noite é uma cena nova (`Night`), mas o número da noite, as falhas e o passe livre precisam sobreviver à troca. Ao fim da run tudo volta ao zero, e o M8 vai somar menus e meta-progressão salva.
+## Context
+The run spans several nights. Each night is a new scene (`Night`), but the night number, the failures and the free pass need to survive the swap. At the end of the run everything goes back to zero, and M8 will add menus and saved meta progress.
 
-## Decisão
-- O estado vive em `RunState` (`RefCounted`), que pertence à cena `Run`.
-- A `Run` cria cada `Night` dentro do `SubViewport` e passa para baixo o que a noite precisa (`night_number` e o bilhete) antes de ela entrar na árvore. A noite avisa o fim por sinal (`night_finished`).
-- Uma run nova é uma `Run` nova: a `Main` libera a anterior e instancia outra, sem reset manual de estado.
-- O único autoload previsto continua sendo o `MetaProgress` (M8), para o que é salvo entre runs.
+## Decision
+- The state lives in `RunState` (`RefCounted`), which belongs to the `Run` scene.
+- The `Run` creates each `Night` inside the `SubViewport` and passes down what the night needs (`night_number` and the note) before it enters the tree. The night announces its end through a signal (`night_finished`).
+- A new run is a new `Run`: `Main` frees the previous one and instances another, with no manual state reset.
+- The only planned autoload is still `MetaProgress` (M8), for what is saved between runs.
 
-## Alternativas descartadas
-- **Autoload `RunState`**: estado global escondido, acessível de qualquer lugar. Reiniciar a run exigiria limpar campo por campo, e os testes dependeriam de um singleton.
-- **Guardar o estado na `Main`**: a `Main` vai cuidar de menus (M8). Misturar o fluxo da run com ela daria dois motivos de mudança ao mesmo script.
+## Alternatives discarded
+- **A `RunState` autoload**: hidden global state, accessible from anywhere. Restarting the run would require clearing field by field, and the tests would depend on a singleton.
+- **Keeping the state in `Main`**: `Main` will handle the menus (M8). Mixing the run's flow with it would give the same script two reasons to change.
 
-## Consequências
-- Testes de regra usam `RunState.new()`, e o teste de cena carrega `run/run.tscn` sozinho.
-- O que a noite precisa saber da run chega por propriedade antes do `_ready`. Inimigos e cartas (M5, M7) seguem o mesmo caminho: a `Run` lê e repassa.
-- A `Run` também é dona da interface da partida (`Hud`, transições, fim de run), já que é ela quem conduz o fluxo.
+## Consequences
+- Rule tests use `RunState.new()`, and the scene test loads `run/run.tscn` on its own.
+- What the night needs to know about the run arrives through properties before `_ready`. Enemies and cards (M5, M7) follow the same path: the `Run` reads and passes on.
+- The `Run` also owns the match's interface (`Hud`, transitions, run over), since it is the one driving the flow.

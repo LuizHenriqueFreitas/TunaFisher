@@ -1,22 +1,22 @@
-# 0015 — Meta-progressão num autoload com save em ConfigFile
+# 0015 — Meta progress in an autoload with a ConfigFile save
 
-- **Data**: 2026-11
-- **Status**: aceita
+- **Date**: 2026-11
+- **Status**: accepted
 
-## Contexto
-Os pontos e os upgrades permanentes (M8) sobrevivem entre as runs e entre as sessões do jogo. A `Run` é recriada a cada run (decisão 0013), e o menu principal, a tela de upgrades e a `Run` precisam ler e mudar o mesmo progresso. O escopo já previa um único autoload para isso.
+## Context
+The points and the permanent upgrades (M8) survive between runs and between game sessions. The `Run` is recreated for each run (decision 0013), and the main menu, the upgrades screen and the `Run` need to read and change the same progress. The scope already planned a single autoload for this.
 
-## Decisão
-- O autoload `MetaProgress` (`autoload/meta_progress.gd`) guarda um `MetaState` e a lista de upgrades. É o único autoload do projeto e não guarda nada de uma run em andamento.
-- As regras ficam em `MetaState` e `MetaRules` (`RefCounted`), testáveis sem o autoload.
-- O save é um `ConfigFile` em `user://meta_progress.cfg`, gravado a cada mudança (ganhar pontos, comprar um nível), com uma chave de versão. Arquivo ausente, de outra versão ou inválido começa do zero.
-- `use_save_path(path)` troca o arquivo; os testes usam um caminho próprio.
+## Decision
+- The `MetaProgress` autoload (`autoload/meta_progress.gd`) keeps a `MetaState` and the list of upgrades. It is the project's only autoload and keeps nothing from a run in progress.
+- The rules live in `MetaState` and `MetaRules` (`RefCounted`), testable without the autoload.
+- The save is a `ConfigFile` in `user://meta_progress.cfg`, written on every change (earning points, buying a level), with a version key. A missing file, one from another version or an invalid one starts from zero.
+- `use_save_path(path)` swaps the file; the tests use their own path.
 
-## Alternativas descartadas
-- **`MetaProgress` como nó da `Main`**: a referência teria de descer até a `Run` e as telas por várias camadas.
-- **Save em JSON**: exigiria converter tipos e validar à mão; o `ConfigFile` é nativo, legível e já lida com números.
+## Alternatives discarded
+- **`MetaProgress` as a node of `Main`**: the reference would have to go down to the `Run` and the screens through several layers.
+- **A JSON save**: it would require converting types and validating by hand; `ConfigFile` is native, readable and already handles numbers.
 
-## Consequências
-- Qualquer cena pode ler o progresso sem receber referência, mas só a `Run` (pontos) e a tela de upgrades (compras) o mudam.
-- O jogo grava no disco do jogador a cada compra e no fim de cada run.
-- Um save por run, se vier depois do MVP, deve entrar como outra decisão, sem misturar com este autoload.
+## Consequences
+- Any scene can read the progress without receiving a reference, but only the `Run` (points) and the upgrades screen (purchases) change it.
+- The game writes to the player's disk on each purchase and at the end of each run.
+- A per-run save, if it comes after the MVP, must come in as another decision, without mixing it with this autoload.

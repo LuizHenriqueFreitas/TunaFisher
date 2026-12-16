@@ -1,17 +1,17 @@
-# 0001 — GDScript com tipagem estática obrigatória
+# 0001 — GDScript with mandatory static typing
 
-- **Data**: 2026-10
-- **Status**: aceita
+- **Date**: 2026-10
+- **Status**: accepted
 
-## Contexto
-O código é escrito em grande parte por agentes de IA e lido e revisado pelo desenvolvedor. Erros precisam aparecer antes de rodar o jogo.
+## Context
+The code is largely written by AI agents and read and reviewed by the developer. Errors need to show up before running the game.
 
-## Decisão
-GDScript 2.0 com tipagem estática em variáveis, parâmetros, retornos e coleções.
+## Decision
+GDScript 2.0 with static typing on variables, parameters, returns and collections.
 
-## Alternativas descartadas
-- **C#**: considerado; o desenvolvedor escolheu GDScript para este projeto. Implicaria build .NET e o executável .NET do Godot.
-- **GDScript sem tipos**: erros só aparecem em runtime e o código fica mais difícil de ler.
+## Alternatives discarded
+- **C#**: considered; the developer chose GDScript for this project. It would imply a .NET build and Godot's .NET executable.
+- **Untyped GDScript**: errors only show up at runtime and the code gets harder to read.
 
-## Consequências
-A análise do Godot (etapa de parse do check) passa a detectar erros de tipo. Código um pouco mais verboso.
+## Consequences
+Godot's analysis (the check's parse step) starts detecting type errors. The code is a little more verbose.

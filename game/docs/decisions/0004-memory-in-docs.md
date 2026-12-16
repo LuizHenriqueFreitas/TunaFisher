@@ -1,17 +1,17 @@
-# 0004 — Memória do projeto em docs/
+# 0004 — Project memory in docs/
 
-- **Data**: 2026-10
-- **Status**: aceita
+- **Date**: 2026-10
+- **Status**: accepted
 
-## Contexto
-Agentes não lembram nada entre sessões. Reexplicar o projeto custa tempo e tokens.
+## Context
+Agents remember nothing between sessions. Re-explaining the project costs time and tokens.
 
-## Decisão
-Memória curada em markdown dentro de `docs/`, versionada com o código: status, arquitetura, sistemas e decisões. Atualizada ao fim de cada sessão pelo fluxo `fim`. Anotações pessoais, wireframes e rascunhos ficam fora do repositório do jogo, em `../notes`.
+## Decision
+Curated memory in markdown inside `docs/`, tracked with the code: status, architecture, systems and decisions. Updated at the end of each session by the `finish` workflow. Personal notes, wireframes and drafts stay outside the game's repository, in `../notes`.
 
-## Alternativas descartadas
-- **Vault do Obsidian**: o valor estava nos arquivos markdown, não no aplicativo.
-- **Memória automática (claude-mem)**: registra tentativas, não o que é verdade.
+## Alternatives discarded
+- **Obsidian vault**: the value was in the markdown files, not in the application.
+- **Automatic memory (claude-mem)**: records attempts, not what is true.
 
-## Consequências
-Código e documentação voltam juntos em qualquer commit. A memória exige revisão do diff de `docs/`.
+## Consequences
+Code and documentation go back together in any commit. The memory requires reviewing the diff of `docs/`.

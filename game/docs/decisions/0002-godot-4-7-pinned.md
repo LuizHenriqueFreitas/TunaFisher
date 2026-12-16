@@ -1,17 +1,17 @@
-# 0002 — Godot 4.7 fixado
+# 0002 — Godot 4.7 pinned
 
-- **Data**: 2026-10
-- **Status**: aceita; ferramentas atualizadas pela 0020
+- **Date**: 2026-10
+- **Status**: accepted; tools updated by 0020
 
-## Contexto
-Mudanças de versão alteram formato de cena, avisos e comportamento, quebrando testes sem mudança de código.
+## Context
+Version changes alter the scene format, warnings and behavior, breaking tests without any code change.
 
-## Decisão
-Godot 4.7.x via Steam, no branch `stable-4.7` (recebe só patches). `scripts/check-godot-version.ps1` compara a versão instalada com `config/features` do `project.godot` e bloqueia o check em caso de divergência.
+## Decision
+Godot 4.7.x through Steam, on the `stable-4.7` branch (it only gets patches). `scripts/check-godot-version.ps1` compares the installed version with `config/features` in `project.godot` and blocks the check if they differ.
 
-## Alternativas descartadas
-- **Atualização automática da Steam**: risco de salto de versão no meio do projeto.
-- **Executável standalone**: desnecessário, pois o executável da Steam devolve saída ao terminal com redirecionamento.
+## Alternatives discarded
+- **Steam's automatic update**: risk of a version jump in the middle of the project.
+- **Standalone executable**: unnecessary, since Steam's executable returns output to the terminal with redirection.
 
-## Consequências
-Migrar para 4.8+ é uma decisão explícita, registrada em nova nota.
+## Consequences
+Migrating to 4.8+ is an explicit decision, recorded in a new note.

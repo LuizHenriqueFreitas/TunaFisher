@@ -1,18 +1,18 @@
-# 0003 — Instruções em AGENTS.md, sem plugins de agente
+# 0003 — Instructions in AGENTS.md, without agent plugins
 
-- **Data**: 2026-10
-- **Status**: aceita
+- **Date**: 2026-10
+- **Status**: accepted
 
-## Contexto
-O projeto deve funcionar com Claude Code, Codex e Gemini CLI. Plugins como Superpowers, claude-mem e ECC adicionam contexto, custo e instruções concorrentes, e são específicos de um agente.
+## Context
+The project must work with Claude Code, Codex and Gemini CLI. Plugins such as Superpowers, claude-mem and ECC add context, cost and competing instructions, and are specific to one agent.
 
-## Decisão
-`AGENTS.md` é a fonte única de instruções. `CLAUDE.md` e `GEMINI.md` apenas o importam. Fluxos de trabalho ficam em `.agents/workflows/` como markdown comum, com comandos finos por agente apontando para eles.
+## Decision
+`AGENTS.md` is the single source of instructions. `CLAUDE.md` and `GEMINI.md` only import it. Workflows live in `.agents/workflows/` as plain markdown, with thin per-agent commands pointing to them.
 
-## Alternativas descartadas
-- **Superpowers**: bom processo, mas TDD rígido não combina com mecânicas de jogo, e é específico do Claude.
-- **claude-mem**: memória automática e opaca, fora do repositório.
-- **LSP de GDScript**: ganho pequeno para o tamanho atual; reavaliar se o projeto crescer muito.
+## Alternatives discarded
+- **Superpowers**: a good process, but strict TDD does not fit game mechanics, and it is specific to Claude.
+- **claude-mem**: automatic, opaque memory, outside the repository.
+- **GDScript LSP**: a small gain for the current size; reevaluate if the project grows a lot.
 
-## Consequências
-A disciplina de memória depende dos fluxos `fim` e da revisão do desenvolvedor.
+## Consequences
+The memory discipline depends on the `finish` workflows and on the developer's review.
