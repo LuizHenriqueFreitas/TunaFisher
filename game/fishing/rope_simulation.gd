@@ -12,19 +12,19 @@ var _segment_length: float = 0.0
 
 
 ## Creates the rope with [param point_count] points (at least 2), stretched from [param start] to
-## [param end], with the total length [param length].
-func _init(point_count: int, start: Vector3, end: Vector3, length: float) -> void:
+## [param end], with the total length [param total_length].
+func _init(point_count: int, start: Vector3, end: Vector3, total_length: float) -> void:
 	var count: int = maxi(point_count, 2)
 	points.resize(count)
 	for index: int in count:
 		points[index] = start.lerp(end, float(index) / float(count - 1))
 	_previous = points.duplicate()
-	set_length(length)
+	set_length(total_length)
 
 
 ## Changes the rope's total length. Shorter than before, it reels in; longer, it lets out.
-func set_length(length: float) -> void:
-	_segment_length = maxf(length, 0.0) / float(points.size() - 1)
+func set_length(total_length: float) -> void:
+	_segment_length = maxf(total_length, 0.0) / float(points.size() - 1)
 
 
 ## The rope's total length.

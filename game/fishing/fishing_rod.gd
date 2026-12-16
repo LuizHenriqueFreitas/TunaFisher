@@ -215,11 +215,12 @@ func _on_swing_released() -> void:
 		_launch_hook()
 
 
-## The hook touched the water at [param position]: passes to the attempt the horizontal distance to
-## the player (the rod is on the camera, above the body), and it starts waiting for the bite.
-func _on_hook_landed(position: Vector3) -> void:
+## The hook touched the water at [param landing_point]: passes to the attempt the horizontal
+## distance to the player (the rod is on the camera, above the body), and it starts waiting for
+## the bite.
+func _on_hook_landed(landing_point: Vector3) -> void:
 	if _attempt != null:
-		var offset: Vector3 = position - global_position
+		var offset: Vector3 = landing_point - global_position
 		_attempt.land(Vector2(offset.x, offset.z).length())
 
 
