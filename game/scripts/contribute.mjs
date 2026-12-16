@@ -61,7 +61,7 @@ function checkPreconditions() {
         fail("this machine is not in the contributor role (run /setup or: node scripts/setup.mjs --role contributor). The owner creates a branch only to test something apart, by the Git rule in AGENTS.md.");
     }
     if (!git(["remote"], root).split(/\s+/).includes("upstream")) {
-        fail("the upstream remote (the original repository) is missing. Run: node scripts/setup.mjs --upstream <url-of-the-original-repository>");
+        fail("the upstream remote is missing (the original repository). Run: node scripts/setup.mjs --upstream <url-of-the-original-repository>");
     }
     // Compares content (git diff), not git status: files Godot rewrites with another line ending
     // show up in the status without any real change.
