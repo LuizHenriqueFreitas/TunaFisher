@@ -1,34 +1,34 @@
-# Pedido
+# Order
 
-## Propósito
-Definir quais peixes o jogador precisa entregar em cada noite e acompanhar as entregas.
+## Purpose
+Define which fish the player needs to deliver each night and track the deliveries.
 
-## Componentes
-- `fish/fish_data.gd`: `FishData` (Resource), uma espécie de peixe com `id` e `display_name`.
-- `fish/data/*.tres`: as espécies. No MVP são duas: `mackerel` (Mackerel) e `swordfish` (Swordfish), nomes provisórios.
-- `night/order_rules.gd`: `OrderRules`, regras puras de tamanho e sorteio do pedido.
-- `night/night_order.gd`: `NightOrder` (`RefCounted`), o pedido de uma noite e as entregas.
-- `player/journal.gd`: `Journal`, filho do `Head` do jogador. Abre e fecha com uma animação curta quando o `Hands` manda (Tab; ver `docs/systems/hands.md`). `display(night_number, order)` é chamado pela `Night` no início da noite.
-- `player/journal_text.gd`: `JournalText`, função pura que monta o texto do diário.
+## Components
+- `fish/fish_data.gd`: `FishData` (Resource), a fish species with `id` and `display_name`.
+- `fish/data/*.tres`: the species. In the MVP there are two: `mackerel` (Mackerel) and `swordfish` (Swordfish), provisional names.
+- `night/order_rules.gd`: `OrderRules`, pure rules for the order's size and draw.
+- `night/night_order.gd`: `NightOrder` (`RefCounted`), a night's order and the deliveries.
+- `player/journal.gd`: `Journal`, child of the player's `Head`. Opens and closes with a short animation when `Hands` says so (Tab; see `docs/systems/hands.md`). `display(night_number, order)` is called by the `Night` at the start of the night.
+- `player/journal_text.gd`: `JournalText`, a pure function that builds the journal's text.
 
-## Regras
-- O pedido tem 3 peixes na noite 1 e mais 1 a cada noite seguinte (`OrderRules.BASE_FISH_COUNT` e `FISH_PER_NIGHT`). Noite menor que 1 conta como noite 1.
-- A espécie de cada peixe é sorteada entre as espécies disponíveis, então o pedido pode sair todo de uma espécie só.
-- Uma entrega é um peixe guardado no freezer (M2). Peixes a mais, ou de espécie fora do pedido, ficam registrados, mas não reduzem o que falta.
-- `missing_total()` soma o que falta de cada espécie. O M3 usa esse valor para decidir a vida perdida e o passe livre ("falta exatamente 1").
-- Quantidade zero ou negativa é ignorada.
-- Diário:
-  - mostra "NIGHT n", "ORDER" e uma linha `Nome entregues/pedidos` por espécie, em ordem alfabética. Não mostra a hora;
-  - fica preso ao giro horizontal do `Head`, e não à inclinação da câmera. Aberto, fica a cerca de 53° abaixo do olhar e a 25 cm do olho, dentro da cápsula, então não atravessa paredes. Olhando para a frente, só o topo dele aparece; para ler, o jogador olha para baixo;
-  - página e texto não recebem sombreamento, para serem legíveis no escuro;
-  - o `Label3D` ignora linhas em branco, por isso o texto não tem espaçamento entre blocos;
-  - o jogador pode andar com o diário aberto, mas não pescar nem carregar nada.
+## Rules
+- The order has 3 fish on night 1 and 1 more on each following night (`OrderRules.BASE_FISH_COUNT` and `FISH_PER_NIGHT`). A night lower than 1 counts as night 1.
+- Each fish's species is drawn among the available species, so the order may come out all of a single species.
+- A delivery is a fish stored in the freezer (M2). Extra fish, or of a species outside the order, are recorded, but do not reduce what is missing.
+- `missing_total()` sums what is missing of each species. M3 uses this value to decide the lost life and the free pass ("exactly 1 missing").
+- A zero or negative quantity is ignored.
+- Journal:
+  - shows "NIGHT n", "ORDER" and one `Name delivered/ordered` line per species, in alphabetical order. It does not show the time;
+  - is tied to the `Head`'s horizontal turn, not to the camera's tilt. Open, it sits about 53° below the gaze and 25 cm from the eye, inside the capsule, so it does not go through walls. Looking ahead, only its top shows; to read, the player looks down;
+  - page and text get no shading, so they are readable in the dark;
+  - the `Label3D` ignores blank lines, which is why the text has no spacing between blocks;
+  - the player can walk with the journal open, but not fish or carry anything.
 
-## Sinais
-- `NightOrder.changed` → `Journal._refresh`: o diário reescreve o texto a cada entrega.
+## Signals
+- `NightOrder.changed` → `Journal._refresh`: the journal rewrites the text on each delivery.
 
-## Testes
-- `test/unit/order_rules_test.gd`: tamanho por noite, total sorteado, espécies usadas, seed fixa e lista vazia.
-- `test/unit/night_order_test.gd`: faltantes, entregas a mais, espécie fora do pedido, pedido completo, quantidade inválida, `changed` e `species()`.
-- `test/unit/journal_text_test.gd`: número da noite, ordem alfabética e peixes entregues.
-- A legibilidade do diário em 576×324 foi conferida com captura de tela.
+## Tests
+- `test/unit/order_rules_test.gd`: size per night, total drawn, species used, fixed seed and empty list.
+- `test/unit/night_order_test.gd`: missing items, extra deliveries, species outside the order, complete order, invalid quantity, `changed` and `species()`.
+- `test/unit/journal_text_test.gd`: night number, alphabetical order and delivered fish.
+- The journal's readability at 576×324 was checked with a screenshot.

@@ -1,36 +1,36 @@
-# Dificuldade
+# Difficulty
 
-## Propósito
-Fazer cada noite da run mais difícil que a anterior.
+## Purpose
+Make each night of the run harder than the previous one.
 
-## Componentes
-- `difficulty/scaling_value.gd`: `ScalingValue` (Resource), valor da noite 1 (`first_night_value`), mudança por noite (`per_night`) e limite (`limit`: máximo quando cresce, mínimo quando cai).
-- `difficulty/difficulty_curve.gd` + `difficulty/difficulty_curve.tres`: `DifficultyCurve` (Resource), um `ScalingValue` por parâmetro. Exportada na `Night` (`difficulty`).
-- `difficulty/difficulty_rules.gd`: `DifficultyRules.value(scaling, night)`, a regra pura.
+## Components
+- `difficulty/scaling_value.gd`: `ScalingValue` (Resource), value on night 1 (`first_night_value`), change per night (`per_night`) and limit (`limit`: maximum when it grows, minimum when it drops).
+- `difficulty/difficulty_curve.gd` + `difficulty/difficulty_curve.tres`: `DifficultyCurve` (Resource), one `ScalingValue` per parameter. Exported on the `Night` (`difficulty`).
+- `difficulty/difficulty_rules.gd`: `DifficultyRules.value(scaling, night)`, the pure rule.
 
-## Regras
-- Valor na noite N = `first_night_value + per_night × (N − 1)`, parado no limite.
-- Valores do MVP (multiplicadores sobre os valores do inspetor, exceto a chance de tempestade):
+## Rules
+- Value on night N = `first_night_value + per_night × (N − 1)`, stopped at the limit.
+- MVP values (multipliers over the inspector's values, except the storm chance):
 
-| Parâmetro | Noite 1 | Por noite | Limite |
+| Parameter | Night 1 | Per night | Limit |
 |---|---|---|---|
-| Intervalo entre peixes-homens | 1× | −0,1 | 0,5× |
-| Intervalo entre voadores | 1× | −0,08 | 0,6× |
-| Vida dos inimigos | 1× | +0,12 | 2× |
-| Dano dos inimigos | 1× | +0,12 | 2× |
-| Frequência das falhas de manutenção | 1× | +0,15 | 2,5× |
-| Bateria da lanterna | 1× | −0,08 | 0,5× |
-| Chance de tempestade | 40% | +10 pontos | 90% |
-| Duração da tempestade | 1× | +0,1 | 1,5× |
+| Interval between fishmen | 1× | −0.1 | 0.5× |
+| Interval between flyers | 1× | −0.08 | 0.6× |
+| Enemy health | 1× | +0.12 | 2× |
+| Enemy damage | 1× | +0.12 | 2× |
+| Maintenance failure frequency | 1× | +0.15 | 2.5× |
+| Flashlight battery | 1× | −0.08 | 0.5× |
+| Storm chance | 40% | +10 points | 90% |
+| Storm duration | 1× | +0.1 | 1.5× |
 
-- A tempestade só existe a partir da noite 2, então a chance começa, na prática, em 50%.
-- O tamanho do pedido cresce por conta própria (`OrderRules`, ver `docs/systems/order.md`).
-- Aplicação, no `_ready` da `Night`, depois dos bônus das cartas e antes do sorteio da tempestade:
-  - `FishmanSpawner.set_difficulty` e `FlyerSpawner.set_difficulty`: intervalos, e vida e dano de cada inimigo criado (`strengthen`);
-  - `BoatLighting.set_failure_frequency`: as médias das falhas são divididas pelo multiplicador;
-  - `Flashlight.set_battery_seconds`: a bateria, já com o bônus de carta, é multiplicada;
-  - `Storm.settings`: uma cópia do `StormSettings` com a chance e a duração da noite. O `.tres` compartilhado não muda.
+- The storm only exists from night 2 on, so the chance starts, in practice, at 50%.
+- The order size grows on its own (`OrderRules`, see `docs/systems/order.md`).
+- Application, in the `Night`'s `_ready`, after the card bonuses and before the storm draw:
+  - `FishmanSpawner.set_difficulty` and `FlyerSpawner.set_difficulty`: intervals, and health and damage of each enemy created (`strengthen`);
+  - `BoatLighting.set_failure_frequency`: the failure averages are divided by the multiplier;
+  - `Flashlight.set_battery_seconds`: the battery, already with the card bonus, is multiplied;
+  - `Storm.settings`: a copy of the `StormSettings` with the night's chance and duration. The shared `.tres` does not change.
 
-## Testes
-- `test/unit/difficulty_rules_test.gd`: noite 1 usa o valor inicial, valor cresce, para no limite para cima e para baixo, e a curva do MVP não muda nada na noite 1 (com 50% de tempestade na noite 2).
-- `test/scenes/night_difficulty_test.gd`: uma noite 5 começa com a bateria menor que 90 s, igual ao valor da curva, e com mais de 50% de chance de tempestade, sem mexer no `.tres` compartilhado.
+## Tests
+- `test/unit/difficulty_rules_test.gd`: night 1 uses the initial value, the value grows, stops at the limit upwards and downwards, and the MVP curve changes nothing on night 1 (with a 50% storm on night 2).
+- `test/scenes/night_difficulty_test.gd`: a night 5 starts with a battery shorter than 90 s, equal to the curve's value, and with more than a 50% storm chance, without touching the shared `.tres`.

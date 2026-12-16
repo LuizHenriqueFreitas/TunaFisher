@@ -1,57 +1,57 @@
-# Cartas
+# Cards
 
-## Propósito
-Dar ao jogador boosts escolhidos ao longo da run, que mudam atributos do jogador e do barco.
+## Purpose
+Give the player boosts chosen over the run, which change attributes of the player and the boat.
 
-## Componentes
-- `cards/stat_modifier.gd`: `StatModifier` (Resource), um bônus percentual sobre um atributo (`enum Stat`).
-- `cards/card_data.gd`: `CardData` (Resource), com nome, descrição, raridade (`COMMON`, `RARE`, `LEGENDARY`) e os `modifiers`.
-- `cards/data/*.tres`: as 9 cartas do MVP.
-- `cards/card_pool.gd` + `cards/card_pool.tres`: `CardPool` (Resource), as cartas com que cada run começa, as chances de raridade (60% comum, 30% rara, o resto lendária) e o tamanho da seleção (3).
-- `cards/card_rules.gd`: `CardRules`, regras puras do sorteio de raridade, da montagem da seleção e da soma dos percentuais.
-- `run/run_state.gd`: o `RunState` guarda o pool restante (`card_pool`), as cartas equipadas (`equipped`, 3 slots) e os rerolls (`rerolls_left`, 3 por run), com `choose()`, `replace()`, `can_refuse()` e `use_reroll()`.
-- `ui/card_selection/card_selection_screen.tscn` / `.gd`: `CardSelectionScreen` (`CanvasLayer`, camada 2, fundo opaco). Mostra as cartas como botões (nome, raridade e efeito), as equipadas, `Reroll (N)` e, com os slots cheios, `Refuse`. Com os slots cheios, clicar numa carta mostra um botão por carta equipada para escolher qual sai. Emite `card_chosen`, `card_replaced`, `refused` e `reroll_requested`; quem aplica as regras é a `Run`.
-- `run/player_stats.gd`: `PlayerStats` (`RefCounted`), os bônus somados por atributo; dá o valor final de cada atributo a partir do valor base.
+## Components
+- `cards/stat_modifier.gd`: `StatModifier` (Resource), a percentage bonus on an attribute (`enum Stat`).
+- `cards/card_data.gd`: `CardData` (Resource), with name, description, rarity (`COMMON`, `RARE`, `LEGENDARY`) and the `modifiers`.
+- `cards/data/*.tres`: the MVP's 9 cards.
+- `cards/card_pool.gd` + `cards/card_pool.tres`: `CardPool` (Resource), the cards each run starts with, the rarity chances (60% common, 30% rare, the rest legendary) and the selection size (3).
+- `cards/card_rules.gd`: `CardRules`, pure rules for the rarity draw, the building of the selection and the sum of the percentages.
+- `run/run_state.gd`: the `RunState` keeps the remaining pool (`card_pool`), the equipped cards (`equipped`, 3 slots) and the rerolls (`rerolls_left`, 3 per run), with `choose()`, `replace()`, `can_refuse()` and `use_reroll()`.
+- `ui/card_selection/card_selection_screen.tscn` / `.gd`: `CardSelectionScreen` (`CanvasLayer`, layer 2, opaque background). Shows the cards as buttons (name, rarity and effect), the equipped ones, `Reroll (N)` and, with the slots full, `Refuse`. With the slots full, clicking a card shows one button per equipped card to choose which one leaves. Emits `card_chosen`, `card_replaced`, `refused` and `reroll_requested`; the `Run` is the one that applies the rules.
+- `run/player_stats.gd`: `PlayerStats` (`RefCounted`), the bonuses summed per attribute; gives the final value of each attribute from the base value.
 
-## Cartas do MVP
-| Raridade | Carta | Efeito |
+## MVP cards
+| Rarity | Card | Effect |
 |---|---|---|
-| Comum | Tough Skin | +20% de vida máxima |
-| Comum | Steady Hands | +15% de poder de pesca |
-| Comum | Hollow Points | +15% de dano da arma |
-| Rara | Spare Cells | +50% de capacidade da bateria da lanterna |
-| Rara | Extended Cylinder | +50% de balas no tambor |
-| Rara | Sea Legs | +20% de velocidade de movimento |
-| Lendária | Double Catch | 50% de chance de o peixe pescado vir em dobro |
-| Lendária | Quick Fix | -50% no tempo de trocar lâmpada, consertar e reabastecer o gerador |
-| Lendária | Gunslinger | -20% no tempo de recarga e +20% na cadência de tiro |
+| Common | Tough Skin | +20% max health |
+| Common | Steady Hands | +15% fishing power |
+| Common | Hollow Points | +15% weapon damage |
+| Rare | Spare Cells | +50% flashlight battery capacity |
+| Rare | Extended Cylinder | +50% rounds in the cylinder |
+| Rare | Sea Legs | +20% movement speed |
+| Legendary | Double Catch | 50% chance that a caught fish comes in pairs |
+| Legendary | Quick Fix | -50% time to replace a bulb, repair and refuel the generator |
+| Legendary | Gunslinger | -20% reload time and +20% fire rate |
 
-## Regras
-- Seleção: cada uma das 3 cartas tem a raridade sorteada à parte. Nenhuma carta se repete na mesma seleção.
-- Se a raridade sorteada não tem cartas no pool, vale a próxima disponível: primeiro as de baixo (lendária → rara → comum), depois as de cima. Com menos de 3 cartas no pool, a seleção fica menor; com o pool vazio, fica vazia.
-- Bônus do mesmo atributo somam: +20% e +10% dão +30%. Tempos usam percentuais negativos, e o valor final nunca fica negativo. A chance de peixe em dobro é o percentual lido como fração (50% = 0,5).
-- Slots e pool:
-  - escolher uma carta a equipa num slot livre e a tira do pool;
-  - com os 3 slots cheios, a nova carta substitui uma equipada ou a seleção é recusada;
-  - a carta substituída não volta ao pool; a recusada continua nele;
-  - recusar só vale com os slots cheios: com slot livre, escolher é obrigatório.
-- 3 rerolls por run, cada um sorteia a seleção inteira de novo.
-- Quando aparece: antes da noite 1 e entre as noites (depois do amanhecer, com a tela preta), menos quando a run acaba. Com o pool vazio, a seleção é pulada. Enquanto ela está aberta, o mouse fica solto (`Run.menu_opened` e `menu_closed` → `Main`).
+## Rules
+- Selection: each of the 3 cards has its rarity drawn separately. No card repeats in the same selection.
+- If the drawn rarity has no cards in the pool, the next available one applies: first the ones below (legendary → rare → common), then the ones above. With fewer than 3 cards in the pool, the selection gets smaller; with the pool empty, it is empty.
+- Bonuses on the same attribute add up: +20% and +10% give +30%. Times use negative percentages, and the final value is never negative. The double fish chance is the percentage read as a fraction (50% = 0.5).
+- Slots and pool:
+  - choosing a card equips it in a free slot and takes it out of the pool;
+  - with the 3 slots full, the new card replaces an equipped one or the selection is refused;
+  - the replaced card does not go back to the pool; the refused one stays in it;
+  - refusing is only allowed with the slots full: with a free slot, choosing is mandatory.
+- 3 rerolls per run, each one draws the whole selection again.
+- When it shows up: before night 1 and between nights (after dawn, with the screen black), except when the run ends. With the pool empty, the selection is skipped. While it is open, the mouse is free (`Run.menu_opened` and `menu_closed` → `Main`).
 
-## Aplicação
-- A `Run` passa `state.player_stats(MetaProgress.upgrade_percents())` para a `Night` (cartas somadas aos upgrades permanentes; ver `docs/systems/meta.md`) (`player_stats`) antes de ela entrar na árvore. No `_ready`, a `Night` chama `Player.apply_stats()` e `BoatLighting.set_maintenance_time_multiplier()`. Os bônus valem a partir da noite seguinte à escolha, sobre os valores do inspetor (o jogador é recriado a cada noite).
-- `Player.apply_stats` repassa:
-  - velocidade: `walk_speed`;
-  - vida máxima: `Health.set_max_health` (começa a noite cheia);
-  - poder de pesca e chance de dobro: `FishingRod.fishing_power` e `double_catch_chance`. Ao pescar com dobro, vão 2 peixes da espécie para as mãos;
-  - dano, tambor (arredondado), cadência e recarga: `Revolver.configure`. A cadência é tiros por segundo, então +20% divide o intervalo entre tiros por 1,2;
-  - bateria: `Flashlight.set_battery_seconds`.
-- Tempo de manutenção: `hold_multiplier` do `Generator` (reabastecer e consertar) e de cada `Bulb` (trocar). Trocar pilhas não muda.
+## Application
+- The `Run` passes `state.player_stats(MetaProgress.upgrade_percents())` to the `Night` (cards summed with the permanent upgrades; see `docs/systems/meta.md`) (`player_stats`) before it enters the tree. In `_ready`, the `Night` calls `Player.apply_stats()` and `BoatLighting.set_maintenance_time_multiplier()`. The bonuses apply from the night after the choice on, over the inspector's values (the player is recreated each night).
+- `Player.apply_stats` passes on:
+  - speed: `walk_speed`;
+  - max health: `Health.set_max_health` (the night starts at full);
+  - fishing power and double chance: `FishingRod.fishing_power` and `double_catch_chance`. When fishing with a double, 2 fish of the species go to the hands;
+  - damage, cylinder (rounded), fire rate and reload: `Revolver.configure`. The fire rate is shots per second, so +20% divides the interval between shots by 1.2;
+  - battery: `Flashlight.set_battery_seconds`.
+- Maintenance time: `hold_multiplier` of the `Generator` (refuel and repair) and of each `Bulb` (replace). Replacing batteries does not change.
 
-## Testes
-- `test/unit/card_rules_test.gd`: raridade pelas chances, 3 cartas diferentes, raridade sem cartas cai para a próxima, ordem da troca de raridade, pool pequeno ou vazio, soma dos percentuais e o pool do MVP com 3 cartas de cada raridade.
-- `test/unit/player_stats_test.gd`: sem cartas fica o valor base, cartas somam, percentual negativo encurta um tempo, valor nunca negativo, chance em fração.
-- `test/unit/run_cards_test.gd`: escolher equipa e tira do pool, 3 slots no máximo, recusar só com os slots cheios, a substituída não volta, substituir exige carta equipada e carta do pool, 3 rerolls, o pool da run é uma cópia.
-- `test/scenes/card_selection_test.gd`: a run começa na seleção, sem noite, com 3 cartas; escolher a primeira equipa, tira do pool, fecha a tela e começa a noite 1.
-- `test/scenes/night_stats_test.gd`: uma noite criada com Tough Skin, Extended Cylinder e Quick Fix começa com 120 de vida, 9 balas no tambor e conserto e troca de lâmpada pela metade do tempo.
-- Conferidas com captura de tela: a seleção e a troca com os slots cheios.
+## Tests
+- `test/unit/card_rules_test.gd`: rarity by the chances, 3 different cards, a rarity without cards falls to the next one, order of the rarity fallback, small or empty pool, sum of the percentages and the MVP pool with 3 cards of each rarity.
+- `test/unit/player_stats_test.gd`: without cards the base value stays, cards add up, a negative percentage shortens a time, value never negative, chance as a fraction.
+- `test/unit/run_cards_test.gd`: choosing equips and takes out of the pool, 3 slots at most, refusing only with the slots full, the replaced card does not come back, replacing requires an equipped card and a pool card, 3 rerolls, the run's pool is a copy.
+- `test/scenes/card_selection_test.gd`: the run starts on the selection, without a night, with 3 cards; choosing the first one equips it, takes it out of the pool, closes the screen and starts night 1.
+- `test/scenes/night_stats_test.gd`: a night created with Tough Skin, Extended Cylinder and Quick Fix starts with 120 health, 9 rounds in the cylinder and repair and bulb replacement in half the time.
+- Checked with a screenshot: the selection and the swap with the slots full.

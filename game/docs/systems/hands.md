@@ -1,49 +1,49 @@
-# Mãos
+# Hands
 
-## Propósito
-Garantir que o jogador faça uma coisa por vez com as mãos: usar a ferramenta da mão direita (vara ou revólver), ler o diário ou carregar um item com as duas mãos (peixe, galão, lâmpada de reposição).
+## Purpose
+Make sure the player does one thing at a time with their hands: use the right hand's tool (rod or revolver), read the journal or carry an item with both hands (fish, fuel can, spare bulb).
 
-## Componentes
-- `player/hands_state.gd`: `HandsState` (`RefCounted`), regras puras dos modos e do item carregado.
-- `player/hands.gd`: `Hands`, filho da `Camera3D` do jogador (nome único `%Hands`).
-  - Trata o Tab (`toggle_journal`), o G (`drop_item`) e a troca de ferramenta: 1 (`equip_rod`) e 2 (`equip_revolver`).
-  - Guarda a referência à `Flashlight` da mão esquerda (`@export`), para objetos como a caixa de pilhas chegarem a ela pela interação. A lanterna funciona com as mãos em qualquer modo (ver `docs/systems/lighting.md`).
-  - Abre e fecha o `Journal` (por `@export`, decisão 0006) e mostra o `CarriedItemModel` com a malha do item carregado.
-  - Ao largar, procura o convés 0,7 m à frente com uma consulta de raio; sem convés ali (além da amurada), larga aos pés.
-- `player/journal.gd`: passivo, com `open()` e `close()`.
-- `items/item_data.gd`: `ItemData` (Resource), tudo o que pode ser carregado: `id`, `display_name` e `held_mesh`, a malha mostrada nas mãos e no convés. `FishData` estende `ItemData`.
-- `config/physics_layers.gd`: `PhysicsLayers`, máscaras das camadas de física usadas em consultas de raio.
-- `components/interactable.gd`: `Interactable` (`Area3D`, camada `interactable`). Base de tudo com que o jogador interage:
-  - `get_prompt(hands)` devolve a ação disponível com estas mãos (vazio = nenhuma);
-  - `get_hold_seconds(hands)` diz quantos segundos é preciso segurar E (0 = instantânea);
-  - `interact(hands)` executa a ação;
-  - `focus_exited()` é chamado quando a mira sai do objeto.
-- `player/interactor.gd`: `Interactor` (RayCast de 2,2 m na `Camera3D`, camadas `world` e `interactable`, detecta áreas). A cada frame de física manda a ação do `Interactable` na mira para o HUD (`prompt_changed`) e avisa o alvo anterior com `focus_exited()` quando a mira muda. Com E (`interact`), executa a ação. Paredes bloqueiam a mira.
-  - Ações com segurar (`get_hold_seconds` > 0) aparecem como "[E] X (hold)" e só acontecem depois de segurar E pelo tempo pedido. Soltar E, tirar a mira do alvo (mesmo para outro alvo com a mesma ação) ou a ação deixar de existir cancelam. O progresso vai para o HUD (`hold_progress_changed`).
-- `player/interaction_hold.gd`: `InteractionHold` (`RefCounted`), regra pura do progresso de segurar.
-- `boat/freezer.tscn` / `freezer.gd`: `Freezer` (`Interactable`), com um `StaticBody3D` que bloqueia o jogador. A área é 5 cm maior que o corpo para a mira achá-la primeiro. Só oferece ação carregando um peixe ("Store X"); outros itens não entram.
-- `items/dropped_item.tscn` / `dropped_item.gd`: `DroppedItem` (`Interactable`), item no convés, criado pela `Night` em `Items`, com a base da malha apoiada no chão. Só oferece ação com as mãos livres ("Pick up X").
-- `items/supply_crate.tscn` / `supply_crate.gd`: `SupplyCrate` (`Interactable`), caixa com estoque infinito de um item (`@export var item`). Com as mãos livres, oferece "Take X". Mostra o nome do item na frente e um exemplar em cima. Usada para galões e lâmpadas de reposição (ver `docs/systems/lighting.md`).
+## Components
+- `player/hands_state.gd`: `HandsState` (`RefCounted`), pure rules for the modes and the carried item.
+- `player/hands.gd`: `Hands`, child of the player's `Camera3D` (unique name `%Hands`).
+  - Handles Tab (`toggle_journal`), G (`drop_item`) and the tool switch: 1 (`equip_rod`) and 2 (`equip_revolver`).
+  - Keeps the reference to the left hand's `Flashlight` (`@export`), so objects like the battery box reach it through the interaction. The flashlight works with the hands in any mode (see `docs/systems/lighting.md`).
+  - Opens and closes the `Journal` (through `@export`, decision 0006) and shows the `CarriedItemModel` with the carried item's mesh.
+  - When dropping, looks for the deck 0.7 m ahead with a ray query; with no deck there (beyond the railing), drops it at the feet.
+- `player/journal.gd`: passive, with `open()` and `close()`.
+- `items/item_data.gd`: `ItemData` (Resource), everything that can be carried: `id`, `display_name` and `held_mesh`, the mesh shown in the hands and on the deck. `FishData` extends `ItemData`.
+- `config/physics_layers.gd`: `PhysicsLayers`, masks of the physics layers used in ray queries.
+- `components/interactable.gd`: `Interactable` (`Area3D`, `interactable` layer). Base of everything the player interacts with:
+  - `get_prompt(hands)` returns the action available with these hands (empty = none);
+  - `get_hold_seconds(hands)` says how many seconds E has to be held (0 = instant);
+  - `interact(hands)` runs the action;
+  - `focus_exited()` is called when the crosshair leaves the object.
+- `player/interactor.gd`: `Interactor` (2.2 m RayCast on the `Camera3D`, `world` and `interactable` layers, detects areas). Every physics frame it sends the action of the `Interactable` under the crosshair to the HUD (`prompt_changed`) and notifies the previous target with `focus_exited()` when the crosshair changes. With E (`interact`), it runs the action. Walls block the crosshair.
+  - Hold actions (`get_hold_seconds` > 0) show up as "[E] X (hold)" and only happen after holding E for the time asked. Releasing E, taking the crosshair off the target (even to another target with the same action) or the action ceasing to exist cancel it. The progress goes to the HUD (`hold_progress_changed`).
+- `player/interaction_hold.gd`: `InteractionHold` (`RefCounted`), pure rule for the hold progress.
+- `boat/freezer.tscn` / `freezer.gd`: `Freezer` (`Interactable`), with a `StaticBody3D` that blocks the player. The area is 5 cm larger than the body so the crosshair finds it first. It only offers an action when carrying a fish ("Store X"); other items do not go in.
+- `items/dropped_item.tscn` / `dropped_item.gd`: `DroppedItem` (`Interactable`), an item on the deck, created by the `Night` in `Items`, with the mesh's base resting on the floor. It only offers an action with free hands ("Pick up X").
+- `items/supply_crate.tscn` / `supply_crate.gd`: `SupplyCrate` (`Interactable`), a crate with an infinite stock of an item (`@export var item`). With free hands, it offers "Take X". It shows the item's name on the front and a sample on top. Used for fuel cans and spare bulbs (see `docs/systems/lighting.md`).
 
-## Regras
-- Modos: `TOOL` (ferramenta pronta), `JOURNAL` (diário aberto) e `CARRYING` (item nas duas mãos).
-- Ferramenta da mão direita (`HandsState.Tool`): `ROD` (padrão no início de cada noite) ou `REVOLVER`. `is_tool_ready(tool)` exige o modo `TOOL` e aquela ferramenta. A troca só acontece no modo `TOOL`; com o diário aberto ou carregando, as teclas 1 e 2 não fazem nada.
-- Trocar para o revólver com a linha na água é permitido: a vara ouve a troca e recolhe a linha, e o peixe em andamento se perde.
-- `tool_busy` (linha na água) impede abrir o diário e pegar coisas até a ferramenta parar. Quem liga e desliga é a ferramenta (`FishingRod`).
-- O diário só abre no modo `TOOL` com a ferramenta parada; Tab de novo fecha.
-- Carregar um item exige o modo `TOOL` com a ferramenta parada. Carregando, não dá para usar a ferramenta nem abrir o diário.
-- O jogador carrega um "pacote" de um item, com quantidade (a carta lendária de duplicar peixe gera 2).
-- Com G, o item carregado vai para o convés, seja qual for.
+## Rules
+- Modes: `TOOL` (tool ready), `JOURNAL` (journal open) and `CARRYING` (item in both hands).
+- Right hand's tool (`HandsState.Tool`): `ROD` (default at the start of each night) or `REVOLVER`. `is_tool_ready(tool)` requires the `TOOL` mode and that tool. The switch only happens in the `TOOL` mode; with the journal open or while carrying, keys 1 and 2 do nothing.
+- Switching to the revolver with the line in the water is allowed: the rod hears the switch and reels in the line, and the fish in progress is lost.
+- `tool_busy` (line in the water) prevents opening the journal and picking things up until the tool stops. The tool (`FishingRod`) is the one that turns it on and off.
+- The journal only opens in the `TOOL` mode with the tool idle; Tab again closes it.
+- Carrying an item requires the `TOOL` mode with the tool idle. While carrying, the tool cannot be used and the journal cannot be opened.
+- The player carries a "bundle" of one item, with a quantity (the legendary double fish card yields 2).
+- With G, the carried item goes to the deck, whatever it is.
 
-## Sinais
-- `HandsState.changed` → `Hands._on_state_changed`: atualiza o diário e o modelo carregado e reemite `Hands.changed`.
-- `Hands.changed`: a ferramenta escuta para se esconder fora do modo `TOOL`.
-- `Hands.item_dropped(item, amount, at)` → `Night._on_hands_item_dropped`: cria o `DroppedItem` em `Items`.
+## Signals
+- `HandsState.changed` → `Hands._on_state_changed`: updates the journal and the carried model and re-emits `Hands.changed`.
+- `Hands.changed`: the tool listens to it to hide outside the `TOOL` mode.
+- `Hands.item_dropped(item, amount, at)` → `Night._on_hands_item_dropped`: creates the `DroppedItem` in `Items`.
 - `Freezer.fish_stored(fish, amount)` → `Night._on_freezer_fish_stored`: `order.deliver()`.
-- Pelo canal `HudEvents`: `prompt_changed` e `hold_progress_changed`, emitidos pelo `Interactor`.
+- Through the `HudEvents` channel: `prompt_changed` and `hold_progress_changed`, emitted by the `Interactor`.
 
-## Testes
-- `test/unit/hands_state_test.gd`: modo inicial, diário abre e fecha, diário bloqueado com linha na água ou carregando, carregar exige mãos livres, carregar bloqueia a ferramenta, item ou quantidade inválidos, comparação do item carregado, soltar libera as mãos, cada mudança é anunciada, começa com a vara, troca de ferramenta, troca só no modo `TOOL` e troca permitida com a linha na água.
-- `test/unit/interaction_hold_test.gd`: começa inativo, progresso cresce, completa uma única vez, cancelar zera, duração zero completa na hora.
-- `test/scenes/freezer_delivery_test.gd`: com um Mackerel nas mãos, mirando o freezer, E entrega o peixe ao pedido e esvazia as mãos. Também confirma que a mira do Jolt detecta `Area3D`.
-- Largar e pegar de novo foi conferido com captura de tela.
+## Tests
+- `test/unit/hands_state_test.gd`: initial mode, journal opens and closes, journal blocked with the line in the water or while carrying, carrying requires free hands, carrying blocks the tool, invalid item or quantity, comparison of the carried item, releasing frees the hands, each change is announced, starts with the rod, tool switch, switch only in the `TOOL` mode and switch allowed with the line in the water.
+- `test/unit/interaction_hold_test.gd`: starts inactive, progress grows, completes only once, cancelling resets it, zero duration completes at once.
+- `test/scenes/freezer_delivery_test.gd`: with a Mackerel in hand, aiming at the freezer, E delivers the fish to the order and empties the hands. It also confirms that Jolt's crosshair detects `Area3D`.
+- Dropping and picking up again was checked with a screenshot.

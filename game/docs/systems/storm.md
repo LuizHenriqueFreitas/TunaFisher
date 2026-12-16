@@ -1,40 +1,40 @@
-# Tempestade
+# Storm
 
-## Propósito
-Uma ameaça de tempo limitado numa noite: o barco balança forte, o céu fecha, a manutenção falha mais e aparecem os voadores.
+## Purpose
+A time-limited threat in a night: the boat sways hard, the sky closes up, the maintenance fails more and the flyers show up.
 
-## Componentes
-- `night/storm_settings.gd` + `night/storm_settings.tres`: `StormSettings` (Resource), os ajustes do sorteio e do ritmo. A curva de dificuldade troca a chance e a duração a cada noite, numa cópia.
-- `night/storm_plan.gd`: `StormPlan` (`RefCounted`), a tempestade sorteada para a noite: `has_storm`, `start_seconds` e `duration_seconds`.
-- `night/storm_rules.gd`: `StormRules`, regras puras do sorteio (`plan`) e da intensidade ao longo do tempo (`strength`).
-- `night/storm.gd`: `Storm`, nó da `Night`, ligado ao `NightClock`, ao `StormSettings` e ao `HudEvents` por `@export`. A `Night` chama `roll(night_number, rng)` no `_ready`. Emite `started`, `ended` e `strength_changed(strength)`.
-- `night/storm_weather.tscn` / `storm_weather.gd`: `StormWeather`, nó da `Night` com o clima:
-  - `Rain`: `GPUParticles3D` 9 m acima do barco, cobrindo 24×32 m, até 2500 gotas inclinadas pelo vento (+X), com a quantidade (`amount_ratio`) igual à intensidade;
-  - `Lightning`: `DirectionalLight3D` azulada, apagada fora do clarão.
-- `night/rain_drop.gdshader`: shader da gota, um traço de pé virado para a câmera. Descarta os pixels dentro do interior da cabine (`shelter_min` e `shelter_max`), para nunca chover lá dentro.
+## Components
+- `night/storm_settings.gd` + `night/storm_settings.tres`: `StormSettings` (Resource), the settings of the draw and of the pace. The difficulty curve changes the chance and the duration each night, in a copy.
+- `night/storm_plan.gd`: `StormPlan` (`RefCounted`), the storm drawn for the night: `has_storm`, `start_seconds` and `duration_seconds`.
+- `night/storm_rules.gd`: `StormRules`, pure rules for the draw (`plan`) and the strength over time (`strength`).
+- `night/storm.gd`: `Storm`, node of the `Night`, linked to the `NightClock`, the `StormSettings` and `HudEvents` through `@export`. The `Night` calls `roll(night_number, rng)` in `_ready`. Emits `started`, `ended` and `strength_changed(strength)`.
+- `night/storm_weather.tscn` / `storm_weather.gd`: `StormWeather`, node of the `Night` with the weather:
+  - `Rain`: `GPUParticles3D` 9 m above the boat, covering 24×32 m, up to 2500 drops slanted by the wind (+X), with the amount (`amount_ratio`) equal to the strength;
+  - `Lightning`: a bluish `DirectionalLight3D`, off outside the flash.
+- `night/rain_drop.gdshader`: the drop's shader, an upright streak turned to the camera. Discards the pixels inside the cabin's interior (`shelter_min` and `shelter_max`), so it never rains in there.
 
-## Regras
-- Sorteio, uma vez por noite:
-  - só a partir da noite 2 (`first_night`). A chance e a duração de cada noite vêm da curva de dificuldade (50% na noite 2, crescendo; ver `docs/systems/difficulty.md`), que a `Night` aplica numa cópia do `StormSettings`;
-  - começa num ponto sorteado entre 15% e 70% da noite e dura de 60 a 90 s;
-  - sempre acaba antes de 95% da noite; numa noite curta demais, encolhe para caber.
-- Intensidade de 0 a 1: sobe em 8 s (`ramp_seconds`) depois do início, fica em 1 e desce nos últimos 8 s, com suavização. O `Storm` só anuncia mudanças de pelo menos 0,01, porque cada anúncio refaz a iluminação do céu.
-- Dicas no HUD por 3 s: "The wind is picking up..." no início e "The storm is passing." no fim.
-- A `Night` repassa a intensidade (`_on_storm_strength_changed`):
-  - `SkyDriver.set_storm_strength`: o céu do Sky3D fecha. As nuvens vão de 25% a 100% de cobertura, a neblina engrossa, a lua apaga e o brilho do céu cai a 35% (ver `docs/systems/night.md`);
-  - `BoatSway.set_storm_strength`: o balanço vai de 1× a 3× (`storm_intensity`), só na amplitude;
-  - `BoatLighting.set_storm_strength`: as falhas do gerador e das lâmpadas ficam até 3× mais frequentes (`storm_failure_multiplier`);
-  - `StormWeather.set_strength`: a quantidade de chuva.
-- Voadores: aparecem só durante a tempestade e vão embora quando ela acaba (ver `docs/systems/enemies.md`).
-- Relâmpago: com a intensidade em 0,6 ou mais, cai um a cada 5–14 s (sorteado), num clarão duplo de cerca de 0,5 s.
-- No amanhecer e na morte, a tempestade para onde estiver, junto com os personagens.
-- Para testar: `first_night` = 1 e `chance` = 1 em `night/storm_settings.tres` forçam uma tempestade em toda noite.
+## Rules
+- Draw, once per night:
+  - only from night 2 on (`first_night`). Each night's chance and duration come from the difficulty curve (50% on night 2, growing; see `docs/systems/difficulty.md`), which the `Night` applies to a copy of the `StormSettings`;
+  - starts at a point drawn between 15% and 70% of the night and lasts 60 to 90 s;
+  - always ends before 95% of the night; on a night that is too short, it shrinks to fit.
+- Strength from 0 to 1: rises over 8 s (`ramp_seconds`) after the start, stays at 1 and drops over the last 8 s, with smoothing. The `Storm` only announces changes of at least 0.01, because each announcement redoes the sky's lighting.
+- HUD hints for 3 s: "The wind is picking up..." at the start and "The storm is passing." at the end.
+- The `Night` passes on the strength (`_on_storm_strength_changed`):
+  - `SkyDriver.set_storm_strength`: Sky3D's sky closes up. The clouds go from 25% to 100% coverage, the fog thickens, the moon goes out and the sky's brightness drops to 35% (see `docs/systems/night.md`);
+  - `BoatSway.set_storm_strength`: the sway goes from 1× to 3× (`storm_intensity`), only in the amplitude;
+  - `BoatLighting.set_storm_strength`: the generator's and bulbs' failures become up to 3× more frequent (`storm_failure_multiplier`);
+  - `StormWeather.set_strength`: the amount of rain.
+- Flyers: show up only during the storm and leave when it ends (see `docs/systems/enemies.md`).
+- Lightning: with the strength at 0.6 or more, one strikes every 5–14 s (drawn), in a double flash of about 0.5 s.
+- At dawn and on death, the storm stops wherever it is, together with the characters.
+- To test: `first_night` = 1 and `chance` = 1 in `night/storm_settings.tres` force a storm on every night.
 
-## Sinais
+## Signals
 - `Storm.strength_changed(strength)` → `Night._on_storm_strength_changed`.
-- `Storm.started` e `Storm.ended` → `FlyerSpawner`.
+- `Storm.started` and `Storm.ended` → `FlyerSpawner`.
 
-## Testes
-- `test/unit/storm_rules_test.gd`: sem tempestade antes da noite permitida, chance decide, início e duração nos intervalos e antes do fim, noite curta encolhe a tempestade, intensidade zero fora, rampa de subida, pico e descida, nunca acima de 1.
-- `test/scenes/storm_test.gd`: com a tempestade forçada e curta, no pico o balanço passa do normal, a intensidade no `SkyDriver` passa de 0,9, as nuvens aumentam e a lua apaga; no fim tudo volta ao normal.
-- Conferidos com captura de tela: o convés na tempestade e fora dela, a chuva no convés, a cabine seca por dentro (com chuva só vista pelas janelas e pela porta) e o convés iluminado pelo relâmpago.
+## Tests
+- `test/unit/storm_rules_test.gd`: no storm before the allowed night, the chance decides, start and duration within the intervals and before the end, a short night shrinks the storm, zero strength outside it, rise ramp, peak and drop, never above 1.
+- `test/scenes/storm_test.gd`: with the storm forced and short, at the peak the sway goes past normal, the strength in the `SkyDriver` goes past 0.9, the clouds increase and the moon goes out; at the end everything goes back to normal.
+- Checked with a screenshot: the deck in the storm and outside it, the rain on the deck, the cabin dry inside (with rain only seen through the windows and the door) and the deck lit by the lightning.

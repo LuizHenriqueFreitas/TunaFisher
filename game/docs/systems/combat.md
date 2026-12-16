@@ -1,31 +1,31 @@
-# Combate
+# Combat
 
-## Propósito
-Dar ao jogador vida e meios de se defender dos inimigos. A morte encerra a run.
+## Purpose
+Give the player health and means to defend themselves from the enemies. Death ends the run.
 
-## Componentes
-- `components/health_state.gd`: `HealthState` (`RefCounted`), regras puras de dano, morte e regeneração.
-- `components/health.gd`: `Health`, componente de vida usado pelo jogador e pelos inimigos. Emite `changed(current, maximum)`, `damaged(amount)` e `died`. Com `hud_events` definido (só no jogador), anuncia a vida (`health_changed`) e o dano (`player_damaged`) no HUD.
-- `player/player.tscn`: o filho `Health` do `Player` tem 100 de vida, regenera 5 por segundo e espera 5 s. É público em `Player.health`.
-- `ui/hud/damage_flash.gd`: `DamageFlash`, clarão vermelho na tela inteira a cada dano. A barra `Health` do HUD mostra a vida.
-- `components/hurtbox.gd`: `Hurtbox` (`Area3D` na camada `hurtbox`), onde os tiros acertam. Repassa o dano ao `Health` ligado por `@export` e emite `hit(amount)`. O jogador não tem `Hurtbox`: os inimigos causam dano direto no `Health` dele.
-- `weapons/revolver_state.gd`: `RevolverState` (`RefCounted`), regras de munição, cadência e recarga.
-- `weapons/revolver.tscn` / `revolver.gd`: `Revolver`, filho da `Camera3D` do jogador. `Aim` é um RayCast de 40 m no centro da tela, nas camadas `world` e `hurtbox` e com áreas ligadas. `Model` greybox à direita, com `MuzzleFlash` (luz breve no disparo) e recuo. A munição vai para o HUD (`ammo_changed`).
+## Components
+- `components/health_state.gd`: `HealthState` (`RefCounted`), pure rules for damage, death and regeneration.
+- `components/health.gd`: `Health`, health component used by the player and by the enemies. Emits `changed(current, maximum)`, `damaged(amount)` and `died`. With `hud_events` set (only on the player), it announces the health (`health_changed`) and the damage (`player_damaged`) on the HUD.
+- `player/player.tscn`: the `Player`'s `Health` child has 100 health, regenerates 5 per second and waits 5 s. It is public in `Player.health`.
+- `ui/hud/damage_flash.gd`: `DamageFlash`, a red flash over the whole screen on each hit. The HUD's `Health` bar shows the health.
+- `components/hurtbox.gd`: `Hurtbox` (`Area3D` on the `hurtbox` layer), where the shots hit. Passes the damage on to the `Health` linked through `@export` and emits `hit(amount)`. The player has no `Hurtbox`: the enemies deal damage directly to their `Health`.
+- `weapons/revolver_state.gd`: `RevolverState` (`RefCounted`), rules for ammo, fire rate and reload.
+- `weapons/revolver.tscn` / `revolver.gd`: `Revolver`, child of the player's `Camera3D`. `Aim` is a 40 m RayCast at the center of the screen, on the `world` and `hurtbox` layers and with areas on. A greybox `Model` on the right, with `MuzzleFlash` (a brief light on the shot) and recoil. The ammo goes to the HUD (`ammo_changed`).
 
-## Regras
-- Vida do jogador: 100. Depois de 5 s sem levar dano, regenera 5 por segundo até o máximo. Cada dano reinicia a espera.
-- A regeneração conta só o trecho do passo de tempo que já passou da espera, para não depender da taxa de quadros.
-- A vida não passa de zero, a morte acontece uma vez só e o dano depois dela é ignorado. Inimigos não regeneram (taxa 0).
-- A morte do jogador encerra a run na hora (ver `docs/systems/run.md`).
-- Revólver (só com ele na mão: tecla 2, ver `docs/systems/hands.md`):
-  - 6 balas no tambor, 25 de dano por tiro, no mínimo 0,35 s entre tiros, um tiro por clique;
-  - tiro instantâneo pela mira do centro da tela: acerta a primeira `Hurtbox` antes de uma parede;
-  - R recarrega em 2 s e sempre enche o tambor (reserva infinita). Atirar sem bala começa a recarga. Não atira recarregando;
-  - guardar o revólver interrompe a recarga, e as balas do tambor ficam;
-  - o HUD mostra "Ammo: N/6" ou "Reloading...".
+## Rules
+- Player health: 100. After 5 s without taking damage, it regenerates 5 per second up to the maximum. Each hit restarts the wait.
+- The regeneration only counts the part of the time step that is already past the wait, so it does not depend on the frame rate.
+- Health does not go below zero, death happens only once and damage after it is ignored. Enemies do not regenerate (rate 0).
+- The player's death ends the run at once (see `docs/systems/run.md`).
+- Revolver (only with it in hand: key 2, see `docs/systems/hands.md`):
+  - 6 rounds in the cylinder, 25 damage per shot, at least 0.35 s between shots, one shot per click;
+  - instant shot through the aim at the center of the screen: it hits the first `Hurtbox` before a wall;
+  - R reloads in 2 s and always fills the cylinder (infinite reserve). Shooting without a round starts the reload. It does not shoot while reloading;
+  - putting the revolver away interrupts the reload, and the rounds in the cylinder stay;
+  - the HUD shows "Ammo: N/6" or "Reloading...".
 
-## Testes
-- `test/unit/health_state_test.gd`: começa cheia, dano até zero, morte única, dano inválido ignorado, espera da regeneração, limite no máximo, dano novo reinicia a espera, taxa zero e morto não regeneram.
-- `test/unit/revolver_state_test.gd`: começa cheio, tiro gasta bala, cadência, tambor vazio não atira, recarga leva o tempo e enche, cheio não recarrega, não atira recarregando, cancelar a recarga mantém as balas.
-- `test/scenes/revolver_test.gd`: com o revólver na mão, três cliques matam um alvo de teste de 75 de vida na mira.
-- Conferidos com captura de tela: barra de vida depois de dano, revólver na mão com a munição no HUD e a tela de morte.
+## Tests
+- `test/unit/health_state_test.gd`: starts full, damage down to zero, single death, invalid damage ignored, regeneration wait, limit at the maximum, new damage restarts the wait, zero rate and dead do not regenerate.
+- `test/unit/revolver_state_test.gd`: starts full, a shot spends a round, fire rate, empty cylinder does not shoot, reload takes its time and fills, full does not reload, does not shoot while reloading, cancelling the reload keeps the rounds.
+- `test/scenes/revolver_test.gd`: with the revolver in hand, three clicks kill a 75-health test target under the aim.
+- Checked with a screenshot: health bar after damage, revolver in hand with the ammo on the HUD and the death screen.

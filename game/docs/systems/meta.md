@@ -1,35 +1,35 @@
-# Meta-progressão
+# Meta progress
 
-## Propósito
-Dar ao jogador progresso entre as runs: pontos ganhos no fim de cada run compram upgrades permanentes.
+## Purpose
+Give the player progress between runs: points earned at the end of each run buy permanent upgrades.
 
-## Componentes
-- `meta/upgrade_data.gd` + `meta/upgrades/{health,damage,rod_power}.tres`: `UpgradeData` (Resource), um upgrade permanente: atributo (`StatModifier.Stat`), percentual por nível, nível máximo e custo base.
-- `meta/meta_rules.gd`: `MetaRules`, regras puras dos pontos da run e do custo dos upgrades.
-- `meta/meta_state.gd`: `MetaState` (`RefCounted`), pontos e níveis, com compra, percentual por atributo e save em `ConfigFile`.
-- `autoload/meta_progress.gd`: autoload `MetaProgress` (decisão 0015). Carrega o save no início, grava a cada mudança e expõe os upgrades do MVP. `use_save_path(path)` troca o arquivo (usado pelos testes).
-- `ui/main_menu/main_menu.tscn` / `.gd`: `MainMenu` (`CanvasLayer`, camada 3). Título (o nome do projeto), pontos e os botões New run, Upgrades e Quit.
-- `ui/upgrades/upgrades_screen.tscn` / `.gd`: `UpgradesScreen` (camada 3). Pontos e uma linha por upgrade: nome, nível N/5, bônus atual e `Buy (custo)`; o botão fica desligado sem pontos e vira `Max` no último nível. Back volta ao menu.
-- `ui/pause_menu/pause_menu.tscn` / `.gd`: `PauseMenu` (`CanvasLayer`, camada 2, `process_mode` ALWAYS), filho da `Run`. Ouve o Esc (`pause`) e emite `toggle_requested`; tem Resume e Quit to menu, com o aviso de que sair conta como derrota.
+## Components
+- `meta/upgrade_data.gd` + `meta/upgrades/{health,damage,rod_power}.tres`: `UpgradeData` (Resource), a permanent upgrade: attribute (`StatModifier.Stat`), percentage per level, maximum level and base cost.
+- `meta/meta_rules.gd`: `MetaRules`, pure rules for the run's points and the upgrades' cost.
+- `meta/meta_state.gd`: `MetaState` (`RefCounted`), points and levels, with purchase, percentage per attribute and save in a `ConfigFile`.
+- `autoload/meta_progress.gd`: autoload `MetaProgress` (decision 0015). Loads the save at the start, writes on every change and exposes the MVP's upgrades. `use_save_path(path)` swaps the file (used by the tests).
+- `ui/main_menu/main_menu.tscn` / `.gd`: `MainMenu` (`CanvasLayer`, layer 3). Title (the project's name), points and the New run, Upgrades and Quit buttons.
+- `ui/upgrades/upgrades_screen.tscn` / `.gd`: `UpgradesScreen` (layer 3). Points and one row per upgrade: name, level N/5, current bonus and `Buy (cost)`; the button is disabled without points and becomes `Max` at the last level. Back returns to the menu.
+- `ui/pause_menu/pause_menu.tscn` / `.gd`: `PauseMenu` (`CanvasLayer`, layer 2, `process_mode` ALWAYS), child of the `Run`. Listens to Esc (`pause`) and emits `toggle_requested`; it has Resume and Quit to menu, with the warning that quitting counts as a defeat.
 
-## Regras
-- Pontos da run: 10 por noite cumprida e 1 por peixe entregue.
-- Upgrades: vida, dano e poder da vara. Cada nível dá +10% no atributo, até o nível 5. O nível N custa 20 × N (20, 40, 60, 80, 100; 300 para completar um).
-- Save: `ConfigFile` com a seção `meta` (`version`, `points`) e a seção `levels` (nível por id de upgrade). Arquivo ausente, de outra versão ou inválido começa do zero, sem travar.
+## Rules
+- Run points: 10 per completed night and 1 per delivered fish.
+- Upgrades: health, damage and rod power. Each level gives +10% to the attribute, up to level 5. Level N costs 20 × N (20, 40, 60, 80, 100; 300 to complete one).
+- Save: a `ConfigFile` with the `meta` section (`version`, `points`) and the `levels` section (level per upgrade id). A missing file, one from another version or an invalid one starts from zero, without crashing.
 
-- Contagem na run (`RunState`): `nights_completed` sobe a cada noite cumprida, inclusive com passe livre; `fish_delivered` soma os peixes guardados no freezer a cada amanhecer e também na noite da morte.
-- Pagamento: a `Run` paga `state.points()` no `MetaProgress` uma vez só, no fim da run, e a tela de fim de run mostra "Points earned: N".
-- Fluxo: o jogo abre no menu principal. New run cria a `Run`; o fim de run oferece Start a new run ou Main menu.
-- Pausa: o Esc só pausa com uma noite em andamento (`Run.can_pause`): não na seleção de cartas, no amanhecer ou no fim de run, porque pausar prenderia as transições. Pausar usa `get_tree().paused` e solta o mouse; Resume ou Esc de novo despausam.
-- Quit to menu conta como derrota: soma os peixes entregues na noite, paga os pontos da run e volta ao menu principal (`Run.quit_to_menu_requested`).
-- Os níveis comprados somam aos bônus das cartas: `PlayerStats.from_sources(cartas, MetaProgress.upgrade_percents())`.
+- Counting in the run (`RunState`): `nights_completed` goes up with each completed night, free pass included; `fish_delivered` sums the fish stored in the freezer at each dawn and also on the night of the death.
+- Payment: the `Run` pays `state.points()` into `MetaProgress` only once, at the end of the run, and the run over screen shows "Points earned: N".
+- Flow: the game opens on the main menu. New run creates the `Run`; the run over screen offers Start a new run or Main menu.
+- Pause: Esc only pauses with a night in progress (`Run.can_pause`): not on the card selection, at dawn or on run over, because pausing would lock the transitions. Pausing uses `get_tree().paused` and frees the mouse; Resume or Esc again unpause.
+- Quit to menu counts as a defeat: it sums the fish delivered during the night, pays the run's points and goes back to the main menu (`Run.quit_to_menu_requested`).
+- The purchased levels add to the card bonuses: `PlayerStats.from_sources(cards, MetaProgress.upgrade_percents())`.
 
-## Testes
-- `test/unit/meta_rules_test.gd`: pontos da run, custo crescente, compra só com pontos e abaixo do máximo, e os 3 upgrades do MVP abrindo com os atributos certos.
-- `test/unit/meta_state_test.gd`: comprar gasta pontos e sobe o nível, percentual por atributo, nível para no máximo, save e load mantêm pontos e níveis, arquivo ausente ou estragado começa do zero.
-- `test/unit/run_state_test.gd`: pontos contam as noites cumpridas (com passe livre) e os peixes entregues.
-- `test/unit/player_stats_test.gd`: cartas e upgrades somam.
-- `test/scenes/upgrade_purchase_test.gd`: com 50 pontos, comprar Health sobe para o nível 1, sobra 30, o botão do nível 2 (40) fica desligado e a compra está no arquivo (save de teste).
-- `test/scenes/pause_quit_test.gd`: na noite, o Esc pausa e abre o menu; Quit to menu despausa, pede a volta ao menu e paga 1 ponto por peixe entregue (save de teste). Com a árvore pausada, o teste espera por frames, porque os timers do gdUnit4 também param.
-- Conferidos com captura de tela: o menu principal, a tela de upgrades, a pausa e o fim de run com os pontos.
-- `test/scenes/player_death_test.gd`: com 3 peixes entregues na noite da morte, a run paga 3 pontos (num save de teste).
+## Tests
+- `test/unit/meta_rules_test.gd`: run points, growing cost, purchase only with points and below the maximum, and the MVP's 3 upgrades opening with the right attributes.
+- `test/unit/meta_state_test.gd`: buying spends points and raises the level, percentage per attribute, level stops at the maximum, save and load keep points and levels, a missing or broken file starts from zero.
+- `test/unit/run_state_test.gd`: points count the completed nights (with free pass) and the delivered fish.
+- `test/unit/player_stats_test.gd`: cards and upgrades add up.
+- `test/scenes/upgrade_purchase_test.gd`: with 50 points, buying Health raises it to level 1, 30 are left, the level 2 button (40) is disabled and the purchase is in the file (test save).
+- `test/scenes/pause_quit_test.gd`: during the night, Esc pauses and opens the menu; Quit to menu unpauses, asks to go back to the menu and pays 1 point per delivered fish (test save). With the tree paused, the test waits for frames, because gdUnit4's timers also stop.
+- Checked with a screenshot: the main menu, the upgrades screen, the pause and the run over with the points.
+- `test/scenes/player_death_test.gd`: with 3 fish delivered on the night of the death, the run pays 3 points (in a test save).
