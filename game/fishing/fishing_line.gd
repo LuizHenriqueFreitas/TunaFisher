@@ -1,20 +1,20 @@
 class_name FishingLine
 extends Node3D
-## Linha de pesca visível: uma corda simulada (RopeSimulation) entre a ponta da vara e o anzol,
-## desenhada como uma polilinha. Aparece só com o anzol fora da vara. Não decide nada da física:
-## o limite da linha é do FishingHook.
+## Visible fishing line: a simulated rope (RopeSimulation) between the rod's tip and the hook, drawn
+## as a polyline. It only shows with the hook off the rod. It decides nothing about the physics: the
+## line's limit belongs to FishingHook.
 
-## Folga da linha em voo e na água: o comprimento é a distância × este valor, no máximo o
-## comprimento da linha do anzol.
+## Line slack in flight and in the water: the length is the distance × this value, at most the
+## length of the hook's line.
 const SLACK: float = 1.02
 
 @export var hook: FishingHook
-## Ponta da vara, onde a linha está presa.
+## The rod's tip, where the line is tied.
 @export var line_anchor: Node3D
 @export var point_count: int = 20
-## Aceleração da gravidade sobre a linha, em m/s².
+## Acceleration of gravity on the line, in m/s².
 @export var gravity: float = 6.0
-## Fração da velocidade que a linha perde por segundo.
+## Fraction of the velocity the line loses per second.
 @export var damping: float = 2.0
 @export var color: Color = Color(0.85, 0.85, 0.8)
 
@@ -22,16 +22,17 @@ var _rope: RopeSimulation
 var _mesh: ImmediateMesh = ImmediateMesh.new()
 
 
-## Fica solta do pai (a câmera), na origem do mundo, e monta a malha da polilinha, escondida.
+## Stays detached from the parent (the camera), at the world's origin, and builds the polyline's
+## mesh, hidden.
 func _ready() -> void:
 	top_level = true
-	# O top_level guarda a pose global da câmera no spawn. Os pontos da corda já estão no mundo:
-	# sem zerar a pose, a linha era desenhada deslocada e girada, longe da ponta da vara.
+	# top_level keeps the camera's global pose at spawn. The rope's points are already in the world:
+	# without resetting the pose, the line was drawn shifted and rotated, far from the rod's tip.
 	global_transform = Transform3D.IDENTITY
 	var instance: MeshInstance3D = MeshInstance3D.new()
 	instance.mesh = _mesh
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# Linha longa e fina: sem margem, o corte por visibilidade a esconderia nas pontas da tela.
+	# A long, thin line: without a margin, visibility culling would hide it at the screen's edges.
 	instance.extra_cull_margin = 100.0
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -41,7 +42,7 @@ func _ready() -> void:
 	hide()
 
 
-## Com o anzol fora, avança a corda e a redesenha; com ele guardado, some e esquece a corda.
+## With the hook out, advances the rope and redraws it; with it stowed, hides and forgets the rope.
 func _physics_process(delta: float) -> void:
 	if not hook.is_deployed():
 		_rope = null
@@ -58,7 +59,7 @@ func _physics_process(delta: float) -> void:
 	_redraw()
 
 
-## Refaz a polilinha com os pontos atuais da corda.
+## Rebuilds the polyline with the rope's current points.
 func _redraw() -> void:
 	_mesh.clear_surfaces()
 	_mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)

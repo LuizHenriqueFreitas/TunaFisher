@@ -1,33 +1,34 @@
 class_name CastMeter
 extends RefCounted
-## Medidor de força do lançamento (regras puras). O valor sobe de 0 a 1 e desce de volta, sem parar,
-## até o jogador travá-lo com o segundo clique.
+## The cast's power meter (pure rules). The value rises from 0 to 1 and falls back, nonstop,
+## until the player locks it with the second click.
 
-## Valor atual, de 0 (embaixo) a 1 (topo).
+## Current value, from 0 (bottom) to 1 (top).
 var value: float = 0.0
-## Quanto o valor anda por segundo (1 = o trilho inteiro em 1 s).
+## How much the value moves per second (1 = the whole track in 1 s).
 var speed: float
 var _locked: bool = false
 var _rising: bool = true
 
 
-## Cria o medidor parado embaixo, com a velocidade em trilhos por segundo.
+## Creates the meter still at the bottom, with the speed in tracks per second.
 func _init(meter_speed: float) -> void:
 	speed = meter_speed
 
 
-## Diz se o jogador já travou a força.
+## Says whether the player has already locked the power.
 func is_locked() -> bool:
 	return _locked
 
 
-## Avança o valor, voltando ao sentido contrário ao chegar numa ponta. Travado, não muda.
+## Advances the value, turning back on reaching an end. Once locked, it does not change.
 func update(delta: float) -> void:
 	if _locked:
 		return
 	var step: float = speed * delta if _rising else -speed * delta
 	value += step
-	# Sobra de um quadro grande é devolvida no sentido contrário, para o valor não grudar na ponta.
+	# The leftover of a long frame is returned in the opposite direction, so the value does not
+	# stick to the end.
 	if value > 1.0:
 		value = 2.0 - value
 		_rising = false
@@ -37,7 +38,7 @@ func update(delta: float) -> void:
 	value = clampf(value, 0.0, 1.0)
 
 
-## Trava o valor atual e o devolve como a força do lançamento.
+## Locks the current value and returns it as the cast's power.
 func lock() -> float:
 	_locked = true
 	return value

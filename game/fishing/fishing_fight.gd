@@ -1,13 +1,13 @@
 class_name FishingFight
 extends RefCounted
-## A puxada do peixe fisgado (regras puras): o jogador espera, e de tempos em tempos surge um QTE de
-## roda (SkillCheck) que ele precisa acertar. A quantidade e a dificuldade vêm do nível do peixe.
-## A qualquer momento em que os erros passam os acertos, o peixe escapa; resolvidos todos os QTEs
-## sem isso, o peixe é pescado.
+## The reel of the hooked fish (pure rules): the player waits, and every so often a wheel QTE
+## (SkillCheck) shows up that they have to hit. The number and the difficulty come from the fish's
+## level. At any moment in which the misses exceed the hits, the fish escapes; with all QTEs
+## resolved without that, the fish is caught.
 
-## Um QTE apareceu; o HUD desenha a roda lendo [param check].
+## A QTE showed up; the HUD draws the wheel by reading [param check].
 signal check_started(check: SkillCheck)
-## O QTE terminou; [param hit] diz se foi acerto.
+## The QTE ended; [param hit] says whether it was a hit.
 signal check_finished(hit: bool)
 
 enum State { WAITING, CHECKING, CAUGHT, ESCAPED }
@@ -16,11 +16,11 @@ var state: State = State.WAITING
 var fish: FishData
 var hits: int = 0
 var misses: int = 0
-## Resultado de cada QTE já resolvido, na ordem (true = acerto), para o HUD.
+## Result of each QTE already resolved, in order (true = hit), for the HUD.
 var history: Array[bool] = []
-## Quantos QTEs a puxada tem no total.
+## How many QTEs the reel has in total.
 var total: int
-## O QTE em andamento; nulo fora do estado CHECKING.
+## The QTE in progress; null outside the CHECKING state.
 var current_check: SkillCheck
 
 var _fishing_power: float
@@ -28,7 +28,7 @@ var _rng: RandomNumberGenerator
 var _wait_left: float
 
 
-## Cria a puxada com o primeiro QTE ainda por vir, no tempo sorteado.
+## Creates the reel with the first QTE still to come, at the drawn time.
 func _init(hooked_fish: FishData, fishing_power: float, rng: RandomNumberGenerator) -> void:
 	fish = hooked_fish
 	_fishing_power = fishing_power
@@ -37,17 +37,17 @@ func _init(hooked_fish: FishData, fishing_power: float, rng: RandomNumberGenerat
 	_roll_wait()
 
 
-## Fração da puxada já resolvida, de 0 a 1; puxa o anzol para perto da vara.
+## Fraction of the reel already resolved, from 0 to 1; pulls the hook close to the rod.
 func progress() -> float:
 	return float(hits + misses) / float(total)
 
 
-## Diz se a puxada acabou.
+## Says whether the reel is over.
 func is_finished() -> bool:
 	return state == State.CAUGHT or state == State.ESCAPED
 
 
-## Avança a espera ou o QTE em andamento. Um QTE que acaba sem clique conta como erro.
+## Advances the wait or the QTE in progress. A QTE that ends without a click counts as a miss.
 func update(delta: float) -> void:
 	match state:
 		State.WAITING:
@@ -60,7 +60,7 @@ func update(delta: float) -> void:
 				_resolve_check()
 
 
-## Clique do jogador. Só vale com um QTE em andamento; fora dele, é ignorado.
+## The player's click. Only applies with a QTE in progress; outside one, it is ignored.
 func press() -> void:
 	if state != State.CHECKING:
 		return
@@ -69,19 +69,19 @@ func press() -> void:
 		_resolve_check()
 
 
-## Desistir: o peixe escapa. Depois do fim, não faz nada.
+## Give up: the fish escapes. After the end, does nothing.
 func give_up() -> void:
 	if not is_finished():
 		_finish(State.ESCAPED)
 
 
-## Sorteia a espera até o próximo QTE, no intervalo do nível do peixe.
+## Draws the wait until the next QTE, within the fish level's interval.
 func _roll_wait() -> void:
 	var wait_range: Vector2 = FightRules.wait_range(fish.level)
 	_wait_left = _rng.randf_range(wait_range.x, wait_range.y)
 
 
-## Cria o QTE com a velocidade e a zona do nível e o anuncia.
+## Creates the QTE with the level's speed and zone and announces it.
 func _start_check() -> void:
 	current_check = SkillCheck.new(
 		_rng, FightRules.marker_speed(fish.level), FightRules.zone_size(fish.level, _fishing_power)
@@ -90,8 +90,8 @@ func _start_check() -> void:
 	check_started.emit(current_check)
 
 
-## Conta o acerto ou o erro do QTE que acabou, guarda no histórico e decide: erros acima dos
-## acertos, o peixe escapa; todos resolvidos, é pescado; senão, espera o próximo.
+## Counts the hit or the miss of the QTE that ended, keeps it in the history and decides: misses
+## above the hits, the fish escapes; all resolved, it is caught; otherwise, waits for the next one.
 func _resolve_check() -> void:
 	var hit: bool = current_check.state == SkillCheck.State.HIT
 	history.append(hit)
@@ -110,7 +110,7 @@ func _resolve_check() -> void:
 		_roll_wait()
 
 
-## Encerra a puxada no estado final.
+## Ends the reel in the final state.
 func _finish(final_state: State) -> void:
 	state = final_state
 	current_check = null

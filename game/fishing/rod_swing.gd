@@ -1,35 +1,35 @@
 class_name RodSwing
 extends Node
-## Gesto da vara no lançamento, só visual: ergue a vara para trás, por cima do ombro, enquanto o
-## jogador escolhe a força, e a golpeia para frente ao lançar. Avisa quando a vara para à frente,
-## que é o instante em que o anzol sai da ponta.
+## The rod's gesture in the cast, visual only: raises the rod backwards, over the shoulder, while
+## the player chooses the power, and swings it forward on casting. Announces when the rod stops in
+## front, which is the instant the hook leaves the tip.
 
-## A vara parou à frente no fim do golpe: é a hora de soltar o anzol.
+## The rod stopped in front at the end of the swing: it is time to release the hook.
 signal released
 
-## Pivô da vara, na empunhadura; o gesto o gira em torno do próprio eixo X.
+## The rod's pivot, at the handle; the gesture turns it around its own X axis.
 @export var grip: Node3D
-## Quanto a vara gira para trás ao ser erguida, em graus, a partir do repouso (que já tem a ponta
-## 30° acima da horizontal): 80° deixam a ponta um pouco atrás da vertical.
+## How much the rod turns backwards when raised, in degrees, from rest (which already has the tip
+## 30° above the horizontal): 80° leaves the tip a little behind the vertical.
 @export var raise_degrees: float = 80.0
-## Duração da subida, em segundos.
+## Duration of the raise, in seconds.
 @export var raise_seconds: float = 0.25
-## Duração do golpe para frente, em segundos: o anzol sai esse tempo depois do clique.
+## Duration of the forward swing, in seconds: the hook leaves this long after the click.
 @export var swing_seconds: float = 0.18
 
 var _rest_angle: float = 0.0
 var _tween: Tween
 
 
-## Guarda o ângulo de repouso da vara. Sem grip, registra um aviso e o gesto não funciona.
+## Keeps the rod's rest angle. Without a grip, logs a warning and the gesture does not work.
 func _ready() -> void:
 	if grip == null:
-		push_warning("RodSwing sem grip: a vara não se mexe no lançamento.")
+		push_warning("RodSwing without a grip: the rod does not move during the cast.")
 		return
 	_rest_angle = grip.rotation.x
 
 
-## Ergue a vara para trás, desacelerando ao chegar em cima.
+## Raises the rod backwards, slowing down on reaching the top.
 func raise() -> void:
 	if grip == null:
 		return
@@ -40,8 +40,8 @@ func raise() -> void:
 	step.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
-## Golpeia a vara para frente, acelerando até o repouso, e emite released quando ela para. Sem
-## grip, emite released na hora, para o lançamento não travar.
+## Swings the rod forward, accelerating to rest, and emits released when it stops. Without a
+## grip, emits released at once, so the cast does not get stuck.
 func swing() -> void:
 	if grip == null:
 		released.emit()
@@ -52,7 +52,7 @@ func swing() -> void:
 	tween.tween_callback(released.emit)
 
 
-## Põe a vara em repouso na hora e interrompe o gesto em andamento, sem emitir released.
+## Puts the rod at rest at once and interrupts the gesture in progress, without emitting released.
 func reset() -> void:
 	if _tween != null:
 		_tween.kill()
@@ -61,7 +61,7 @@ func reset() -> void:
 		grip.rotation.x = _rest_angle
 
 
-## Interrompe o gesto em andamento e devolve um tween novo para o próximo.
+## Interrupts the gesture in progress and returns a new tween for the next one.
 func _start_tween() -> Tween:
 	if _tween != null:
 		_tween.kill()

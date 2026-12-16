@@ -1,23 +1,23 @@
 class_name FishingAttempt
 extends RefCounted
-## Uma tentativa de pesca, do medidor de força ao fim (regras puras): o jogador trava a força do
-## lançamento, o anzol voa, a espera pela mordida depende da distância alcançada, há uma janela
-## curta para fisgar e, fisgado o peixe, roda a puxada com QTEs.
+## One fishing attempt, from the power meter to the end (pure rules): the player locks the cast's
+## power, the hook flies, the wait for the bite depends on the distance reached, there is a short
+## window to set the hook and, with the fish hooked, the reel runs with QTEs.
 
 signal state_changed(state: State)
 
 enum State { CHARGING, CASTING, WAITING, BITING, REELING, CAUGHT, ESCAPED, CANCELLED }
 
-## Tempo para fisgar depois da mordida, em segundos.
+## Time to set the hook after the bite, in seconds.
 const HOOK_WINDOW_SECONDS: float = 1.2
 
 var state: State = State.CHARGING
 var fish: FishData
-## Medidor de força; só existe para o HUD e para a vara enquanto a tentativa está em CHARGING.
+## Power meter; it only exists for the HUD and the rod while the attempt is in CHARGING.
 var cast_meter: CastMeter
-## Força travada no segundo clique, de 0 a 1.
+## Power locked on the second click, from 0 to 1.
 var cast_power: float = 0.0
-## A puxada com QTEs; existe só a partir da fisgada.
+## The reel with QTEs; it only exists from the hook set on.
 var fight: FishingFight
 
 var _fishing_power: float
@@ -27,8 +27,8 @@ var _min_bite_multiplier: float
 var _time_left: float = 0.0
 
 
-## Cria a tentativa com o medidor em movimento. A espera pela mordida cai pela metade a
-## [param bite_half_distance] metros e nunca passa do piso [param min_bite_multiplier].
+## Creates the attempt with the meter moving. The wait for the bite drops by half at
+## [param bite_half_distance] meters and never goes below the floor [param min_bite_multiplier].
 func _init(
 	target_fish: FishData,
 	fishing_power: float,
@@ -45,13 +45,13 @@ func _init(
 	cast_meter = CastMeter.new(meter_speed)
 
 
-## A tentativa acabou: o peixe foi pescado, escapou ou o jogador desistiu.
+## The attempt is over: the fish was caught, escaped or the player gave up.
 func is_finished() -> bool:
 	return state in [State.CAUGHT, State.ESCAPED, State.CANCELLED]
 
 
-## Avança a tentativa: o medidor de força, a espera pela mordida, a janela de fisgada ou a
-## puxada.
+## Advances the attempt: the power meter, the wait for the bite, the hook set window or the
+## reel.
 func update(delta: float) -> void:
 	match state:
 		State.CHARGING:
@@ -70,8 +70,8 @@ func update(delta: float) -> void:
 			_end_if_fight_finished()
 
 
-## Clique principal: trava a força do lançamento; fisga durante a mordida; na espera, recolhe a
-## linha; na puxada, responde ao QTE em andamento. Com o anzol no ar, não faz nada.
+## Main click: locks the cast's power; sets the hook during the bite; during the wait, reels in the
+## line; during the reel, answers the QTE in progress. With the hook in the air, does nothing.
 func press() -> void:
 	match state:
 		State.CHARGING:
@@ -87,9 +87,9 @@ func press() -> void:
 			_end_if_fight_finished()
 
 
-## O anzol pousou na água a [param distance] metros do jogador; quanto mais longe, menos o peixe
-## demora a morder. A força do medidor não conta aqui, só onde o anzol caiu. Só vale com o anzol
-## no ar.
+## The hook landed on the water [param distance] meters from the player; the farther, the sooner the
+## fish bites. The meter's power does not count here, only where the hook landed. Only applies with
+## the hook in the air.
 func land(distance: float) -> void:
 	if state != State.CASTING:
 		return
@@ -101,7 +101,7 @@ func land(distance: float) -> void:
 	_set_state(State.WAITING)
 
 
-## Desistir: recolhe a linha. Durante a puxada, o peixe escapa.
+## Give up: reels in the line. During the reel, the fish escapes.
 func cancel() -> void:
 	if state == State.REELING:
 		_set_state(State.ESCAPED)
@@ -109,7 +109,7 @@ func cancel() -> void:
 		_set_state(State.CANCELLED)
 
 
-## Termina a tentativa se a puxada acabou: pescado ou escapou.
+## Ends the attempt if the reel is over: caught or escaped.
 func _end_if_fight_finished() -> void:
 	if fight.state == FishingFight.State.CAUGHT:
 		_set_state(State.CAUGHT)
@@ -117,7 +117,7 @@ func _end_if_fight_finished() -> void:
 		_set_state(State.ESCAPED)
 
 
-## Troca o estado e avisa pelo sinal state_changed.
+## Changes the state and announces it through the state_changed signal.
 func _set_state(new_state: State) -> void:
 	state = new_state
 	state_changed.emit(state)

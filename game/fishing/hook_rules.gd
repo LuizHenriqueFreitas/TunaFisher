@@ -1,31 +1,32 @@
 class_name HookRules
 extends RefCounted
-## Regras puras da física do anzol: arrasto do ar, empuxo e arrasto da água, assentamento e limite
-## da linha. O anzol é tratado como uma esfera (a boia) de raio [param radius] e massa
-## [param mass]. Quem aplica o resultado ao corpo é o FishingHook.
+## Pure rules of the hook's physics: air drag, the water's buoyancy and drag, settling and the
+## line's limit. The hook is treated as a sphere (the bobber) of radius [param radius] and mass
+## [param mass]. FishingHook is the one that applies the result to the body.
 
-## Densidade da água do mar e do ar, em kg/m³.
+## Density of sea water and of air, in kg/m³.
 const WATER_DENSITY: float = 1025.0
 const AIR_DENSITY: float = 1.2
-## Coeficiente de arrasto de uma esfera.
+## Drag coefficient of a sphere.
 const SPHERE_DRAG_COEFFICIENT: float = 0.47
 
 
-## Quanto da esfera está abaixo da superfície: a altura da calota submersa, de 0 (fora d'água) a
-## 2 × raio (afundada por inteiro). [param surface_y] é a altura da água e [param center_y] a do
-## centro da esfera.
+## How much of the sphere is below the surface: the height of the submerged cap, from 0 (out of the
+## water) to 2 × radius (fully sunk). [param surface_y] is the water's height and [param center_y]
+## that of the sphere's center.
 static func immersion(surface_y: float, center_y: float, radius: float) -> float:
 	return clampf(surface_y - (center_y - radius), 0.0, 2.0 * radius)
 
 
-## Volume da calota submersa, em m³: π·h²·(3r − h)/3. Com h = 2r dá o volume da esfera inteira.
+## Volume of the submerged cap, in m³: π·h²·(3r − h)/3. With h = 2r it gives the whole sphere's
+## volume.
 static func submerged_volume(immersion_height: float, radius: float) -> float:
 	var h: float = clampf(immersion_height, 0.0, 2.0 * radius)
 	return PI * h * h * (3.0 * radius - h) / 3.0
 
 
-## Área, em m², que a parte submersa mostra a quem a olha de lado (arrasto horizontal): o segmento
-## circular da esfera cortado pela superfície.
+## Area, in m², that the submerged part shows to someone looking from the side (horizontal drag):
+## the circular segment of the sphere cut by the surface.
 static func lateral_area(immersion_height: float, radius: float) -> float:
 	var h: float = clampf(immersion_height, 0.0, 2.0 * radius)
 	if h <= 0.0:
@@ -34,8 +35,8 @@ static func lateral_area(immersion_height: float, radius: float) -> float:
 	return radius * radius * acos((radius - h) / radius) - (radius - h) * chord
 
 
-## Área, em m², que a parte submersa mostra a quem a olha de cima ou de baixo (arrasto vertical):
-## o círculo da linha d'água, que passa a valer a seção inteira da esfera depois do equador.
+## Area, in m², that the submerged part shows to someone looking from above or below (vertical
+## drag): the waterline circle, which becomes the sphere's whole section past the equator.
 static func vertical_area(immersion_height: float, radius: float) -> float:
 	var h: float = clampf(immersion_height, 0.0, 2.0 * radius)
 	if h >= radius:
@@ -43,24 +44,24 @@ static func vertical_area(immersion_height: float, radius: float) -> float:
 	return PI * (2.0 * radius * h - h * h)
 
 
-## Aceleração para cima do empuxo (princípio de Arquimedes): peso do volume de água deslocado,
-## dividido pela massa.
+## Upward acceleration of the buoyancy (Archimedes' principle): weight of the displaced volume of
+## water, divided by the mass.
 static func buoyancy_acceleration(
 	immersion_height: float, radius: float, mass: float, gravity: float
 ) -> float:
 	return WATER_DENSITY * submerged_volume(immersion_height, radius) * gravity / mass
 
 
-## Coeficiente do arrasto quadrático, em 1/m: ½·ρ·Cd·A / m. A aceleração de arrasto é este valor
-## vezes |v|·v, contra a velocidade.
+## Coefficient of the quadratic drag, in 1/m: ½·ρ·Cd·A / m. The drag acceleration is this value
+## times |v|·v, against the velocity.
 static func drag_coefficient(density: float, area: float, mass: float) -> float:
 	return 0.5 * density * SPHERE_DRAG_COEFFICIENT * area / mass
 
 
-## Aceleração do arrasto quadrático sobre [param velocity], integrada de forma implícita:
-## a velocidade do passo é v / (1 + c·|v|·dt), então o arrasto nunca inverte o movimento, por mais
-## forte que seja (na água o coeficiente chega a dezenas de 1/m). [param horizontal_coefficient]
-## age em x e z; [param vertical_coefficient], em y.
+## Acceleration of the quadratic drag on [param velocity], integrated implicitly:
+## the step's velocity is v / (1 + c·|v|·dt), so the drag never reverses the motion, however strong
+## it is (in the water the coefficient reaches dozens of 1/m). [param horizontal_coefficient]
+## acts on x and z; [param vertical_coefficient], on y.
 static func drag_acceleration(
 	velocity: Vector3, horizontal_coefficient: float, vertical_coefficient: float, delta: float
 ) -> Vector3:
@@ -73,7 +74,7 @@ static func drag_acceleration(
 	return (slowed - velocity) / delta
 
 
-## Aceleração do arrasto do ar sobre a esfera inteira.
+## Acceleration of the air drag on the whole sphere.
 static func air_acceleration(
 	velocity: Vector3, radius: float, mass: float, delta: float
 ) -> Vector3:
@@ -81,9 +82,9 @@ static func air_acceleration(
 	return drag_acceleration(velocity, coefficient, coefficient, delta)
 
 
-## Aceleração extra de um anzol com [param immersion_height] da esfera na água, somada à gravidade
-## do motor: empuxo para cima, arrasto da água e o puxão de [param pull_force] (N) para baixo, que
-## é a mordida do peixe. Fora d'água (altura 0), é zero.
+## Extra acceleration of a hook with [param immersion_height] of the sphere in the water, added to
+## the engine's gravity: buoyancy upward, the water's drag and the tug of [param pull_force] (N)
+## downward, which is the fish's bite. Out of the water (height 0), it is zero.
 static func water_acceleration(
 	immersion_height: float,
 	velocity: Vector3,
@@ -107,14 +108,14 @@ static func water_acceleration(
 	return lift + drag_acceleration(velocity, horizontal, vertical, delta)
 
 
-## Diz se o anzol está parado o bastante para ser dado como assentado: velocidade abaixo de
+## Says whether the hook is still enough to count as settled: speed below
 ## [param max_speed].
 static func is_resting(speed: float, max_speed: float) -> bool:
 	return speed <= max_speed
 
 
-## Velocidade do anzol com a linha no limite: tira a parte que o afasta da vara. Dentro do limite,
-## não muda nada.
+## The hook's velocity with the line at its limit: removes the part that takes it away from the rod.
+## Within the limit, changes nothing.
 static func limit_velocity(
 	position: Vector3, velocity: Vector3, anchor: Vector3, max_length: float
 ) -> Vector3:
@@ -129,8 +130,8 @@ static func limit_velocity(
 	return velocity - outward * radial
 
 
-## Aceleração que a linha esticada além de [param max_length] puxa o anzol em direção à vara,
-## como uma mola. Com folga, é zero.
+## Acceleration with which the line stretched past [param max_length] pulls the hook toward the rod,
+## like a spring. With slack, it is zero.
 static func pull_acceleration(
 	position: Vector3, anchor: Vector3, max_length: float, stiffness: float
 ) -> Vector3:

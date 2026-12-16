@@ -1,18 +1,18 @@
 class_name RopeSimulation
 extends RefCounted
-## Corda de Verlet (regras puras): uma fileira de pontos presa nas duas pontas. Com folga, cai em
-## curva sob a gravidade; esticada, fica reta. Só mede e desenha a linha; quem limita o anzol é o
-## HookRules.
+## Verlet rope (pure rules): a row of points pinned at both ends. With slack, it falls in a curve
+## under gravity; taut, it stays straight. It only measures and draws the line; HookRules is what
+## limits the hook.
 
-## Pontos da corda, da vara (0) ao anzol (último).
+## The rope's points, from the rod (0) to the hook (last).
 var points: PackedVector3Array = PackedVector3Array()
 
 var _previous: PackedVector3Array = PackedVector3Array()
 var _segment_length: float = 0.0
 
 
-## Cria a corda com [param point_count] pontos (pelo menos 2), esticada de [param start] a
-## [param end], com o comprimento total [param length].
+## Creates the rope with [param point_count] points (at least 2), stretched from [param start] to
+## [param end], with the total length [param length].
 func _init(point_count: int, start: Vector3, end: Vector3, length: float) -> void:
 	var count: int = maxi(point_count, 2)
 	points.resize(count)
@@ -22,17 +22,17 @@ func _init(point_count: int, start: Vector3, end: Vector3, length: float) -> voi
 	set_length(length)
 
 
-## Troca o comprimento total da corda. Menor que o de antes, ela recolhe; maior, ela solta.
+## Changes the rope's total length. Shorter than before, it reels in; longer, it lets out.
 func set_length(length: float) -> void:
 	_segment_length = maxf(length, 0.0) / float(points.size() - 1)
 
 
-## Comprimento total da corda.
+## The rope's total length.
 func length() -> float:
 	return _segment_length * float(points.size() - 1)
 
 
-## Soma dos segmentos da corda como ela está agora.
+## Sum of the rope's segments as it is now.
 func polyline_length() -> float:
 	var total: float = 0.0
 	for index: int in range(1, points.size()):
@@ -40,10 +40,10 @@ func polyline_length() -> float:
 	return total
 
 
-## Avança a corda: prende as pontas em [param start] e [param end], deixa os pontos do meio caírem
-## com [param gravity] e refaz os comprimentos dos segmentos [param iterations] vezes.
-## [param damping] é a fração da velocidade perdida por segundo. Os pontos do meio não descem
-## abaixo de [param floor_height]: a linha pousa na superfície do mar em vez de afundar nela.
+## Advances the rope: pins the ends at [param start] and [param end], lets the middle points fall
+## with [param gravity] and restores the segments' lengths [param iterations] times.
+## [param damping] is the fraction of the velocity lost per second. The middle points do not go
+## below [param floor_height]: the line rests on the sea's surface instead of sinking into it.
 func step(
 	delta: float,
 	start: Vector3,
@@ -69,7 +69,7 @@ func step(
 		_lift_above(floor_height)
 
 
-## Aproxima cada par de pontos do comprimento de repouso; as pontas presas não se movem.
+## Brings each pair of points closer to the rest length; the pinned ends do not move.
 func _relax_segments() -> void:
 	var last: int = points.size() - 1
 	for index: int in last:
@@ -89,7 +89,7 @@ func _relax_segments() -> void:
 			points[index + 1] -= correction
 
 
-## Sobe até [param floor_height] os pontos do meio que ficaram abaixo dele.
+## Raises to [param floor_height] the middle points that ended up below it.
 func _lift_above(floor_height: float) -> void:
 	for index: int in range(1, points.size() - 1):
 		if points[index].y < floor_height:
