@@ -1,13 +1,13 @@
 class_name Generator
 extends Interactable
-## Gerador do barco, na popa. Gasta combustível funcionando e quebra por sorteio
-## (MaintenanceFailures). É mantido segurando E: com o galão nas mãos, reabastece; com as mãos
-## livres, conserta. A luz de status e o medidor de combustível mostram o estado de longe.
+## The boat's generator, at the stern. It burns fuel while running and breaks down by draw
+## (MaintenanceFailures). It is maintained by holding E: with the fuel can in hand, refuels; with
+## free hands, repairs. The status light and the fuel gauge show the state from afar.
 
 signal running_changed(running: bool)
 
 @export var fuel_can: ItemData
-## Quanto dura o tanque cheio, em segundos de funcionamento.
+## How long a full tank lasts, in seconds of running.
 @export var fuel_capacity_seconds: float = 150.0
 @export var refuel_seconds: float = 3.0
 @export var repair_seconds: float = 4.0
@@ -15,9 +15,9 @@ signal running_changed(running: bool)
 @export var broken_color: Color = Color(1.0, 0.15, 0.1)
 @export var out_of_fuel_color: Color = Color(0.1, 0.1, 0.1)
 
-## Criado no _ready, com a capacidade do inspetor.
+## Created in _ready, with the inspector's capacity.
 var state: GeneratorState
-## Multiplica os tempos de reabastecer e consertar (bônus da run: 0,5 é a metade).
+## Multiplies the refuel and repair times (the run's bonus: 0.5 is half).
 var hold_multiplier: float = 1.0
 
 var _status_material: StandardMaterial3D = StandardMaterial3D.new()
@@ -26,41 +26,41 @@ var _status_material: StandardMaterial3D = StandardMaterial3D.new()
 @onready var _fuel_fill: Node3D = $FuelGauge/Fill
 
 
-## Cria o GeneratorState com a capacidade do inspetor e prepara a luz de status.
+## Creates the GeneratorState with the inspector's capacity and prepares the status light.
 func _ready() -> void:
 	if fuel_can == null:
-		push_warning("Generator sem fuel_can: o gerador não pode ser reabastecido.")
+		push_warning("Generator without fuel_can: the generator cannot be refueled.")
 	state = GeneratorState.new(fuel_capacity_seconds)
 	state.running_changed.connect(_on_state_running_changed)
-	# Sem sombreamento, para a luz de status ser vista de longe no escuro.
+	# Unshaded, so the status light is seen from afar in the dark.
 	_status_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_status_lamp.material_override = _status_material
 	_refresh_status()
 
 
-## Gasta combustível e ajusta a barra do medidor, escondida com o tanque vazio.
+## Burns fuel and adjusts the gauge's bar, hidden with the tank empty.
 func _process(delta: float) -> void:
 	state.consume(delta)
 	var fuel: float = state.fuel_ratio()
-	# Escala zero deixaria a base do nó degenerada: com o tanque vazio, a barra só some.
+	# A zero scale would leave the node's basis degenerate: with the tank empty, the bar just hides.
 	_fuel_fill.visible = fuel > 0.0
 	if fuel > 0.0:
 		_fuel_fill.scale.x = fuel
 
 
-## O gerador está funcionando: tem combustível e não está quebrado.
+## The generator is running: it has fuel and is not broken.
 func is_running() -> bool:
 	return state.is_running()
 
 
-## Quebra o gerador e atualiza a luz de status; se ele deixa de funcionar, emite running_changed.
+## Breaks the generator and updates the status light; if it stops running, emits running_changed.
 func break_down() -> void:
 	state.break_down()
 	_refresh_status()
 
 
-## Dica de interação: reabastecer com o galão nas mãos, ou consertar com as mãos livres. Vazia nos
-## outros casos.
+## Interaction hint: refuel with the fuel can in hand, or repair with free hands. Empty in the
+## other cases.
 func get_prompt(hands: Hands) -> String:
 	if hands.state.is_carrying_item(fuel_can):
 		return "Refuel generator" if state.needs_fuel() else ""
@@ -69,7 +69,7 @@ func get_prompt(hands: Hands) -> String:
 	return ""
 
 
-## Tempo, em segundos, que o jogador segura E para reabastecer ou consertar.
+## Time, in seconds, the player holds E to refuel or repair.
 func get_hold_seconds(hands: Hands) -> float:
 	var seconds: float = (
 		refuel_seconds if hands.state.is_carrying_item(fuel_can) else repair_seconds
@@ -77,14 +77,14 @@ func get_hold_seconds(hands: Hands) -> float:
 	return seconds * hold_multiplier
 
 
-## Com o galão nas mãos, reabastece se o tanque não estiver cheio (o galão volta vazio e as mãos
-## ficam livres); sem galão, conserta se estiver quebrado e com as mãos livres. Nos outros casos não
-## faz nada.
+## With the fuel can in hand, refuels if the tank is not full (the can goes back empty and the hands
+## are free); without the can, repairs if it is broken and with free hands. In the other cases does
+## nothing.
 func interact(hands: Hands) -> void:
 	if hands.state.is_carrying_item(fuel_can):
 		if not state.needs_fuel():
 			return
-		# O galão volta vazio para a cabine: as mãos ficam livres.
+		# The fuel can goes back empty to the cabin: the hands are free.
 		hands.state.stop_carrying()
 		state.refuel()
 	elif state.broken and hands.state.can_take_item():
@@ -92,8 +92,8 @@ func interact(hands: Hands) -> void:
 	_refresh_status()
 
 
-## Pinta a luz de status: verde se o gerador funciona, vermelha se ele está quebrado, apagada se ele
-## está sem combustível.
+## Paints the status light: green if the generator runs, red if it is broken, off if it
+## has no fuel.
 func _refresh_status() -> void:
 	if state.is_running():
 		_status_material.albedo_color = running_color
@@ -103,7 +103,7 @@ func _refresh_status() -> void:
 		_status_material.albedo_color = out_of_fuel_color
 
 
-## Atualiza a luz de status e repassa a mudança pelo sinal running_changed.
+## Updates the status light and relays the change through the running_changed signal.
 func _on_state_running_changed(running: bool) -> void:
 	_refresh_status()
 	running_changed.emit(running)

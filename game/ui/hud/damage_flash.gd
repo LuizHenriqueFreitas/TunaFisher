@@ -1,20 +1,20 @@
 class_name DamageFlash
 extends ColorRect
-## Clarão vermelho na tela inteira quando o jogador leva dano.
+## A red flash over the whole screen when the player takes damage.
 
-## Opacidade no pico do clarão.
+## Opacity at the flash's peak.
 @export var peak_alpha: float = 0.35
 @export var fade_seconds: float = 0.4
 
 var _tween: Tween
 
 
-## Começa transparente.
+## Starts transparent.
 func _ready() -> void:
 	color.a = 0.0
 
 
-## Acende o clarão no pico e o apaga aos poucos.
+## Lights the flash at the peak and fades it out gradually.
 func flash() -> void:
 	if _tween != null:
 		_tween.kill()
@@ -23,7 +23,7 @@ func flash() -> void:
 	_tween.tween_property(self, "color:a", 0.0, fade_seconds)
 
 
-## Apaga o clarão na hora.
+## Turns the flash off at once.
 func clear() -> void:
 	if _tween != null:
 		_tween.kill()

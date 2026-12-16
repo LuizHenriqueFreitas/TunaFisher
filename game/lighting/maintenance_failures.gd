@@ -1,31 +1,31 @@
 class_name MaintenanceFailures
 extends Node
-## Sorteia as falhas de manutenção: o gerador quebra enquanto funciona e as lâmpadas acesas
-## queimam. A tempestade encurta os intervalos; a dificuldade de cada noite (M7) vai mexer
-## nos valores base.
+## Draws the maintenance failures: the generator breaks down while running and the lit bulbs
+## burn out. The storm shortens the intervals; each night's difficulty (M7) will change
+## the base values.
 
-## Intervalo médio, em segundos de funcionamento, entre quebras do gerador. 0 desliga.
+## Mean interval, in seconds of running, between generator breakdowns. 0 turns it off.
 @export var generator_mean_seconds: float = 240.0
-## Vida média de cada lâmpada, em segundos acesa. 0 desliga.
+## Mean life of each bulb, in seconds lit. 0 turns it off.
 @export var bulb_mean_seconds: float = 720.0
-## Quantas vezes mais frequentes as falhas ficam no pico da tempestade.
+## How many times more frequent the failures become at the storm's peak.
 @export var storm_failure_multiplier: float = 3.0
 
 var _generator: Generator
 var _bulbs: Array[Bulb] = []
 var _storm_strength: float = 0.0
-# Dificuldade da noite: quantas vezes mais frequentes as falhas ficam (1 não muda nada).
+# The night's difficulty: how many times more frequent the failures become (1 changes nothing).
 var _frequency_multiplier: float = 1.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
-## Sorteia a semente do gerador de números aleatórios.
+## Draws the seed of the random number generator.
 func _ready() -> void:
 	_rng.randomize()
 
 
-## A cada passo sorteia a quebra do gerador, se ele funciona, e a queima de cada lâmpada acesa. Não
-## faz nada antes de watch().
+## Each step draws the generator's breakdown, if it is running, and the burnout of each lit bulb.
+## Does nothing before watch().
 func _process(delta: float) -> void:
 	if _generator == null:
 		return
@@ -44,17 +44,17 @@ func _process(delta: float) -> void:
 			bulb.burn_out()
 
 
-## Passa a sortear falhas para este gerador e estas lâmpadas. Chamado pelo BoatLighting.
+## Starts drawing failures for this generator and these bulbs. Called by the BoatLighting.
 func watch(generator: Generator, bulbs: Array[Bulb]) -> void:
 	_generator = generator
 	_bulbs = bulbs
 
 
-## Dificuldade da noite: falhas [param multiplier] vezes mais frequentes.
+## The night's difficulty: failures [param multiplier] times more frequent.
 func set_frequency_multiplier(multiplier: float) -> void:
 	_frequency_multiplier = maxf(multiplier, 0.01)
 
 
-## Intensidade da tempestade, de 0 a 1.
+## The storm's strength, from 0 to 1.
 func set_storm_strength(strength: float) -> void:
 	_storm_strength = clampf(strength, 0.0, 1.0)

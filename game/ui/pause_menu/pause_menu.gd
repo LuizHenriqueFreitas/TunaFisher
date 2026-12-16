@@ -1,8 +1,8 @@
 class_name PauseMenu
 extends CanvasLayer
-## Menu de pausa: continuar ou sair para o menu principal (conta como derrota, e os pontos da
-## run são pagos). Continua processando com o jogo pausado, por isso é ele quem ouve o Esc; a
-## Run decide se a pausa pode abrir.
+## Pause menu: resume or quit to the main menu (counts as a defeat, and the run's points are paid).
+## It keeps processing with the game paused, which is why it is the one listening to Esc; the Run
+## decides whether the pause may open.
 
 signal toggle_requested
 signal resume_requested
@@ -12,28 +12,28 @@ signal quit_requested
 @onready var _quit_button: Button = %QuitButton
 
 
-## Começa escondido e liga os botões aos sinais.
+## Starts hidden and connects the buttons to the signals.
 func _ready() -> void:
 	hide()
 	_resume_button.pressed.connect(resume_requested.emit)
 	_quit_button.pressed.connect(quit_requested.emit)
 
 
-## Emite toggle_requested ao apertar a ação pause e marca o evento como tratado. Usa _input, e não
-## _unhandled_input, porque o SubViewportContainer da Run consome os eventos antes da fase
-## "unhandled".
+## Emits toggle_requested on pressing the pause action and marks the event as handled. Uses _input,
+## and not _unhandled_input, because the Run's SubViewportContainer consumes the events before the
+## "unhandled" phase.
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause"):
 		toggle_requested.emit()
 		get_viewport().set_input_as_handled()
 
 
-## Mostra o menu e dá o foco ao botão de continuar.
+## Shows the menu and gives focus to the resume button.
 func open() -> void:
 	show()
 	_resume_button.grab_focus()
 
 
-## Esconde o menu.
+## Hides the menu.
 func close() -> void:
 	hide()

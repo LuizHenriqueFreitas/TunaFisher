@@ -1,8 +1,8 @@
 class_name FightView
 extends Control
-## Desenha a puxada do peixe: a roda do QTE com a zona de acerto e o marcador, e acima dela um ponto
-## por QTE (verde acerto, vermelho erro, cinza ainda por vir). Só lê o modelo; as regras ficam em
-## FishingFight e SkillCheck.
+## Draws the fish's reel: the QTE wheel with the hit zone and the marker, and above it one dot
+## per QTE (green hit, red miss, gray still to come). It only reads the model; the rules live in
+## FishingFight and SkillCheck.
 
 const RING_COLOR: Color = Color(0.08, 0.12, 0.16, 0.85)
 const ZONE_COLOR: Color = Color(0.95, 0.85, 0.3, 1.0)
@@ -10,7 +10,7 @@ const MARKER_COLOR: Color = Color(1.0, 1.0, 1.0, 1.0)
 const PIP_PENDING_COLOR: Color = Color(0.45, 0.45, 0.45, 0.8)
 const PIP_HIT_COLOR: Color = Color(0.3, 0.85, 0.4, 1.0)
 const PIP_MISS_COLOR: Color = Color(0.9, 0.25, 0.2, 1.0)
-## Medidas em pixels.
+## Measurements in pixels.
 const RING_WIDTH: float = 10.0
 const MARKER_WIDTH: float = 3.0
 const MARKER_OVERSHOOT: float = 6.0
@@ -21,25 +21,25 @@ const PIP_GAP: float = 6.0
 var _fight: FishingFight
 
 
-## Redesenha enquanto há uma puxada para mostrar.
+## Redraws while there is a reel to show.
 func _process(_delta: float) -> void:
 	if _fight != null:
 		queue_redraw()
 
 
-## Passa a desenhar a puxada e se mostra.
+## Starts drawing the reel and shows itself.
 func show_fight(fight: FishingFight) -> void:
 	_fight = fight
 	show()
 
 
-## Larga a puxada e se esconde.
+## Lets go of the reel and hides itself.
 func hide_fight() -> void:
 	_fight = null
 	hide()
 
 
-## Desenha os pontos da puxada e, com um QTE em andamento, a roda.
+## Draws the reel's dots and, with a QTE in progress, the wheel.
 func _draw() -> void:
 	if _fight == null:
 		return
@@ -68,7 +68,7 @@ func _draw() -> void:
 	)
 
 
-## Desenha uma fileira de pontos centrada no topo, um por QTE da puxada.
+## Draws a row of dots centered at the top, one per QTE of the reel.
 func _draw_pips() -> void:
 	var row_width: float = _fight.total * PIP_SIZE + (_fight.total - 1) * PIP_GAP
 	var left: float = (size.x - row_width) / 2.0
@@ -79,6 +79,6 @@ func _draw_pips() -> void:
 		draw_rect(Rect2(left + index * (PIP_SIZE + PIP_GAP), 0.0, PIP_SIZE, PIP_SIZE), color)
 
 
-## Ângulo de tela de uma posição em voltas: 0 é o topo e cresce no sentido horário.
+## Screen angle of a position in turns: 0 is the top and it grows clockwise.
 func _angle_of(turns: float) -> float:
 	return -PI / 2.0 + turns * TAU

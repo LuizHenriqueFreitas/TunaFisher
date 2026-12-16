@@ -1,38 +1,38 @@
 class_name Flyer
 extends CharacterBody3D
-## Voador da tempestade: chega do mar, circula o barco e mergulha no jogador ou numa lâmpada
-## boa que esteja à vista (as paredes bloqueiam a visão, então a cabine protege). Avisa antes
-## de mergulhar acendendo os olhos. Não liga para a lanterna; morre com tiros e vai embora
-## quando a tempestade acaba. As decisões ficam em FlyerBrain.
+## Storm flyer: arrives from the sea, circles the boat and dives at the player or at a good bulb
+## in sight (the walls block the view, so the cabin protects). It warns before
+## diving by lighting up its eyes. It ignores the flashlight; it dies from shots and leaves
+## when the storm ends. The decisions live in FlyerBrain.
 
 signal removed
 
-## Distância, em metros, para considerar que chegou a um ponto do voo.
+## Distance, in meters, to consider it has reached a point of the flight.
 const ARRIVAL_DISTANCE: float = 0.5
-## Altura dos olhos do jogador acima dos pés: o mergulho mira a cabeça.
+## Height of the player's eyes above the feet: the dive aims at the head.
 const PLAYER_HEAD_HEIGHT: float = 1.6
 
 @export var cruise_speed: float = 5.0
 @export var dive_speed: float = 9.0
 @export var circle_radius: float = 7.0
-## Altura, em y do mundo, do círculo sobre o barco.
+## Height, in world y, of the circle above the boat.
 @export var circle_height: float = 6.0
 @export var circle_seconds_min: float = 3.0
 @export var circle_seconds_max: float = 6.0
 @export var warning_seconds: float = 0.6
 @export var attack_damage: float = 15.0
-## O mergulho acerta o jogador que ainda estiver a esta distância do ponto mirado.
+## The dive hits the player who is still within this distance of the aimed point.
 @export var hit_radius: float = 1.2
-## Chance de escolher o jogador quando ele e uma lâmpada estão à vista.
+## Chance of choosing the player when they and a bulb are in sight.
 @export var player_chance: float = 0.5
-## Um mergulho que não chega ao ponto neste tempo (bateu numa parede) termina mesmo assim.
+## A dive that does not reach the point within this time (it hit a wall) ends anyway.
 @export var max_dive_seconds: float = 3.0
-## Ao se afastar até esta distância do barco, indo embora, ele some.
+## On moving away to this distance from the boat, while leaving, it disappears.
 @export var leave_distance: float = 40.0
 @export var death_seconds: float = 1.5
 @export var wing_flap_speed: float = 10.0
 @export var wing_flap_degrees: float = 40.0
-## Escala dos olhos durante o aviso.
+## Scale of the eyes during the warning.
 @export var warning_eye_scale: float = 2.0
 
 var brain: FlyerBrain = FlyerBrain.new()
@@ -56,7 +56,8 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 @onready var _hurtbox: Hurtbox = $Hurtbox
 
 
-## Sorteia a semente, passa o tempo de aviso ao FlyerBrain e liga os sinais de estado e de morte.
+## Draws the seed, passes the warning time to the FlyerBrain and connects the state and death
+## signals.
 func _ready() -> void:
 	_rng.randomize()
 	brain.warning_seconds = warning_seconds
@@ -64,8 +65,8 @@ func _ready() -> void:
 	_health.died.connect(brain.kill)
 
 
-## Sem jogador (antes de start), não faz nada. Senão, bate as asas, avança o cérebro e age conforme
-## o estado: chega, circula, avisa, mergulha, volta, vai embora ou cai.
+## Without a player (before start), does nothing. Otherwise, flaps its wings, advances the brain and
+## acts according to the state: arrives, circles, warns, dives, returns, leaves or falls.
 func _physics_process(delta: float) -> void:
 	if _player == null:
 		return
@@ -98,27 +99,28 @@ func _physics_process(delta: float) -> void:
 			_fall(delta)
 
 
-## Começa a voar até o barco. Chamado pelo FlyerSpawner logo depois de entrar na árvore.
+## Starts flying to the boat. Called by the FlyerSpawner right after entering the tree.
 func start(player: Node3D, player_health: Health, bulbs: Array[Bulb]) -> void:
 	_player = player
 	_player_health = player_health
 	_bulbs = bulbs
-	# Entra no círculo pelo lado de onde veio.
+	# Enters the circle from the side it came from.
 	_orbit_angle = atan2(global_position.z, global_position.x)
 
 
-## Multiplica a vida e o dano (dificuldade da noite). Chamado logo depois de entrar na árvore.
+## Multiplies the health and the damage (the night's difficulty). Called right after entering the
+## tree.
 func strengthen(health_multiplier: float, damage_multiplier: float) -> void:
 	_health.set_max_health(_health.max_health * health_multiplier)
 	attack_damage *= damage_multiplier
 
 
-## A tempestade acabou.
+## The storm ended.
 func leave() -> void:
 	brain.leave()
 
 
-## Voa até o ponto. Devolve true quando chegou.
+## Flies to the point. Returns true when it arrived.
 func _fly_toward(point: Vector3, speed: float) -> bool:
 	var to_point: Vector3 = point - global_position
 	if to_point.length() <= ARRIVAL_DISTANCE:
@@ -130,9 +132,9 @@ func _fly_toward(point: Vector3, speed: float) -> bool:
 	return false
 
 
-## Voa até o ponto mirado e, ao chegar ou estourar max_dive_seconds, acerta o jogador só se a cabeça
-## dele ainda estiver a até hit_radius do ponto (quem se mexe escapa); se o alvo é uma lâmpada, a
-## queima. Depois avisa o cérebro.
+## Flies to the aimed point and, on arriving or exceeding max_dive_seconds, hits the player only if
+## their head is still within hit_radius of the point (whoever moves escapes); if the target is a
+## bulb, burns it out. Then notifies the brain.
 func _dive(delta: float) -> void:
 	_dive_seconds += delta
 	var arrived: bool = _fly_toward(_dive_point, dive_speed)
@@ -146,7 +148,7 @@ func _dive(delta: float) -> void:
 	brain.dive_finished()
 
 
-## Afasta-se do barco subindo e some ao passar de leave_distance.
+## Moves away from the boat climbing and disappears on passing leave_distance.
 func _leave() -> void:
 	var outward: Vector3 = Vector3(global_position.x, 0.0, global_position.z).normalized()
 	if outward == Vector3.ZERO:
@@ -158,7 +160,7 @@ func _leave() -> void:
 		_remove()
 
 
-## Cai com a gravidade, sem deslizar na horizontal.
+## Falls with gravity, without sliding horizontally.
 func _fall(delta: float) -> void:
 	velocity.x = 0.0
 	velocity.z = 0.0
@@ -166,7 +168,7 @@ func _fall(delta: float) -> void:
 	global_position += velocity * delta
 
 
-## Bate as asas em sentidos opostos.
+## Flaps the wings in opposite directions.
 func _flap(delta: float) -> void:
 	_flap_time += delta * wing_flap_speed
 	var angle: float = deg_to_rad(wing_flap_degrees) * sin(_flap_time)
@@ -174,27 +176,27 @@ func _flap(delta: float) -> void:
 	_right_wing.rotation.z = -angle
 
 
-## Devolve o ponto do círculo sobre o barco no ângulo atual.
+## Returns the point of the circle above the boat at the current angle.
 func _orbit_point() -> Vector3:
 	return Vector3(
 		cos(_orbit_angle) * circle_radius, circle_height, sin(_orbit_angle) * circle_radius
 	)
 
 
-## Devolve a posição da cabeça do jogador, PLAYER_HEAD_HEIGHT acima dos pés.
+## Returns the position of the player's head, PLAYER_HEAD_HEIGHT above the feet.
 func _player_head() -> Vector3:
 	return _player.global_position + Vector3.UP * PLAYER_HEAD_HEIGHT
 
 
-## Devolve onde o mergulho mira: a lâmpada sorteada, se ainda existir; senão, a cabeça do jogador (e
-## o mergulho não causa dano, pois o alvo continua sendo a lâmpada).
+## Returns where the dive aims: the drawn bulb, if it still exists; otherwise, the player's head
+## (and the dive deals no damage, because the target is still the bulb).
 func _target_point() -> Vector3:
 	if brain.target == FlyerBrain.Target.BULB and is_instance_valid(_dive_bulb):
 		return _dive_bulb.global_position
 	return _player_head()
 
 
-## Devolve as lâmpadas boas à vista, sem parede no caminho.
+## Returns the good bulbs in sight, with no wall in the way.
 func _visible_bulbs() -> Array[Bulb]:
 	var in_sight: Array[Bulb] = []
 	for bulb: Bulb in _bulbs:
@@ -203,7 +205,7 @@ func _visible_bulbs() -> Array[Bulb]:
 	return in_sight
 
 
-## Devolve true se não há parede entre o voador e o ponto.
+## Returns true if there is no wall between the flyer and the point.
 func _can_see(point: Vector3) -> bool:
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		global_position, point, PhysicsLayers.WORLD
@@ -211,41 +213,41 @@ func _can_see(point: Vector3) -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
-## Sorteia quanto tempo circula antes de escolher o alvo do mergulho.
+## Draws how long it circles before choosing the dive's target.
 func _circle_seconds() -> float:
 	return _rng.randf_range(circle_seconds_min, circle_seconds_max)
 
 
-## Vira de frente para o ponto, ignorando direções quase verticais.
+## Turns to face the point, ignoring almost vertical directions.
 func _face(point: Vector3) -> void:
 	var direction: Vector3 = point - global_position
-	# look_at falha com a direção paralela ao "para cima", como num mergulho reto.
+	# look_at fails with the direction parallel to "up", as in a straight dive.
 	if direction.length() < 0.01 or absf(direction.normalized().dot(Vector3.UP)) > 0.99:
 		return
 	look_at(point, Vector3.UP)
 
 
-## Avisa pelo sinal removed e libera o nó.
+## Announces through the removed signal and frees the node.
 func _remove() -> void:
 	removed.emit()
 	queue_free()
 
 
-## Reage a cada mudança de estado: ajusta os olhos; no aviso sorteia a lâmpada-alvo entre as à
-## vista; no mergulho fixa o ponto mirado; na morte desliga a colisão e o hurtbox e agenda a remoção
-## após death_seconds.
+## Reacts to each state change: adjusts the eyes; in the warning draws the target bulb among those
+## in sight; in the dive fixes the aimed point; on death turns off the collision and the hurtbox and
+## schedules the removal after death_seconds.
 func _on_brain_state_changed(state: FlyerBrain.State) -> void:
 	var eye_scale: float = warning_eye_scale if state == FlyerBrain.State.WARNING else 1.0
 	_eyes.scale = Vector3.ONE * eye_scale
 	match state:
 		FlyerBrain.State.WARNING:
-			# O alvo fica decidido no início do aviso: uma lâmpada sorteada entre as à vista.
+			# The target is decided at the start of the warning: a bulb drawn among those in sight.
 			var bulbs: Array[Bulb] = _visible_bulbs()
 			_dive_bulb = (
 				bulbs[_rng.randi_range(0, bulbs.size() - 1)] if not bulbs.is_empty() else null
 			)
 		FlyerBrain.State.DIVING:
-			# Mira onde o alvo está agora; quem se mexe durante o mergulho escapa.
+			# Aims where the target is now; whoever moves during the dive escapes.
 			_dive_point = _target_point()
 			_dive_seconds = 0.0
 		FlyerBrain.State.DEAD:

@@ -1,14 +1,14 @@
 class_name FlyerSpawner
 extends Node3D
-## Traz voadores do mar enquanto a tempestade dura e manda todos embora quando ela acaba.
-## Fica dentro de Actors, então congela no amanhecer junto com eles.
+## Brings flyers from the sea while the storm lasts and sends them all away when it ends.
+## It sits inside Actors, so it freezes at dawn together with them.
 
 @export var flyer_scene: PackedScene
-## Segundos entre o começo da tempestade e o primeiro voador.
+## Seconds between the start of the storm and the first flyer.
 @export var first_spawn_seconds: float = 4.0
 @export var spawn_seconds: float = 12.0
 @export var max_alive: int = 2
-## Distância horizontal do barco, sobre o mar, de onde eles chegam.
+## Horizontal distance from the boat, over the sea, from which they arrive.
 @export var spawn_distance: float = 25.0
 @export var spawn_height: float = 10.0
 
@@ -19,18 +19,18 @@ var _flyers: Array[Flyer] = []
 var _active: bool = false
 var _until_spawn: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
-# Dificuldade da noite (set_difficulty): 1 não muda nada.
+# The night's difficulty (set_difficulty): 1 changes nothing.
 var _interval_multiplier: float = 1.0
 var _health_multiplier: float = 1.0
 var _damage_multiplier: float = 1.0
 
 
-## Sorteia a semente.
+## Draws the seed.
 func _ready() -> void:
 	_rng.randomize()
 
 
-## Durante a tempestade, conta o intervalo e traz um voador novo se há vaga.
+## During the storm, counts the interval and brings a new flyer if there is a free slot.
 func _process(delta: float) -> void:
 	if not _active:
 		return
@@ -40,7 +40,8 @@ func _process(delta: float) -> void:
 		spawn()
 
 
-## Dificuldade da noite: multiplica o intervalo entre voadores e a vida e o dano de cada um.
+## The night's difficulty: multiplies the interval between flyers and the health and damage of each
+## one.
 func set_difficulty(
 	interval_multiplier: float, health_multiplier: float, damage_multiplier: float
 ) -> void:
@@ -49,7 +50,7 @@ func set_difficulty(
 	_damage_multiplier = damage_multiplier
 
 
-## Começa a ouvir a tempestade. Chamado pela Night.
+## Starts listening to the storm. Called by the Night.
 func start(storm: Storm, lighting: BoatLighting, player: Node3D, player_health: Health) -> void:
 	_lighting = lighting
 	_player = player
@@ -58,7 +59,7 @@ func start(storm: Storm, lighting: BoatLighting, player: Node3D, player_health: 
 	storm.ended.connect(_on_storm_ended)
 
 
-## Faz um voador chegar de um ponto sorteado sobre o mar. Público para os testes.
+## Makes a flyer arrive from a point drawn over the sea. Public for the tests.
 func spawn() -> Flyer:
 	var angle: float = _rng.randf_range(0.0, TAU)
 	var flyer: Flyer = flyer_scene.instantiate() as Flyer
@@ -73,19 +74,19 @@ func spawn() -> Flyer:
 	return flyer
 
 
-## Ativa o surgimento e começa a contagem até o primeiro voador (first_spawn_seconds).
+## Turns the spawning on and starts the count to the first flyer (first_spawn_seconds).
 func _on_storm_started() -> void:
 	_active = true
 	_until_spawn = first_spawn_seconds
 
 
-## Desativa o surgimento e manda os voadores embora.
+## Turns the spawning off and sends the flyers away.
 func _on_storm_ended() -> void:
 	_active = false
 	for flyer: Flyer in _flyers:
 		flyer.leave()
 
 
-## Tira da lista o voador que saiu.
+## Removes from the list the flyer that left.
 func _on_flyer_removed(flyer: Flyer) -> void:
 	_flyers.erase(flyer)

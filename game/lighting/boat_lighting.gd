@@ -1,12 +1,12 @@
 class_name BoatLighting
 extends Node3D
-## Iluminação do barco: liga as lâmpadas à energia do gerador, acende a luz de emergência
-## quando ele para e calcula o nível de luz que os inimigos do escuro (M5) consultam.
-## O sorteio de falhas fica no filho MaintenanceFailures.
+## The boat's lighting: links the bulbs to the generator's power, turns on the emergency light
+## when it stops and calculates the light level the darkness enemies (M5) query.
+## The failure draw lives in the MaintenanceFailures child.
 
 signal light_level_changed(level: float)
 
-## Nível de luz de 0 a 1 (LightingRules.light_level).
+## Light level from 0 to 1 (LightingRules.light_level).
 var light_level: float = 0.0
 
 var _bulbs: Array[Bulb] = []
@@ -17,8 +17,8 @@ var _bulbs: Array[Bulb] = []
 @onready var _failures: MaintenanceFailures = $MaintenanceFailures
 
 
-## Reúne as lâmpadas da cena, liga os sinais, entrega gerador e lâmpadas ao MaintenanceFailures (que
-## passa a sortear falhas) e aplica o estado atual do gerador.
+## Gathers the scene's bulbs, connects the signals, hands the generator and the bulbs to
+## MaintenanceFailures (which starts drawing failures) and applies the generator's current state.
 func _ready() -> void:
 	for child: Node in _bulbs_root.get_children():
 		var bulb: Bulb = child as Bulb
@@ -30,29 +30,29 @@ func _ready() -> void:
 	_on_generator_running_changed(_generator.is_running())
 
 
-## Lâmpadas do barco, na ordem da cena. Os voadores da tempestade escolhem entre elas.
+## The boat's bulbs, in scene order. The storm flyers choose among them.
 func bulbs() -> Array[Bulb]:
 	return _bulbs
 
 
-## Multiplica os tempos de manutenção do gerador e das lâmpadas (bônus da run).
+## Multiplies the maintenance times of the generator and the bulbs (the run's bonus).
 func set_maintenance_time_multiplier(multiplier: float) -> void:
 	_generator.hold_multiplier = multiplier
 	for bulb: Bulb in _bulbs:
 		bulb.hold_multiplier = multiplier
 
 
-## Dificuldade da noite: falhas [param multiplier] vezes mais frequentes.
+## The night's difficulty: failures [param multiplier] times more frequent.
 func set_failure_frequency(multiplier: float) -> void:
 	_failures.set_frequency_multiplier(multiplier)
 
 
-## Intensidade da tempestade, de 0 a 1: as falhas ficam mais frequentes.
+## The storm's strength, from 0 to 1: the failures become more frequent.
 func set_storm_strength(strength: float) -> void:
 	_failures.set_storm_strength(strength)
 
 
-## Liga ou corta a energia das lâmpadas e acende a luz de emergência quando o gerador para.
+## Turns the bulbs' power on or off and lights the emergency light when the generator stops.
 func _on_generator_running_changed(running: bool) -> void:
 	for bulb: Bulb in _bulbs:
 		bulb.set_powered(running)
@@ -60,7 +60,8 @@ func _on_generator_running_changed(running: bool) -> void:
 	_refresh_light_level()
 
 
-## Recalcula o nível de luz e avisa pelo sinal light_level_changed quando ele muda.
+## Recalculates the light level and announces it through the light_level_changed signal when it
+## changes.
 func _refresh_light_level() -> void:
 	var good_bulbs: int = 0
 	for bulb: Bulb in _bulbs:

@@ -1,8 +1,8 @@
 class_name FlyerBrain
 extends RefCounted
-## Comportamento do voador da tempestade, sem cena: chega voando, circula o barco, avisa e
-## mergulha num alvo (o jogador ou uma lâmpada), volta para cima e repete. Vai embora quando a
-## tempestade acaba. O nó Flyer se move, conta quando chegou a cada ponto e aplica o golpe.
+## The storm flyer's behavior, without a scene: arrives flying, circles the boat, warns and
+## dives at a target (the player or a bulb), climbs back up and repeats. It leaves when the
+## storm ends. The Flyer node moves, tells when it has reached each point and applies the blow.
 
 signal state_changed(state: State)
 
@@ -10,17 +10,17 @@ enum State { ARRIVING, CIRCLING, WARNING, DIVING, RETURNING, LEAVING, DEAD }
 enum Target { NONE, PLAYER, BULB }
 
 var state: State = State.ARRIVING
-## Alvo do mergulho atual, escolhido no fim do círculo.
+## Target of the current dive, chosen at the end of the circle.
 var target: Target = Target.NONE
-## Aviso antes do mergulho: a janela para o jogador se proteger ou atirar.
+## Warning before the dive: the window for the player to take cover or shoot.
 var warning_seconds: float = 0.6
 
 var _state_seconds: float = 0.0
 var _circle_seconds: float = 0.0
 
 
-## Alvo do mergulho: o jogador ou uma lâmpada boa, se estiverem à vista. Com os dois à vista,
-## [param roll] (de 0 a 1) abaixo de [param player_chance] escolhe o jogador.
+## Target of the dive: the player or a good bulb, if they are in sight. With both in sight,
+## [param roll] (from 0 to 1) below [param player_chance] chooses the player.
 static func pick_target(
 	player_visible: bool, bulb_visible: bool, roll: float, player_chance: float
 ) -> Target:
@@ -33,7 +33,8 @@ static func pick_target(
 	return Target.NONE
 
 
-## Passa o tempo. No fim do círculo escolhe o alvo; sem alvo à vista, continua circulando.
+## Passes the time. At the end of the circle chooses the target; with no target in sight, keeps
+## circling.
 func update(
 	delta: float, player_visible: bool, bulb_visible: bool, roll: float, player_chance: float
 ) -> void:
@@ -53,44 +54,44 @@ func update(
 				_enter(State.DIVING)
 
 
-## Chegou ao círculo sobre o barco: circula por [param circle_seconds].
+## Reached the circle above the boat: circles for [param circle_seconds].
 func arrived(circle_seconds: float) -> void:
 	if state == State.ARRIVING:
 		_start_circling(circle_seconds)
 
 
-## O mergulho terminou, tendo acertado ou não: volta para cima.
+## The dive ended, having hit or not: climbs back up.
 func dive_finished() -> void:
 	if state == State.DIVING:
 		_enter(State.RETURNING)
 
 
-## Voltou à altura do círculo: circula de novo por [param circle_seconds].
+## Back at the circle's height: circles again for [param circle_seconds].
 func returned(circle_seconds: float) -> void:
 	if state == State.RETURNING:
 		_start_circling(circle_seconds)
 
 
-## A tempestade acabou: vai embora de onde estiver.
+## The storm ended: leaves from wherever it is.
 func leave() -> void:
 	if state != State.LEAVING and state != State.DEAD:
 		_enter(State.LEAVING)
 
 
-## Morre, de qualquer estado.
+## Dies, from any state.
 func kill() -> void:
 	if state != State.DEAD:
 		_enter(State.DEAD)
 
 
-## Passa a circular por [param circle_seconds], sem alvo escolhido.
+## Starts circling for [param circle_seconds], with no target chosen.
 func _start_circling(circle_seconds: float) -> void:
 	_circle_seconds = circle_seconds
 	target = Target.NONE
 	_enter(State.CIRCLING)
 
 
-## Muda para new_state, zera o tempo no estado e emite state_changed.
+## Changes to new_state, resets the time in the state and emits state_changed.
 func _enter(new_state: State) -> void:
 	state = new_state
 	_state_seconds = 0.0

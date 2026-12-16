@@ -1,13 +1,13 @@
 class_name RevolverState
 extends RefCounted
-## Munição, cadência e recarga do revólver. A reserva é infinita: recarregar sempre enche o
-## tambor.
+## Ammo, fire rate and reload of the revolver. The reserve is infinite: reloading always fills the
+## cylinder.
 
 signal changed
 
 var capacity: int
 var loaded: int
-## Segundos mínimos entre dois tiros.
+## Minimum seconds between two shots.
 var fire_interval: float
 var reload_seconds: float
 
@@ -16,7 +16,7 @@ var _reloading: bool = false
 var _reload_elapsed: float = 0.0
 
 
-## Cria o revólver com o tambor cheio. Valores negativos viram zero.
+## Creates the revolver with the cylinder full. Negative values become zero.
 func _init(cylinder_size: int, interval: float, reload_time: float) -> void:
 	capacity = maxi(cylinder_size, 0)
 	loaded = capacity
@@ -24,17 +24,17 @@ func _init(cylinder_size: int, interval: float, reload_time: float) -> void:
 	reload_seconds = maxf(reload_time, 0.0)
 
 
-## Está recarregando.
+## It is reloading.
 func is_reloading() -> bool:
 	return _reloading
 
 
-## Há bala, a cadência permite e não está recarregando.
+## There is a round, the fire rate allows it and it is not reloading.
 func can_fire() -> bool:
 	return loaded > 0 and _cooldown <= 0.0 and not _reloading
 
 
-## Gasta uma bala. Devolve false quando não dá para atirar agora.
+## Spends a round. Returns false when it cannot shoot now.
 func fire() -> bool:
 	if not can_fire():
 		return false
@@ -44,7 +44,7 @@ func fire() -> bool:
 	return true
 
 
-## Começa a recarregar. Devolve false com o tambor cheio ou já recarregando.
+## Starts reloading. Returns false with the cylinder full or already reloading.
 func start_reload() -> bool:
 	if _reloading or loaded >= capacity:
 		return false
@@ -54,7 +54,7 @@ func start_reload() -> bool:
 	return true
 
 
-## Interrompe a recarga (trocou de ferramenta, por exemplo). As balas do tambor ficam.
+## Interrupts the reload (switched tools, for example). The rounds in the cylinder stay.
 func cancel_reload() -> void:
 	if not _reloading:
 		return
@@ -62,7 +62,7 @@ func cancel_reload() -> void:
 	changed.emit()
 
 
-## Passa o tempo: conta a espera entre tiros e termina a recarga, enchendo o tambor.
+## Passes the time: counts the wait between shots and finishes the reload, filling the cylinder.
 func update(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	if not _reloading:

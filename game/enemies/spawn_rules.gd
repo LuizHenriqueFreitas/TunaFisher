@@ -1,20 +1,20 @@
 class_name SpawnRules
 extends RefCounted
-## Regras puras do surgimento dos inimigos do escuro.
+## Pure rules of the darkness enemies' spawning.
 
-## Intervalo devolvido quando a luz está no limiar ou acima: ninguém sobe a bordo.
+## Interval returned when the light is at the threshold or above: nobody climbs aboard.
 const NO_SPAWN: float = -1.0
 
 
-## Escuridão de 0 (luz no limiar ou acima) a 1 (sem luz nenhuma).
+## Darkness from 0 (light at the threshold or above) to 1 (no light at all).
 static func darkness(light_level: float, threshold: float) -> float:
 	if threshold <= 0.0 or light_level >= threshold:
 		return 0.0
 	return clampf((threshold - light_level) / threshold, 0.0, 1.0)
 
 
-## Segundos entre um surgimento e o próximo: o máximo logo abaixo do limiar, caindo até o
-## mínimo no escuro total. [constant NO_SPAWN] com a luz no limiar ou acima.
+## Seconds between one spawn and the next: the maximum just below the threshold, dropping to the
+## minimum in total darkness. [constant NO_SPAWN] with the light at the threshold or above.
 static func spawn_interval(
 	light_level: float, threshold: float, min_seconds: float, max_seconds: float
 ) -> float:

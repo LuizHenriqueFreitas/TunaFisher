@@ -1,37 +1,38 @@
 class_name CastMeterView
 extends Control
-## Desenha o medidor de força do lançamento: um trilho vertical que enche de baixo para cima.
-## Só lê o CastMeter; as regras ficam nele.
+## Draws the cast's power meter: a vertical track that fills from bottom to top.
+## It only reads the CastMeter; the rules live there.
 
 const TRACK_COLOR: Color = Color(0.08, 0.12, 0.16, 0.85)
 const LOW_COLOR: Color = Color(0.3, 0.85, 0.4, 0.9)
 const HIGH_COLOR: Color = Color(0.95, 0.3, 0.2, 0.9)
 const MARKER_COLOR: Color = Color(1.0, 1.0, 1.0, 1.0)
-## Medidas em pixels.
+## Measurements in pixels.
 const MARKER_HEIGHT: float = 4.0
 
 var _meter: CastMeter
 
 
-## Redesenha enquanto há um medidor para mostrar.
+## Redraws while there is a meter to show.
 func _process(_delta: float) -> void:
 	if _meter != null:
 		queue_redraw()
 
 
-## Passa a desenhar o medidor e se mostra.
+## Starts drawing the meter and shows itself.
 func show_meter(meter: CastMeter) -> void:
 	_meter = meter
 	show()
 
 
-## Larga o medidor e se esconde.
+## Lets go of the meter and hides itself.
 func hide_meter() -> void:
 	_meter = null
 	hide()
 
 
-## Desenha o trilho, o enchimento (verde embaixo, vermelho no topo) e a marca no valor atual.
+## Draws the track, the fill (green at the bottom, red at the top) and the mark at the current
+## value.
 func _draw() -> void:
 	if _meter == null:
 		return
