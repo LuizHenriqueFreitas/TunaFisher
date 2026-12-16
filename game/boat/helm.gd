@@ -1,31 +1,31 @@
 class_name Helm
 extends Interactable
-## Volante (leme) da cabine. Com o pedido da noite completo, segurar E nele leva o barco de volta ao
-## porto, e a noite acaba antes do amanhecer.
+## The cabin's helm (wheel). With the night's order complete, holding E on it takes the boat back to
+## port, and the night ends before dawn.
 
-## O jogador pediu a volta ao porto com o pedido completo.
+## The player asked to return to port with the order complete.
 signal steered
 
-## Segundos segurando E até o barco partir, para a noite não acabar com um toque sem querer.
+## Seconds holding E until the boat leaves, so the night does not end with an accidental tap.
 @export var hold_seconds: float = 1.5
 
-## Pedido da noite. A Night define no começo dela; sem pedido, o volante não tem ação.
+## The night's order. The Night sets it at its start; without an order, the helm has no action.
 var order: NightOrder
 
 
-## Dica de interação: voltar ao porto, só com o pedido completo; vazia antes disso.
+## Interaction hint: return to port, only with the order complete; empty before that.
 func get_prompt(_hands: Hands) -> String:
 	if order == null or not order.is_complete():
 		return ""
 	return "Head back to port"
 
 
-## Tempo segurando E até a volta ao porto.
+## Time holding E until the return to port.
 func get_hold_seconds(_hands: Hands) -> float:
 	return hold_seconds
 
 
-## Emite steered, se o pedido está completo.
+## Emits steered, if the order is complete.
 func interact(hands: Hands) -> void:
 	if get_prompt(hands).is_empty():
 		return

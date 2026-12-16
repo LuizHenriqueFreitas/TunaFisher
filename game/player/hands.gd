@@ -1,19 +1,19 @@
 class_name Hands
 extends Node3D
-## Coordena as mãos do jogador: troca a ferramenta da mão direita (1 vara, 2 revólver), abre e
-## fecha o diário, carrega e larga itens. A vara e o revólver consultam [member state] antes de
-## agir.
+## Coordinates the player's hands: switches the right hand's tool (1 rod, 2 revolver), opens and
+## closes the journal, carries and drops items. The rod and the revolver check [member state] before
+## acting.
 
 signal changed
 signal item_dropped(item: ItemData, amount: int, at: Vector3)
 
 @export var journal: Journal
-## Lanterna da mão esquerda. As Hands não a usam: ela fica aqui para objetos com que o
-## jogador interage, como a caixa de pilhas, chegarem a ela.
+## The left hand's flashlight. The Hands do not use it: it stays here so objects the player
+## interacts with, like the battery box, can reach it.
 @export var flashlight: Flashlight
-## Distância à frente do jogador em que o item largado cai, em metros.
+## Distance ahead of the player at which the dropped item lands, in meters.
 @export var drop_distance: float = 0.7
-## Até quantos metros abaixo das mãos procurar o convés.
+## How many meters below the hands to look for the deck.
 @export var drop_probe_depth: float = 3.0
 
 var state: HandsState = HandsState.new()
@@ -21,16 +21,16 @@ var state: HandsState = HandsState.new()
 @onready var _carried_item_model: MeshInstance3D = $CarriedItemModel
 
 
-## Avisa se falta o Journal e sincroniza o diário e o item carregado com o estado.
+## Warns if the Journal is missing and syncs the journal and the carried item with the state.
 func _ready() -> void:
 	if journal == null:
-		push_warning("Hands sem Journal: o Tab não abre o diário.")
+		push_warning("Hands without a Journal: Tab does not open the journal.")
 	state.changed.connect(_on_state_changed)
 	_on_state_changed()
 
 
-## Tab abre ou fecha o diário (abrir só sem item e sem linha na água); 1 e 2 trocam a ferramenta; a
-## tecla de largar solta o item carregado.
+## Tab opens or closes the journal (opening only without an item and without the line in the water);
+## 1 and 2 switch the tool; the drop key releases the carried item.
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_journal"):
 		state.toggle_journal()
@@ -46,12 +46,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## Passa a carregar um item. Devolve false quando as mãos não estão livres.
+## Starts carrying an item. Returns false when the hands are not free.
 func carry_item(item: ItemData, amount: int = 1) -> bool:
 	return state.start_carrying(item, amount)
 
 
-## Esvazia as mãos e avisa pelo sinal item_dropped onde o item cai.
+## Empties the hands and announces through the item_dropped signal where the item lands.
 func _drop_carried_item() -> void:
 	var item: ItemData = state.carried_item
 	var amount: int = state.carried_amount
@@ -59,7 +59,7 @@ func _drop_carried_item() -> void:
 	item_dropped.emit(item, amount, _drop_point())
 
 
-## Devolve onde o item cai: o convés à frente ou, além da amurada, aos pés.
+## Returns where the item lands: the deck ahead or, beyond the railing, at the feet.
 func _drop_point() -> Vector3:
 	var forward: Vector3 = -global_basis.z
 	forward.y = 0.0
@@ -72,7 +72,7 @@ func _drop_point() -> Vector3:
 	return deck_below if deck_below != null else global_position
 
 
-## Devolve o ponto do convés logo abaixo de from, ou null se não houver convés dentro de
+## Returns the deck's point right below from, or null if there is no deck within
 ## drop_probe_depth.
 func _deck_below(from: Vector3) -> Variant:
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
@@ -84,7 +84,7 @@ func _deck_below(from: Vector3) -> Variant:
 	return hit["position"]
 
 
-## Abre ou fecha o diário, mostra ou esconde o item carregado e repassa o aviso changed.
+## Opens or closes the journal, shows or hides the carried item and relays the changed signal.
 func _on_state_changed() -> void:
 	if journal != null:
 		if state.mode == HandsState.Mode.JOURNAL:

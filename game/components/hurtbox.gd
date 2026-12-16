@@ -1,20 +1,20 @@
 class_name Hurtbox
 extends Area3D
-## Área que recebe golpes, como o tiro do revólver, e repassa o dano ao Health do dono. Fica
-## na camada hurtbox, onde a mira das armas procura.
+## Area that receives blows, like the revolver's shot, and passes the damage to the owner's Health.
+## It sits on the hurtbox layer, where the weapons' aim looks.
 
 signal hit(amount: float)
 
 @export var health: Health
 
 
-## Avisa no console quando a área não tem Health ligado.
+## Warns in the console when the area has no Health linked.
 func _ready() -> void:
 	if health == null:
-		push_warning("Hurtbox sem Health: os golpes não causam dano.")
+		push_warning("Hurtbox without Health: the blows deal no damage.")
 
 
-## Recebe um golpe: passa o dano ao Health, se houver, e emite hit.
+## Receives a blow: passes the damage to the Health, if any, and emits hit.
 func take_hit(amount: float) -> void:
 	if health != null:
 		health.damage(amount)

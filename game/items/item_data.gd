@@ -1,9 +1,9 @@
 class_name ItemData
 extends Resource
-## Algo que o jogador carrega com as duas mãos: um peixe, um galão, uma lâmpada de reposição.
-## Itens novos entram como novos .tres.
+## Something the player carries with both hands: a fish, a fuel can, a spare bulb.
+## New items come in as new .tres files.
 
 @export var id: StringName
 @export var display_name: String
-## Malha mostrada nas mãos do jogador e no convés quando o item é largado.
+## Mesh shown in the player's hands and on the deck when the item is dropped.
 @export var held_mesh: Mesh

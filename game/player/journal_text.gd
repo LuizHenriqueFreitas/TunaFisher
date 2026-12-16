@@ -1,10 +1,10 @@
 class_name JournalText
 extends RefCounted
-## Monta o texto do diário: a noite atual e o andamento do pedido. Não mostra a hora,
-## que fica só no relógio da cabine.
+## Builds the journal's text: the current night and the order's progress. It does not show the time,
+## which is only on the cabin's clock.
 
 
-## Uma linha por espécie, em ordem alfabética, no formato "Nome entregues/pedidos".
+## One line per species, in alphabetical order, in the format "Name delivered/ordered".
 static func compose(night_number: int, order: NightOrder) -> String:
 	var lines: PackedStringArray = ["NIGHT %d" % night_number, "ORDER"]
 	var species: Array[FishData] = order.species()
@@ -19,6 +19,6 @@ static func compose(night_number: int, order: NightOrder) -> String:
 	return "\n".join(lines)
 
 
-## Compara duas espécies pelo nome: true quando first vem antes de second, em ordem alfabética.
+## Compares two species by name: true when first comes before second, in alphabetical order.
 static func _by_display_name(first: FishData, second: FishData) -> bool:
 	return first.display_name < second.display_name

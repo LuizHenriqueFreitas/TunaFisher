@@ -1,7 +1,8 @@
 class_name InteractionHold
 extends RefCounted
-## Progresso de uma ação que exige segurar a tecla de interação (trocar lâmpada, consertar o
-## gerador). Quem segura chama [method advance] a cada frame; soltar ou mudar de alvo cancela.
+## Progress of an action that requires holding the interaction key (replacing a bulb, repairing the
+## generator). Whoever holds calls [method advance] every frame; releasing or changing target
+## cancels.
 
 var duration: float = 0.0
 var elapsed: float = 0.0
@@ -9,25 +10,25 @@ var elapsed: float = 0.0
 var _active: bool = false
 
 
-## Começa a contar uma ação que dura seconds, do zero.
+## Starts counting an action that lasts seconds, from zero.
 func start(seconds: float) -> void:
 	duration = maxf(seconds, 0.0)
 	elapsed = 0.0
 	_active = true
 
 
-## Cancela a ação e zera o progresso.
+## Cancels the action and resets the progress.
 func cancel() -> void:
 	_active = false
 	elapsed = 0.0
 
 
-## Há uma ação sendo segurada.
+## There is an action being held.
 func is_active() -> bool:
 	return _active
 
 
-## Soma o tempo segurado. Devolve true uma única vez, no frame em que a ação completa.
+## Adds the held time. Returns true only once, on the frame the action completes.
 func advance(delta: float) -> bool:
 	if not _active:
 		return false
@@ -38,7 +39,7 @@ func advance(delta: float) -> bool:
 	return true
 
 
-## Fração já segurada, de 0 a 1.
+## Fraction already held, from 0 to 1.
 func ratio() -> float:
 	if duration <= 0.0:
 		return 0.0

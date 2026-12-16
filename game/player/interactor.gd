@@ -1,38 +1,39 @@
 class_name Interactor
 extends RayCast3D
-## Mira de interação do jogador: acha o Interactable à frente, anuncia a ação disponível no
-## HUD e a executa com E. Ações demoradas exigem segurar E sem tirar a mira do alvo; o
-## progresso vai para o HUD. Avisa o objeto quando a mira sai dele.
+## The player's interaction crosshair: finds the Interactable ahead, announces the available action
+## on the HUD and runs it with E. Long actions require holding E without taking the crosshair off
+## the target; the progress goes to the HUD. Notifies the object when the crosshair leaves it.
 
 const HOLD_PROMPT_FORMAT: String = "%s (hold)"
 
 @export var hands: Hands
 @export var hud_events: HudEvents
 
-## Interactable na mira, tenha ação disponível ou não.
+## Interactable under the crosshair, whether it has an action available or not.
 var _target: Interactable
-## Interactable na mira com ação disponível.
+## Interactable under the crosshair with an action available.
 var _focused: Interactable
 var _prompt: String = ""
 var _hold: InteractionHold = InteractionHold.new()
-## Alvo da ação sendo segurada. Outro alvo com o mesmo texto (outra lâmpada) não continua.
+## Target of the action being held. Another target with the same text (another bulb) does not
+## continue.
 var _hold_target: Interactable
 
 
-## Desliga a mira quando falta Hands ou HudEvents.
+## Turns off the crosshair when Hands or HudEvents is missing.
 func _ready() -> void:
 	if hands == null or hud_events == null:
-		push_warning("Interactor sem Hands ou HudEvents: a interação não funciona.")
+		push_warning("Interactor without Hands or HudEvents: the interaction does not work.")
 		set_physics_process(false)
 		set_process_unhandled_input(false)
 
 
-## Acha o Interactable na mira, avisa o alvo anterior que perdeu o foco, atualiza a dica no HUD e
-## avança a ação segurada.
+## Finds the Interactable under the crosshair, tells the previous target it lost focus, updates the
+## hint on the HUD and advances the held action.
 func _physics_process(delta: float) -> void:
 	var target: Interactable = get_collider() as Interactable
 	if target != _target:
-		# O alvo anterior pode ter sido liberado (um peixe pego do convés, por exemplo).
+		# The previous target may have been freed (a fish picked up from the deck, for example).
 		if is_instance_valid(_target):
 			_target.focus_exited()
 		_target = target
@@ -44,7 +45,7 @@ func _physics_process(delta: float) -> void:
 	_update_hold(delta)
 
 
-## A tecla E executa a ação do alvo na hora ou, se ela exige segurar, começa a contar o tempo.
+## The E key runs the target's action at once or, if it requires holding, starts counting the time.
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&"interact") or _focused == null:
 		return
@@ -57,7 +58,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## Devolve a dica do HUD, com "(hold)" se a ação exige segurar; vazia sem alvo.
+## Returns the HUD hint, with "(hold)" if the action requires holding; empty without a target.
 func _prompt_text() -> String:
 	if _focused == null:
 		return ""
@@ -66,12 +67,13 @@ func _prompt_text() -> String:
 	return _prompt
 
 
-## Avança a ação segurada e atualiza o progresso no HUD; cancela se E foi solto ou o alvo mudou, e
-## executa ao completar.
+## Advances the held action and updates the progress on the HUD; cancels if E was released or the
+## target changed, and runs it on completion.
 func _update_hold(delta: float) -> void:
 	if not _hold.is_active():
 		return
-	# Soltar E, tirar a mira do alvo ou a ação deixar de existir cancelam o progresso.
+	# Releasing E, taking the crosshair off the target or the action ceasing to exist cancel the
+	# progress.
 	if _focused == null or _focused != _hold_target or not Input.is_action_pressed(&"interact"):
 		_hold.cancel()
 		_hold_target = null

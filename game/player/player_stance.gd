@@ -1,19 +1,19 @@
 class_name PlayerStance
 extends Node
-## Postura do jogador em pé, correndo ou agachado. Decide a postura com StanceRules e aplica a
-## altura na cápsula do corpo e na cabeça (os olhos).
+## The player's stance: standing, sprinting or crouching. Decides the stance with StanceRules and
+## applies the height to the body's capsule and to the head (the eyes).
 
-## Raio da esfera que procura teto acima da cabeça agachada. Menor que a cápsula, para não
-## travar o jogador em vão ao lado de uma parede.
+## Radius of the sphere that looks for a ceiling above the crouched head. Smaller than the capsule,
+## so it does not lock the player needlessly next to a wall.
 const CEILING_PROBE_RADIUS: float = 0.3
 
 @export var stand_height: float = 1.8
 @export var crouch_height: float = 1.1
-## Distância dos olhos até o topo da cápsula, em metros.
+## Distance from the eyes to the top of the capsule, in meters.
 @export var eye_drop: float = 0.2
 @export var sprint_multiplier: float = 1.6
 @export var crouch_multiplier: float = 0.5
-## Metros por segundo com que a altura da cápsula muda ao agachar e levantar.
+## Meters per second at which the capsule's height changes when crouching and standing up.
 @export var height_change_speed: float = 4.0
 @export var head: Node3D
 @export var body_shape: CollisionShape3D
@@ -25,11 +25,12 @@ var _height: float
 var _capsule: CapsuleShape3D
 
 
-## Separa a cápsula das outras instâncias da cena, monta a sonda de teto e aplica a altura em pé.
+## Separates the capsule from the scene's other instances, builds the ceiling probe and applies the
+## standing height.
 func _ready() -> void:
 	_height = stand_height
-	# O sub-recurso é compartilhado entre as instâncias da cena: sem a cópia, o jogador de uma noite
-	# deixaria a cápsula agachada para o da noite seguinte.
+	# The sub-resource is shared between the scene's instances: without the copy, one night's player
+	# would leave the capsule crouched for the next night's.
 	_capsule = (body_shape.shape as CapsuleShape3D).duplicate() as CapsuleShape3D
 	body_shape.shape = _capsule
 	var probe: SphereShape3D = SphereShape3D.new()
@@ -40,8 +41,9 @@ func _ready() -> void:
 	_apply_height()
 
 
-## Atualiza a postura e a altura a cada quadro de física. [param moving_forward] diz se o input
-## empurra o jogador para frente; [param on_floor], se ele está no chão (no ar a postura não muda).
+## Updates the stance and the height every physics frame. [param moving_forward] says whether the
+## input pushes the player forward; [param on_floor], whether they are on the ground (in the air the
+## stance does not change).
 func update(
 	wants_sprint: bool, wants_crouch: bool, moving_forward: bool, on_floor: bool, delta: float
 ) -> void:
@@ -53,12 +55,12 @@ func update(
 	_apply_height()
 
 
-## Multiplicador da velocidade de caminhada na postura atual.
+## Walking speed multiplier in the current stance.
 func speed_multiplier() -> float:
 	return StanceRules.speed_multiplier(stance, sprint_multiplier, crouch_multiplier)
 
 
-## Diz se cabe em pé: só consulta o teto quando está agachado.
+## Says whether standing fits: only queries the ceiling when crouched.
 func _has_room_to_stand() -> bool:
 	if stance != StanceRules.Stance.CROUCHING:
 		return true
@@ -66,7 +68,7 @@ func _has_room_to_stand() -> bool:
 	return not ceiling_check.is_colliding()
 
 
-## Põe a altura atual na cápsula (pés fixos no chão) e nos olhos.
+## Puts the current height on the capsule (feet fixed on the ground) and on the eyes.
 func _apply_height() -> void:
 	_capsule.height = _height
 	body_shape.position.y = _height / 2.0

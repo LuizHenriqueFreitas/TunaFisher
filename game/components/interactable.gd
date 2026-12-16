@@ -1,25 +1,25 @@
 class_name Interactable
 extends Area3D
-## Algo com que o jogador interage mirando e apertando E. Cada objeto estende esta classe e
-## decide, a partir das mãos do jogador, se há ação disponível e o que ela faz.
-## Fica na camada interactable, onde a mira de interação (Interactor) procura.
+## Something the player interacts with by aiming and pressing E. Each object extends this class and
+## decides, from the player's hands, whether there is an action available and what it does.
+## It sits on the interactable layer, where the interaction crosshair (Interactor) looks.
 
 
-## Texto da ação disponível agora, ou vazio quando não há ação com estas mãos.
+## Text of the action available now, or empty when there is no action with these hands.
 func get_prompt(_hands: Hands) -> String:
 	return ""
 
 
-## Segundos segurando a tecla até a ação acontecer. 0 é instantânea.
+## Seconds holding the key until the action happens. 0 is instant.
 func get_hold_seconds(_hands: Hands) -> float:
 	return 0.0
 
 
-## Executa a ação. O Interactor só chama quando [method get_prompt] não está vazio.
+## Runs the action. The Interactor only calls it when [method get_prompt] is not empty.
 func interact(_hands: Hands) -> void:
 	pass
 
 
-## Chamado quando a mira de interação deixa de apontar para este objeto.
+## Called when the interaction crosshair stops pointing at this object.
 func focus_exited() -> void:
 	pass

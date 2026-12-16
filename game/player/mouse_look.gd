@@ -1,35 +1,37 @@
 class_name MouseLook
 extends Node3D
-## Olhar em primeira pessoa: gira este nó na horizontal e a câmera filha na vertical.
-## Só reage com o mouse capturado, para o cursor livre não mexer a câmera.
+## First-person look: turns this node horizontally and the child camera vertically.
+## It only reacts with the mouse captured, so the free cursor does not move the camera.
 
-## Graus girados por pixel de movimento do mouse na tela.
+## Degrees turned per pixel of mouse motion on the screen.
 @export var sensitivity_degrees: float = 0.15
 @export var max_pitch_degrees: float = 85.0
 
-## Verdadeiro enquanto a câmera gira sozinha até um ponto; o mouse é ignorado até acabar.
+## True while the camera turns on its own to a point; the mouse is ignored until it ends.
 var _turning: bool = false
 
-## Inclinação da câmera pedida pela compensação do balanço, no referencial deste nó. A câmera
-## guarda essa inclinação multiplicada pelo olhar.
+## Camera tilt requested by the sway compensation, in this node's frame. The camera
+## keeps this tilt multiplied by the gaze.
 var _view_tilt: Basis = Basis.IDENTITY
 
 @onready var _camera: Camera3D = $Camera3D
 
 
-## Gira este nó (o Head) na horizontal e a câmera filha na vertical, com a inclinação limitada a
-## ±max_pitch_degrees; só age com o mouse capturado e fora do giro automático de turn_towards.
+## Turns this node (the Head) horizontally and the child camera vertically, with the pitch limited
+## to ±max_pitch_degrees; only acts with the mouse captured and outside turn_towards' automatic
+## turn.
 func _unhandled_input(event: InputEvent) -> void:
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or _turning:
 		return
 	var motion: InputEventMouseMotion = event as InputEventMouseMotion
 	if motion == null:
 		return
-	# screen_relative não depende da escala do SubViewport de baixa resolução (decisão 0009).
+	# screen_relative does not depend on the scale of the low-resolution SubViewport (decision
+	# 0009).
 	var turn_degrees: Vector2 = motion.screen_relative * sensitivity_degrees
 	rotate_y(deg_to_rad(-turn_degrees.x))
 	var max_pitch: float = deg_to_rad(max_pitch_degrees)
-	# O olhar vertical é medido sem a inclinação do balanço, que é reaplicada por cima.
+	# The vertical look is measured without the sway's tilt, which is reapplied on top.
 	var look_basis: Basis = _view_tilt.inverse() * _camera.basis
 	var pitch: float = clampf(
 		look_basis.get_euler().x - deg_to_rad(turn_degrees.y), -max_pitch, max_pitch
@@ -37,8 +39,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	_camera.basis = _view_tilt * Basis(Vector3.RIGHT, pitch)
 
 
-## Gira suavemente, em [param seconds], até olhar para [param point] (no mundo). Durante o giro o
-## mouse é ignorado; depois, o olhar volta a ser livre.
+## Turns smoothly, over [param seconds], until looking at [param point] (in the world). During the
+## turn the mouse is ignored; afterwards, the look is free again.
 func turn_towards(point: Vector3, seconds: float = 0.5) -> void:
 	var parent: Node3D = get_parent() as Node3D
 	var direction: Vector3 = parent.global_basis.inverse() * (point - _camera.global_position)
@@ -60,15 +62,16 @@ func turn_towards(point: Vector3, seconds: float = 0.5) -> void:
 	tween.finished.connect(func() -> void: _turning = false)
 
 
-## Troca a inclinação extra da câmera (a compensação do balanço, no referencial deste nó) pela nova,
-## sem desfazer o resto da orientação dela.
+## Swaps the camera's extra tilt (the sway compensation, in this node's frame) for the new one,
+## without undoing the rest of its orientation.
 func set_view_tilt(tilt: Basis) -> void:
-	# orthonormalized evita que o erro de arredondamento de uma troca por frame vire escala.
+	# orthonormalized keeps the rounding error of one swap per frame from turning into scale.
 	_camera.basis = (tilt * _view_tilt.inverse() * _camera.basis).orthonormalized()
 	_view_tilt = tilt
 
 
-## Passo do giro automático: [param progress] vai de 0 a 1 entre a orientação de partida e a alvo.
+## Step of the automatic turn: [param progress] goes from 0 to 1 between the start and target
+## orientations.
 func _apply_turn(
 	progress: float, start_yaw: float, start_pitch: float, target_yaw: float, target_pitch: float
 ) -> void:

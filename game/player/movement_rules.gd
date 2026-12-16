@@ -1,16 +1,16 @@
 class_name MovementRules
 extends RefCounted
-## Regras puras do movimento em primeira pessoa, no modelo do motor Source (Half-Life 2): atrito
-## no chão, aceleração proporcional à velocidade desejada e quase nenhum controle no ar
-## (decisão 0028). A componente vertical (gravidade) fica com quem chama.
+## Pure rules of first-person movement, in the Source engine's model (Half-Life 2): friction
+## on the ground, acceleration proportional to the desired speed and almost no control in the air
+## (decision 0028). The vertical component (gravity) stays with the caller.
 
-## Velocidade, em m/s, abaixo da qual a direção é tratada como parada.
+## Speed, in m/s, below which the direction is treated as stopped.
 const STOPPED_SPEED: float = 0.0001
 
 
-## Velocidade horizontal do próximo quadro no chão: aplica o atrito e depois acelera na direção do
-## input até [param max_speed]. [param wish_direction] é a direção do input no mundo; o comprimento
-## é limitado a 1.
+## Horizontal velocity of the next frame on the ground: applies the friction and then accelerates in
+## the input's direction up to [param max_speed]. [param wish_direction] is the input's direction in
+## the world; its length is limited to 1.
 static func ground_velocity(
 	current: Vector3,
 	wish_direction: Vector3,
@@ -24,8 +24,9 @@ static func ground_velocity(
 	return accelerate(slowed, wish_direction, max_speed, acceleration, delta)
 
 
-## Velocidade horizontal do próximo quadro no ar: sem atrito, e o input só leva a velocidade na
-## própria direção até [param speed_cap]. Freia o embalo contrário, mas não ganha velocidade nova.
+## Horizontal velocity of the next frame in the air: no friction, and the input only takes the
+## velocity in its own direction up to [param speed_cap]. Brakes opposite momentum, but gains no new
+## speed.
 static func air_velocity(
 	current: Vector3,
 	wish_direction: Vector3,
@@ -37,9 +38,9 @@ static func air_velocity(
 	return accelerate(current, wish_direction, max_speed, acceleration, delta, speed_cap)
 
 
-## Freia a velocidade horizontal pelo atrito: perde [param friction] × a velocidade por segundo,
-## mas nunca menos que [param friction] × [param stop_speed], então o fim da frenagem é linear e
-## o jogador para de vez em vez de deslizar para sempre.
+## Brakes the horizontal velocity by friction: loses [param friction] × the speed per second, but
+## never less than [param friction] × [param stop_speed], so the end of the braking is linear and
+## the player stops for good instead of sliding forever.
 static func apply_friction(
 	current: Vector3, friction: float, stop_speed: float, delta: float
 ) -> Vector3:
@@ -51,10 +52,10 @@ static func apply_friction(
 	return flat * (maxf(speed - drop, 0.0) / speed)
 
 
-## Acelera a velocidade horizontal na direção do input: soma até [param acceleration] ×
-## a velocidade desejada por segundo, sem passar da velocidade desejada nessa direção. A velocidade
-## desejada é [param max_speed] × o comprimento do input, limitada a [param speed_cap] só no quanto
-## falta somar (a regra do ar do Source).
+## Accelerates the horizontal velocity in the input's direction: adds up to [param acceleration] ×
+## the desired speed per second, without exceeding the desired speed in that direction. The desired
+## speed is [param max_speed] × the input's length, limited to [param speed_cap] only in how much is
+## left to add (Source's air rule).
 static func accelerate(
 	current: Vector3,
 	wish_direction: Vector3,
@@ -75,6 +76,6 @@ static func accelerate(
 	return flat + direction * minf(acceleration * wish_speed * delta, missing)
 
 
-## Velocidade vertical de saída do pulo para subir [param height] metros com a [param gravity].
+## Vertical exit speed of the jump to rise [param height] meters with [param gravity].
 static func jump_speed(gravity: float, height: float) -> float:
 	return sqrt(2.0 * maxf(gravity, 0.0) * maxf(height, 0.0))

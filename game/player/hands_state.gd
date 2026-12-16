@@ -1,8 +1,8 @@
 class_name HandsState
 extends RefCounted
-## O que as mãos do jogador estão fazendo, uma coisa por vez: a ferramenta da mão direita
-## (vara ou revólver), o diário aberto ou um item carregado com as duas mãos (peixe, galão,
-## lâmpada).
+## What the player's hands are doing, one thing at a time: the right hand's tool
+## (rod or revolver), the journal open or an item carried with both hands (fish, fuel can,
+## bulb).
 
 signal changed
 
@@ -10,26 +10,26 @@ enum Mode { TOOL, JOURNAL, CARRYING }
 enum Tool { ROD, REVOLVER }
 
 var mode: Mode = Mode.TOOL
-## Ferramenta da mão direita, usada no modo TOOL.
+## The right hand's tool, used in the TOOL mode.
 var tool: Tool = Tool.ROD
-## A ferramenta está em uso (linha na água): nada mais pode ocupar as mãos até ela parar.
+## The tool is in use (line in the water): nothing else can occupy the hands until it stops.
 var tool_busy: bool = false
 var carried_item: ItemData
 var carried_amount: int = 0
 
 
-## A ferramenta da mão direita pode ser usada: as mãos estão no modo TOOL.
+## The right hand's tool can be used: the hands are in the TOOL mode.
 func can_use_tool() -> bool:
 	return mode == Mode.TOOL
 
 
-## A ferramenta pedida é a que está na mão e pode ser usada.
+## The requested tool is the one in hand and can be used.
 func is_tool_ready(which: Tool) -> bool:
 	return mode == Mode.TOOL and tool == which
 
 
-## Troca a ferramenta da mão direita, só com as mãos no modo TOOL. A ferramenta que estava em
-## uso (linha na água) ouve changed e se cancela.
+## Switches the right hand's tool, only with the hands in the TOOL mode. The tool that was in
+## use (line in the water) hears changed and cancels itself.
 func select_tool(which: Tool) -> bool:
 	if mode != Mode.TOOL or tool == which:
 		return false
@@ -38,22 +38,22 @@ func select_tool(which: Tool) -> bool:
 	return true
 
 
-## Pegar algo com as duas mãos exige as mãos no modo TOOL e a ferramenta parada.
+## Picking something up with both hands requires the hands in the TOOL mode and the tool idle.
 func can_take_item() -> bool:
 	return mode == Mode.TOOL and not tool_busy
 
 
-## As mãos carregam um item.
+## The hands are carrying an item.
 func is_carrying() -> bool:
 	return mode == Mode.CARRYING
 
 
-## As mãos carregam exatamente este item.
+## The hands are carrying exactly this item.
 func is_carrying_item(item: ItemData) -> bool:
 	return is_carrying() and item != null and carried_item == item
 
 
-## Abre ou fecha o diário. Devolve false quando as mãos estão ocupadas.
+## Opens or closes the journal. Returns false when the hands are busy.
 func toggle_journal() -> bool:
 	if mode == Mode.JOURNAL:
 		_set_mode(Mode.TOOL)
@@ -64,7 +64,7 @@ func toggle_journal() -> bool:
 	return false
 
 
-## Passa a carregar um item. Devolve false quando as mãos não estão livres.
+## Starts carrying an item. Returns false when the hands are not free.
 func start_carrying(item: ItemData, amount: int) -> bool:
 	if not can_take_item() or item == null or amount <= 0:
 		return false
@@ -74,7 +74,7 @@ func start_carrying(item: ItemData, amount: int) -> bool:
 	return true
 
 
-## Esvazia as mãos. Quem chama lê [member carried_item] e [member carried_amount] antes.
+## Empties the hands. The caller reads [member carried_item] and [member carried_amount] first.
 func stop_carrying() -> void:
 	if mode != Mode.CARRYING:
 		return
@@ -83,7 +83,7 @@ func stop_carrying() -> void:
 	_set_mode(Mode.TOOL)
 
 
-## Troca o modo das mãos e avisa pelo sinal changed.
+## Changes the hands' mode and announces it through the changed signal.
 func _set_mode(new_mode: Mode) -> void:
 	mode = new_mode
 	changed.emit()

@@ -1,12 +1,13 @@
 class_name StanceRules
 extends RefCounted
-## Regras puras da postura do jogador: andar, correr ou agachado.
+## Pure rules of the player's stance: walking, sprinting or crouched.
 
 enum Stance { STANDING, SPRINTING, CROUCHING }
 
 
-## Decide a postura do quadro. No ar, a postura não muda; no chão, agachar vence a corrida,
-## agachado só levanta com espaço livre acima, e correr exige estar em pé e andando para frente.
+## Decides the frame's stance. In the air, the stance does not change; on the ground, crouch beats
+## sprint, crouched only stands up with free room above, and sprinting requires standing and walking
+## forward.
 static func resolve(
 	current: Stance,
 	wants_sprint: bool,
@@ -15,8 +16,8 @@ static func resolve(
 	can_stand: bool,
 	on_floor: bool = true,
 ) -> Stance:
-	# Agachar no ar encolhe a cápsula de cima para baixo e a câmera despenca, como se o jogador
-	# caísse. Quem segura o agachar no ar agacha ao pousar.
+	# Crouching in the air shrinks the capsule from top to bottom and the camera plummets, as if the
+	# player fell. Whoever holds crouch in the air crouches on landing.
 	if not on_floor:
 		return current
 	if wants_crouch:
@@ -28,7 +29,7 @@ static func resolve(
 	return Stance.STANDING
 
 
-## Multiplicador da velocidade de caminhada na postura.
+## Walking speed multiplier in the stance.
 static func speed_multiplier(
 	stance: Stance, sprint_multiplier: float, crouch_multiplier: float
 ) -> float:
@@ -40,11 +41,11 @@ static func speed_multiplier(
 	return 1.0
 
 
-## Altura da cápsula que a postura pede.
+## Capsule height the stance asks for.
 static func target_height(stance: Stance, stand_height: float, crouch_height: float) -> float:
 	return crouch_height if stance == Stance.CROUCHING else stand_height
 
 
-## Aproxima a altura atual da altura pedida, sem passar dela.
+## Brings the current height closer to the requested height, without overshooting it.
 static func next_height(current: float, target: float, speed: float, delta: float) -> float:
 	return move_toward(current, target, speed * delta)

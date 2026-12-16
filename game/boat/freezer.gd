@@ -1,11 +1,11 @@
 class_name Freezer
 extends Interactable
-## Freezer da cabine. Um peixe só conta para o pedido depois de guardado aqui.
+## The cabin's freezer. A fish only counts toward the order after it is stored here.
 
 signal fish_stored(fish: FishData, amount: int)
 
 
-## Dica de interação: guardar o peixe carregado. Vazia se as mãos não carregam um peixe.
+## Interaction hint: store the carried fish. Empty if the hands are not carrying a fish.
 func get_prompt(hands: Hands) -> String:
 	var fish: FishData = hands.state.carried_item as FishData
 	if not hands.state.is_carrying() or fish == null:
@@ -13,7 +13,7 @@ func get_prompt(hands: Hands) -> String:
 	return "Store %s" % fish.display_name
 
 
-## Guarda o peixe carregado, com a quantidade, e emite fish_stored.
+## Stores the carried fish, with the quantity, and emits fish_stored.
 func interact(hands: Hands) -> void:
 	var fish: FishData = hands.state.carried_item as FishData
 	if not hands.state.is_carrying() or fish == null:
