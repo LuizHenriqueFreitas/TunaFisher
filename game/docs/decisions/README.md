@@ -1,25 +1,25 @@
-# Decisões
+# Decisions
 
-Uma nota por decisão estrutural, numerada em sequência: `NNNN-titulo-curto.md`.
-Decisão aceita não é editada para mudar de ideia: crie uma nova e marque a antiga como "substituída por NNNN".
+One note per structural decision, numbered in sequence: `NNNN-short-title.md`.
+An accepted decision is not edited to change one's mind: create a new one and mark the old one as "superseded by NNNN".
 
-Modelo:
+Template:
 
 ```markdown
-# NNNN — Título
+# NNNN — Title
 
-- **Data**: AAAA-MM
-- **Status**: aceita | substituída por NNNN
+- **Date**: YYYY-MM
+- **Status**: accepted | superseded by NNNN
 
-## Contexto
-O problema e as restrições.
+## Context
+The problem and the constraints.
 
-## Decisão
-O que foi escolhido.
+## Decision
+What was chosen.
 
-## Alternativas descartadas
-Cada uma com o motivo.
+## Alternatives discarded
+Each one with the reason.
 
-## Consequências
-O que isso facilita e o que dificulta.
+## Consequences
+What this makes easier and what it makes harder.
 ```

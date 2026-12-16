@@ -1,39 +1,39 @@
-# Convenções de GDScript
+# GDScript conventions
 
-Base: guia de estilo oficial do Godot 4. Formatação é responsabilidade do `gdformat`; este documento cobre o que a ferramenta não decide.
+Base: the official Godot 4 style guide. Formatting is `gdformat`'s job; this document covers what the tool does not decide.
 
-## Nomes
+## Names
 
-| Elemento | Padrão | Exemplo |
+| Element | Pattern | Example |
 |---|---|---|
-| Arquivo `.gd` / `.tscn` | snake_case | `player_controller.gd` |
-| `class_name`, nó | PascalCase | `class_name HealthComponent`, nó `HurtBox` |
-| Função, variável | snake_case | `apply_damage()`, `max_speed` |
-| Membro privado | prefixo `_` | `_velocity_buffer`, `_on_timer_timeout()` |
-| Constante, valor de enum | CONSTANT_CASE | `const MAX_JUMPS: int = 2`, `State.FALLING` |
+| `.gd` / `.tscn` file | snake_case | `player_controller.gd` |
+| `class_name`, node | PascalCase | `class_name HealthComponent`, node `HurtBox` |
+| Function, variable | snake_case | `apply_damage()`, `max_speed` |
+| Private member | `_` prefix | `_velocity_buffer`, `_on_timer_timeout()` |
+| Constant, enum value | CONSTANT_CASE | `const MAX_JUMPS: int = 2`, `State.FALLING` |
 | Enum | PascalCase | `enum State { IDLE, RUNNING }` |
-| Sinal | snake_case, passado | `health_changed`, `died` |
-| Handler de sinal | `_on_<emissor>_<sinal>` | `_on_hurt_box_area_entered` |
-| Ação de input | snake_case semântico | `move_left`, `jump`, `attack` |
+| Signal | snake_case, past tense | `health_changed`, `died` |
+| Signal handler | `_on_<emitter>_<signal>` | `_on_hurt_box_area_entered` |
+| Input action | semantic snake_case | `move_left`, `jump`, `attack` |
 
-## Ordem dentro do script
+## Order inside the script
 
 1. `@tool`, `class_name`, `extends`
-2. `##` comentário de documentação da classe
+2. `##` class documentation comment
 3. `signal`
 4. `enum`
 5. `const`
 6. `@export` vars
-7. vars públicas
-8. vars privadas (`_`)
+7. public vars
+8. private vars (`_`)
 9. `@onready` vars
 10. `_init()`, `_enter_tree()`, `_ready()`
-11. demais virtuais (`_process`, `_physics_process`, `_input`, `_unhandled_input`...)
-12. métodos públicos
-13. métodos privados
-14. classes internas
+11. other virtuals (`_process`, `_physics_process`, `_input`, `_unhandled_input`...)
+12. public methods
+13. private methods
+14. inner classes
 
-## Tipagem
+## Typing
 
 ```gdscript
 var speed: float = 200.0
@@ -42,21 +42,21 @@ var timer: Timer = Timer.new()
 var targets: Array[Enemy] = []
 var scores: Dictionary[String, int] = {}
 
-## Tira `amount` da vida; `source` é quem causou o dano.
+## Takes `amount` from health; `source` is who caused the damage.
 func apply_damage(amount: int, source: Node2D) -> void:
 	pass
 
-## Devolve se a vida ainda está acima de zero.
+## Returns whether health is still above zero.
 func is_alive() -> bool:
 	return _health > 0
 ```
 
-- Tipo sempre escrito à esquerda: nunca `var x = ...` (sem tipo) nem `:=` (tipo inferido), inclusive em `test/`. Vale para variáveis, constantes, parâmetros com valor padrão e iteradores de `for`. O parse do check reprova os dois (decisão 0024).
-- Mesmo quando o lado direito já mostra o tipo: `var timer: Timer = Timer.new()`, `func shoot(spread: float = 0.0)`, `for enemy: Enemy in enemies:`.
-- Literal numérico com o tipo declarado: `var speed: float = 200.0`. Com `:=`, `200` viraria `int`, e uma atribuição posterior de `150.5` seria truncada para `150` sem erro.
-- Use `as` com verificação ao converter: `var enemy: Enemy = body as Enemy` seguido de `if enemy == null: return`.
+- The type is always written on the left: never `var x = ...` (no type) or `:=` (inferred type), `test/` included. It applies to variables, constants, parameters with a default value and `for` iterators. The check's parse fails both (decision 0024).
+- Even when the right side already shows the type: `var timer: Timer = Timer.new()`, `func shoot(spread: float = 0.0)`, `for enemy: Enemy in enemies:`.
+- A numeric literal with the declared type: `var speed: float = 200.0`. With `:=`, `200` would become an `int`, and a later assignment of `150.5` would be truncated to `150` without an error.
+- Use `as` with a check when converting: `var enemy: Enemy = body as Enemy` followed by `if enemy == null: return`.
 
-## Godot 3 → Godot 4 (nunca usar a coluna da esquerda)
+## Godot 3 → Godot 4 (never use the left column)
 
 | Godot 3 | Godot 4 |
 |---|---|
@@ -71,43 +71,44 @@ func is_alive() -> bool:
 | `setget` | `var x: int: set = _set_x, get = _get_x` |
 | `tool` | `@tool` |
 
-## Referências a nós
+## Node references
 
-- `@onready var sprite: Sprite2D = $Sprite2D` para filhos diretos.
-- Nós usados de longe dentro da mesma cena: marque como nome único e use `%NomeUnico`.
-- Proibido: caminhos longos (`$A/B/C/D`), `get_parent().get_parent()`, `get_node()` com string montada.
+- `@onready var sprite: Sprite2D = $Sprite2D` for direct children.
+- Nodes used from far away inside the same scene: mark them as unique names and use `%UniqueName`.
+- Forbidden: long paths (`$A/B/C/D`), `get_parent().get_parent()`, `get_node()` with a built string.
 
-## Comunicação entre nós
+## Communication between nodes
 
-- **Call down, signal up**: pai chama métodos dos filhos; filho emite sinais que o pai escuta.
-- Irmãos se comunicam pelo pai ou por sinais, nunca por referência direta. Exceção: um componente pode referenciar outro componente da mesma cena por `@export` tipado (`@export var health: HealthComponent`), atribuído no editor (decisão 0006).
-- Autoloads só para estado genuinamente global (save, configurações, transição de cena). Cada novo autoload exige nota em `docs/decisions/`.
+- **Call down, signal up**: the parent calls the children's methods; a child emits signals the parent listens to.
+- Siblings communicate through the parent or through signals, never through a direct reference. Exception: a component can reference another component of the same scene through a typed `@export` (`@export var health: HealthComponent`), assigned in the editor (decision 0006).
+- Autoloads only for truly global state (save, settings, scene transition). Each new autoload requires a note in `docs/decisions/`.
 
-## Responsabilidade e acoplamento
+## Responsibility and coupling
 
-- Um script, uma responsabilidade. Se uma tarefa daria ao script um segundo motivo para mudar (ex.: o player passa a cuidar de vida além de movimento), a parte nova nasce em um nó-componente próprio (`HealthComponent`, `HurtBox`) em vez de crescer o script.
-- Regras de jogo (dano, custo, cooldown, progressão) ficam em funções puras ou em classes `RefCounted` sem dependência da árvore de cena. O nó só lê input, chama a regra e aplica o resultado. Isso torna a regra testável em `test/unit/`.
-- Um componente não conhece quem o usa: recebe valores por `@export` ou por método e informa por sinal. Ele pode depender de outro componente via `@export` tipado (ver "Comunicação entre nós"), mas nunca do script do pai.
-- Componentes usados por mais de uma feature ficam em `components/`; os exclusivos de uma feature ficam na pasta dela.
-- Variações de conteúdo (tipos de inimigo, itens, upgrades) são dados em `Resource` (`.tres`), não ramos `if`/`match` no código. Adicionar uma variação não deve exigir editar lógica existente.
-- Script passando de ~200 linhas é sinal de alerta. Código já existente que viola estas regras não é refatorado sem pedido: aponte e proponha a divisão no plano ou no resumo.
+- One script, one responsibility. If a task would give the script a second reason to change (e.g. the player starts handling health besides movement), the new part is born in a component node of its own (`HealthComponent`, `HurtBox`) instead of growing the script.
+- Game rules (damage, cost, cooldown, progression) live in pure functions or in `RefCounted` classes with no dependency on the scene tree. The node only reads input, calls the rule and applies the result. That makes the rule testable in `test/unit/`.
+- A component does not know who uses it: it receives values through `@export` or a method and reports through a signal. It can depend on another component through a typed `@export` (see "Communication between nodes"), but never on the parent's script.
+- Components used by more than one feature live in `components/`; those exclusive to a feature live in its folder.
+- Content variations (enemy types, items, upgrades) are data in a `Resource` (`.tres`), not `if`/`match` branches in the code. Adding a variation should not require editing existing logic.
+- A script going past ~200 lines is a warning sign. Existing code that breaks these rules is not refactored without a request: point it out and propose the split in the plan or in the summary.
 
-## Valores e configuração
+## Values and configuration
 
-- `@export` para valores ajustáveis por instância (velocidade de um inimigo específico).
-- `Resource` (`.tres`) para conjuntos de valores que definem uma variação de conteúdo (ver "Responsabilidade e acoplamento").
-- Constantes em script de configuração para valores globais compartilhados.
-- Nenhum número mágico no meio da lógica.
+- `@export` for values tunable per instance (the speed of a specific enemy).
+- `Resource` (`.tres`) for sets of values that define a content variation (see "Responsibility and coupling").
+- Constants in a configuration script for shared global values.
+- No magic number in the middle of the logic.
 
-## Física e processamento
+## Physics and processing
 
-- Movimento e física em `_physics_process(delta)`; visual e UI em `_process(delta)`.
-- `velocity` de `CharacterBody2D` é em unidades por segundo: `move_and_slide()` já aplica o `delta`. Acelerações (`velocity.y += gravity * delta`) e deslocamentos manuais (`position += dir * speed * delta`) multiplicam por `delta`.
-- Camadas de colisão nomeadas em Project Settings e documentadas em `docs/architecture.md`.
+- Movement and physics in `_physics_process(delta)`; visuals and UI in `_process(delta)`.
+- A `CharacterBody2D`'s `velocity` is in units per second: `move_and_slide()` already applies the `delta`. Accelerations (`velocity.y += gravity * delta`) and manual displacements (`position += dir * speed * delta`) multiply by `delta`.
+- Collision layers named in Project Settings and documented in `docs/architecture.md`.
 
-## Comentários
+## Comments
 
-- `##` em **toda função do jogo** (pública, privada, virtual ou handler de sinal), na linha logo acima dela, e na classe (decisão 0022). Uma linha com o contrato: o que faz ou garante, no presente, sem repetir o nome. Mais linhas só para regra não óbvia, efeito colateral ou caso de borda. Vale fora de `test/` e `addons/`.
-- Função alterada precisa do `##` atualizado ou confirmado: o check compara com o `HEAD` (`node scripts/check-doc-review.mjs --reviewed "arquivo::funcao"` confirma um `##` que continua correto).
-- `#` comum só para explicar **por quê**: uma regra de design, um contorno de bug, um valor não óbvio. Fica dentro do corpo, nunca no lugar do `##`.
-- Nada de comentário que repete o código.
+- Comments are written in English, like everything in the repository (decision 0030).
+- `##` on **every game function** (public, private, virtual or signal handler), on the line right above it, and on the class (decision 0022). One line with the contract: what it does or guarantees, in the present tense, without repeating the name. More lines only for a non-obvious rule, a side effect or an edge case. It applies outside `test/` and `addons/`.
+- A changed function needs its `##` updated or confirmed: the check compares with `HEAD` (`node scripts/check-doc-review.mjs --reviewed "file::function"` confirms a `##` that is still correct).
+- A plain `#` only to explain **why**: a design rule, a bug workaround, a non-obvious value. It goes inside the body, never in place of the `##`.
+- No comment that repeats the code.

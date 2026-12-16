@@ -1,129 +1,129 @@
-# Arquitetura
+# Architecture
 
-Visão do projeto como ele está **agora**. Atualize no mesmo passo de qualquer mudança nos itens abaixo.
+A view of the project as it is **now**. Update it in the same step as any change to the items below.
 
-## Visão geral
-Roguelite noturno de pesca e sobrevivência em primeira pessoa, para Windows, com Forward+ (decisão 0010). A cada noite (23:00 às 06:00, 7 min reais) o jogador cumpre um pedido de peixes num barco ancorado, mantém a iluminação e sobrevive a inimigos. Entre as noites, escolhe cartas de boost. A run acaba com 3 pedidos falhos ou com a morte.
+## Overview
+A first-person night fishing and survival roguelite, for Windows, with Forward+ (decision 0010). Each night (23:00 to 06:00, 7 real minutes) the player fulfills a fish order on an anchored boat, keeps the lighting up and survives enemies. Between nights, they pick boost cards. The run ends with 3 failed orders or with death.
 
-- Escopo, regras combinadas e roteiro de marcos: `docs/mvp-scope.md`.
-- Estado da run: decisão 0013. Navegação dos inimigos: decisão 0014. Meta-progressão: decisão 0015. Mar e céu por addons: decisão 0016. Câmera e balanço do barco: decisão 0008. Visual retrô em baixa resolução: decisão 0009. Assets e registro de IA: decisão 0011 e `docs/assets.md`. Comunicação do mundo com o HUD: decisão 0012.
+- Scope, agreed rules and milestone roadmap: `docs/mvp-scope.md`.
+- Run state: decision 0013. Enemy navigation: decision 0014. Meta progress: decision 0015. Sea and sky from addons: decision 0016. Camera and boat sway: decision 0008. Low-resolution retro look: decision 0009. Assets and AI log: decision 0011 and `docs/assets.md`. Communication from the world to the HUD: decision 0012.
 
-## Organização de pastas
-Organização por feature: cada cena fica junto do seu script e dos recursos exclusivos dela.
+## Folder organization
+Organized by feature: each scene lives next to its script and its exclusive resources.
 
 ```
-<feature>/          ex.: player/, enemies/, ui/hud/
-  <nome>.tscn
-  <nome>.gd
-components/         componentes reutilizados por mais de uma feature (ex.: health_component)
-config/             constantes globais compartilhadas (ex.: PhysicsLayers)
-assets/             arte, áudio e fontes compartilhados
-autoload/           singletons (cada um com decisão registrada)
-test/unit/          testes de regras puras
-test/scenes/        testes de cena (gdUnit4 scene runner)
+<feature>/          e.g. player/, enemies/, ui/hud/
+  <name>.tscn
+  <name>.gd
+components/         components reused by more than one feature (e.g. health_component)
+config/             shared global constants (e.g. PhysicsLayers)
+assets/             shared art, audio and fonts
+autoload/           singletons (each one with a recorded decision)
+test/unit/          tests of pure rules
+test/scenes/        scene tests (gdUnit4 scene runner)
 ```
 
-## Cenas principais
-- `main/main.tscn` (cena principal) → `Main` (`Node`) → `MainMenu` e `UpgradesScreen` (ver `docs/systems/meta.md`). Abre no menu principal, cria a `Run` a partir de `run_scene` (`@export`), troca por uma nova ou volta ao menu quando o jogador pede e controla a captura do mouse. Com um menu aberto (seleção de cartas ou fim de run), o clique não recaptura o mouse.
-- `run/run.tscn` → `Run` (`Node`, dona do `RunState`; decisão 0013; ver `docs/systems/run.md`), com filhos nesta ordem:
-  - `Hud`, primeiro, para conectar o canal antes do `_ready` do mundo (decisão 0012);
-  - `LowResView` (`SubViewportContainer`, `stretch_shrink` 2, filtro nearest) → `SubViewport` (áudio 3D ligado), onde a `Run` cria cada `Night`. O 3D renderiza em 576×324, porque o stretch `canvas_items` fixa a base lógica em 1152×648, e é ampliado sem filtro (decisão 0009);
+## Main scenes
+- `main/main.tscn` (main scene) → `Main` (`Node`) → `MainMenu` and `UpgradesScreen` (see `docs/systems/meta.md`). Opens on the main menu, creates the `Run` from `run_scene` (`@export`), swaps it for a new one or goes back to the menu when the player asks, and controls the mouse capture. With a menu open (card selection or run over), a click does not recapture the mouse.
+- `run/run.tscn` → `Run` (`Node`, owner of the `RunState`; decision 0013; see `docs/systems/run.md`), with children in this order:
+  - `Hud`, first, to connect the channel before the world's `_ready` (decision 0012);
+  - `LowResView` (`SubViewportContainer`, `stretch_shrink` 2, nearest filter) → `SubViewport` (3D audio on), where the `Run` creates each `Night`. The 3D renders at 576×324, because the `canvas_items` stretch fixes the logical base at 1152×648, and is scaled up without filtering (decision 0009);
   - `TransitionOverlay`;
-  - `CardSelectionScreen` (camada 2), a seleção de cartas;
-  - `PauseMenu` (camada 2, processa com o jogo pausado), a pausa;
-  - `RunOverScreen` (camada 2).
+  - `CardSelectionScreen` (layer 2), the card selection;
+  - `PauseMenu` (layer 2, processes with the game paused), the pause;
+  - `RunOverScreen` (layer 2).
 
-  A interface (`Hud` e overlays) fica fora do `SubViewport`, em resolução nativa.
-- `ui/hud/hud.tscn` → `Hud` (`CanvasLayer`) → `DamageFlash`, `Crosshair`, `Prompt`, `HoldBar`, `Hint`, `Bait`, `Ammo`, `Health` e `Battery` (rótulo e barra), `HintTimer`, `CastMeterView`, `FightView` e `NotePanel`. `reset()` limpa o que sobrou de uma noite. Recebe tudo pelo canal `HudEvents` (decisão 0012).
-- `ui/run_over/run_over_screen.tscn` → `RunOverScreen` (`CanvasLayer`) → `Background` → `Content` com título, `%Message`, `%Nights` e `%NewRunButton`.
-- `ui/transition_overlay/transition_overlay.tscn` → `TransitionOverlay` (`CanvasLayer`) → `Shade` (`ColorRect`) e `Message` (`Label`). Transições que podem ser aguardadas com `await`: `play_dawn()` escurece a tela e mostra "6:00 AM / The night is over."; `cover()` cobre de preto; `reveal(title)` mostra um título e revela a cena.
-- `player/player.tscn` → `Player` (`CharacterBody3D`) → `Stance` (`PlayerStance`: corrida e agachar; ver `docs/systems/movement.md`), `CeilingCheck`, `Health` (vida; ver `docs/systems/combat.md`) e `Head` (`MouseLook`, com o filho `ViewStabilizer`, que compensa parte do balanço do barco na câmera):
-  - `Journal`, página com `Label3D`;
+  The interface (`Hud` and overlays) stays outside the `SubViewport`, at native resolution.
+- `ui/hud/hud.tscn` → `Hud` (`CanvasLayer`) → `DamageFlash`, `Crosshair`, `Prompt`, `HoldBar`, `Hint`, `Bait`, `Ammo`, `Health` and `Battery` (label and bar), `HintTimer`, `CastMeterView`, `FightView` and `NotePanel`. `reset()` clears what is left from a night. It receives everything through the `HudEvents` channel (decision 0012).
+- `ui/run_over/run_over_screen.tscn` → `RunOverScreen` (`CanvasLayer`) → `Background` → `Content` with the title, `%Message`, `%Nights` and `%NewRunButton`.
+- `ui/transition_overlay/transition_overlay.tscn` → `TransitionOverlay` (`CanvasLayer`) → `Shade` (`ColorRect`) and `Message` (`Label`). Transitions that can be awaited with `await`: `play_dawn()` darkens the screen and shows "6:00 AM / The night is over."; `cover()` covers it in black; `reveal(title)` shows a title and reveals the scene.
+- `player/player.tscn` → `Player` (`CharacterBody3D`) → `Stance` (`PlayerStance`: sprint and crouch; see `docs/systems/movement.md`), `CeilingCheck`, `Health` (health; see `docs/systems/combat.md`) and `Head` (`MouseLook`, with the child `ViewStabilizer`, which offsets part of the boat sway in the camera):
+  - `Journal`, a page with a `Label3D`;
   - `Camera3D` → `Hands` (`%Hands`) → `CarriedItemModel`;
-  - `Camera3D` → `FishingRod` → `Grip` (pivô na empunhadura) → `Model` (com a `Tip`, a ponta da vara), `RodSwing` (o gesto da vara no lançamento), `FishingHook` (`RigidBody3D`, `top_level`) e `FishingLine` (`top_level`);
-  - `Camera3D` → `Interactor` (RayCast de interação);
-  - `Camera3D` → `Flashlight` (`flashlight/flashlight.tscn`), a lanterna da mão esquerda, com `Model`, `Beam` (`SpotLight3D`) e `LightStun` (`ShapeCast3D` que atordoa);
-  - `Camera3D` → `Revolver` (`weapons/revolver.tscn`), a arma da mão direita, com `Aim` (RayCast), `Model` e `MuzzleFlash`.
+  - `Camera3D` → `FishingRod` → `Grip` (pivot at the handle) → `Model` (with the `Tip`, the rod's tip), `RodSwing` (the rod's gesture when casting), `FishingHook` (`RigidBody3D`, `top_level`) and `FishingLine` (`top_level`);
+  - `Camera3D` → `Interactor` (interaction RayCast);
+  - `Camera3D` → `Flashlight` (`flashlight/flashlight.tscn`), the left hand's flashlight, with `Model`, `Beam` (`SpotLight3D`) and `LightStun` (`ShapeCast3D` that stuns);
+  - `Camera3D` → `Revolver` (`weapons/revolver.tscn`), the right hand's weapon, with `Aim` (RayCast), `Model` and `MuzzleFlash`.
 
-  Jogador em primeira pessoa (ver `docs/systems/movement.md`). `Player.apply_stats(stats)` aplica os bônus das cartas aos componentes (`%FishingRod`, `%Revolver`, `%Flashlight`, `Health`). Mãos em `docs/systems/hands.md`, diário em `docs/systems/order.md`, vara em `docs/systems/fishing.md` e lanterna em `docs/systems/lighting.md`.
-- `boat/boat.tscn` → `Boat` (`Node3D`) → `Hull` e `Cabin` (`CSGCombiner3D` com colisão, camada `world`). Barco greybox de 14×5 m com o convés em y = 1. A cabine fica na proa, com a porta voltada para a popa. Dentro dela ficam a mesa (caixa CSG; decisão 0011), o `Freezer` (cena `boat/freezer.tscn`, `Interactable`), o `Helm` (cena `boat/helm.tscn`, `Interactable`), o volante no centro da parede da frente, e, dos dois lados da porta, as caixas `FuelCans` e `SpareBulbs` (`SupplyCrate`). Na mesa fica a `BatteryBox`, a caixa de pilhas da lanterna. O casco vai de y = -3 a 1 para o fundo não aparecer nas cavas das ondas (o mar fica em y = -0,6). O `Hull` tem 4 postes nas amuradas para as lâmpadas. O `Boat` está no grupo `boat_navigation`, e o filho `Navigation` (`BoatNavigation`) monta a malha de navegação ao carregar (decisão 0014; ver `docs/systems/enemies.md`). O filho `Lighting` (`lighting/boat_lighting.tscn`) tem o gerador na popa, as 6 lâmpadas, as luzes de emergência e o sorteio de falhas (ver `docs/systems/lighting.md`).
-- `night/night.tscn` → `Night` (`Node3D`, gera o pedido, aplica os bônus das cartas e a curva de dificuldade (`difficulty`) e encerra a noite; ver `docs/systems/night.md` e `docs/systems/difficulty.md`):
-  - `NightClock`, o tempo da noite;
-  - `Storm`, a tempestade sorteada para a noite, e `StormWeather`, a chuva e os relâmpagos (ver `docs/systems/storm.md`);
-  - `Sky3D` (addon, decisão 0016) com `night/sky_environment.tres` e o `SkyDriver`, que o guia pelo `NightClock` e pela tempestade: estrelas, lua, amanhecer e céu fechado;
+  First-person player (see `docs/systems/movement.md`). `Player.apply_stats(stats)` applies the card bonuses to the components (`%FishingRod`, `%Revolver`, `%Flashlight`, `Health`). Hands in `docs/systems/hands.md`, journal in `docs/systems/order.md`, rod in `docs/systems/fishing.md` and flashlight in `docs/systems/lighting.md`.
+- `boat/boat.tscn` → `Boat` (`Node3D`) → `Hull` and `Cabin` (`CSGCombiner3D` with collision, `world` layer). A 14×5 m greybox boat with the deck at y = 1. The cabin is at the bow, with the door facing the stern. Inside it are the table (CSG box; decision 0011), the `Freezer` (scene `boat/freezer.tscn`, `Interactable`), the `Helm` (scene `boat/helm.tscn`, `Interactable`), the wheel at the center of the front wall, and, on both sides of the door, the `FuelCans` and `SpareBulbs` crates (`SupplyCrate`). On the table is the `BatteryBox`, the flashlight's battery box. The hull goes from y = -3 to 1 so the bottom does not show in the wave troughs (the sea is at y = -0.6). The `Hull` has 4 posts on the railings for the bulbs. The `Boat` is in the `boat_navigation` group, and the child `Navigation` (`BoatNavigation`) builds the navigation mesh on load (decision 0014; see `docs/systems/enemies.md`). The child `Lighting` (`lighting/boat_lighting.tscn`) has the generator at the stern, the 6 bulbs, the emergency lights and the failure draw (see `docs/systems/lighting.md`).
+- `night/night.tscn` → `Night` (`Node3D`, generates the order, applies the card bonuses and the difficulty curve (`difficulty`) and ends the night; see `docs/systems/night.md` and `docs/systems/difficulty.md`):
+  - `NightClock`, the night's time;
+  - `Storm`, the storm drawn for the night, and `StormWeather`, the rain and the lightning (see `docs/systems/storm.md`);
+  - `Sky3D` (addon, decision 0016) with `night/sky_environment.tres` and the `SkyDriver`, which drives it by the `NightClock` and the storm: stars, moon, dawn and overcast sky;
   - `Boat`;
-  - `WallClock`, o relógio de ponteiros da cabine, ligado ao `NightClock`;
-  - `TableNote`, o bilhete dos clientes na mesa (ver `docs/systems/run.md`);
-  - `Actors`, com tudo o que congela no amanhecer: o `Player`, que começa na cabine olhando para a porta, o `FishmanSpawner` (`ClimbPoints` e os peixes-homens criados) e o `FlyerSpawner` (voadores da tempestade); ver `docs/systems/enemies.md`;
-  - `Items`, itens largados no convés (`DroppedItem`);
-  - `OutsideWorld` (`BoatSway`), com `Sea` (nó `Ocean` do addon Boujie Water Shader, com ondas; decisão 0016), `Water` (`WaterSurface`, a física da superfície), `DrownZone` (afoga o jogador que cai no mar) e o `Environment` do céu girando junto (`sky_rotation`). Tudo o que fica fora do barco entra aqui (decisão 0008; ver `docs/systems/sway.md`).
+  - `WallClock`, the cabin's analog clock, linked to the `NightClock`;
+  - `TableNote`, the clients' note on the table (see `docs/systems/run.md`);
+  - `Actors`, with everything that freezes at dawn: the `Player`, who starts in the cabin facing the door, the `FishmanSpawner` (`ClimbPoints` and the fishmen created) and the `FlyerSpawner` (storm flyers); see `docs/systems/enemies.md`;
+  - `Items`, items dropped on the deck (`DroppedItem`);
+  - `OutsideWorld` (`BoatSway`), with `Sea` (the Boujie Water Shader addon's `Ocean` node, with waves; decision 0016), `Water` (`WaterSurface`, the surface physics), `DrownZone` (drowns the player who falls into the sea) and the sky's `Environment` rotating along (`sky_rotation`). Everything outside the boat goes in here (decision 0008; see `docs/systems/sway.md`).
 
 ## Autoloads
-_Nenhum._
+_None._
 
-## Sinais entre sistemas
-- `NightClock.dawn_reached` → `Night._on_night_clock_dawn_reached` — congela `Actors` e a `Lighting` do barco e encerra a noite.
-- `Helm.steered` → `Night._on_helm_steered` — com o pedido completo, o volante encerra a noite como o amanhecer.
-- `Night.night_finished(order)` → `Run._on_night_night_finished` — amanhecer (ou volta pelo volante), avaliação do pedido e próxima noite ou fim de run.
-- `DrownZone.player_drowned` → `Night._on_drown_zone_player_drowned` — o afogamento tira toda a vida do jogador.
-- `Player.health.died` → `Night._on_player_health_died` → `Night.player_died` → `Run._on_night_player_died` — a morte congela a noite e encerra a run com "YOU DIED".
-- `Run.run_over` e `Run.menu_opened` → `Main._open_menu` — solta o mouse para a seleção de cartas e o fim de run; `Run.menu_closed` → `Main._close_menu` o recaptura.
-- `CardSelectionScreen.card_chosen`, `card_replaced`, `refused` e `reroll_requested` → `Run` — a `Run` aplica no `RunState` e segue para a noite.
-- `RunOverScreen.new_run_requested` → `Run.new_run_requested` → `Main._on_run_new_run_requested` — troca a `Run` por uma nova. `RunOverScreen.main_menu_requested` → `Run.main_menu_requested` → `Main._on_run_main_menu_requested` — libera a `Run` e volta ao menu.
-- `PauseMenu.toggle_requested`, `resume_requested` e `quit_requested` → `Run` — pausa, continua ou sai; `Run.quit_to_menu_requested` → `Main` volta ao menu.
-- `MainMenu.new_run_requested`, `upgrades_requested` e `quit_requested` e `UpgradesScreen.back_requested` → `Main`.
-- `Storm.strength_changed(strength)` → `Night._on_storm_strength_changed` — a `Night` repassa a intensidade ao céu (`SkyDriver`), ao balanço, ao clima (`StormWeather`) e às falhas de manutenção.
-- `NightOrder.changed` → `Journal._refresh` — o diário reescreve o texto a cada entrega. A ligação é feita em `Journal.display()`, que a `Night` chama via `Player.journal`.
-- `Freezer.fish_stored(fish, amount)` → `Night._on_freezer_fish_stored` — entrega o peixe ao pedido.
-- `Hands.item_dropped(item, amount, at)` → `Night._on_hands_item_dropped` — cria o item no convés, em `Items`.
-- `Generator.running_changed(running)` → `BoatLighting._on_generator_running_changed` — energia das lâmpadas, luz de emergência e nível de luz.
-- `Bulb.changed` → `BoatLighting._refresh_light_level` — lâmpada queimou ou foi trocada.
-- `BoatLighting.light_level_changed(level)` → `FishmanSpawner._on_lighting_light_level_changed` — com a luz de volta, os peixes-homens fogem. O spawner também lê `light_level` a cada frame para o intervalo de surgimento.
-- `Fishman.removed` → `FishmanSpawner._on_fishman_removed` — libera a vaga do peixe-homem que fugiu ou morreu.
-- `Storm.started` e `Storm.ended` → `FlyerSpawner` — voadores só durante a tempestade. `Flyer.removed` → `FlyerSpawner._on_flyer_removed`.
-- `Hands.changed` → `FishingRod._on_hands_changed` e `Revolver._on_hands_changed` — cada ferramenta só aparece pronta na mão; a vara cancela a pesca e o revólver a recarga ao sair da mão.
-- `FishingAttempt.state_changed(state)` → `FishingRod._on_attempt_state_changed` — anzol, medidor, mensagens, puxada e peixe para as mãos.
-- `FishingHook.landed(position)` → `FishingRod._on_hook_landed` — começa a espera pela mordida, com a distância do jogador até onde o anzol tocou a água. `FishingHook.landed_on_boat` → `FishingRod._on_hook_landed_on_boat` e `FishingHook.lost` → `FishingRod._on_hook_lost` — o lançamento é cancelado, cada um com a sua mensagem.
-- `FishingFight.check_finished(hit)` → `FishingRod._on_fight_check_finished` — o anzol vem para perto a cada QTE. `FishingRod.look_requested(point)` → `MouseLook.turn_towards` — a câmera gira até o anzol na fisgada.
+## Signals between systems
+- `NightClock.dawn_reached` → `Night._on_night_clock_dawn_reached` — freezes `Actors` and the boat's `Lighting` and ends the night.
+- `Helm.steered` → `Night._on_helm_steered` — with the order complete, the helm ends the night like dawn.
+- `Night.night_finished(order)` → `Run._on_night_night_finished` — dawn (or heading back by the helm), evaluation of the order and next night or run over.
+- `DrownZone.player_drowned` → `Night._on_drown_zone_player_drowned` — drowning takes all of the player's health.
+- `Player.health.died` → `Night._on_player_health_died` → `Night.player_died` → `Run._on_night_player_died` — death freezes the night and ends the run with "YOU DIED".
+- `Run.run_over` and `Run.menu_opened` → `Main._open_menu` — releases the mouse for the card selection and the run over; `Run.menu_closed` → `Main._close_menu` recaptures it.
+- `CardSelectionScreen.card_chosen`, `card_replaced`, `refused` and `reroll_requested` → `Run` — the `Run` applies them to the `RunState` and moves on to the night.
+- `RunOverScreen.new_run_requested` → `Run.new_run_requested` → `Main._on_run_new_run_requested` — swaps the `Run` for a new one. `RunOverScreen.main_menu_requested` → `Run.main_menu_requested` → `Main._on_run_main_menu_requested` — frees the `Run` and goes back to the menu.
+- `PauseMenu.toggle_requested`, `resume_requested` and `quit_requested` → `Run` — pauses, resumes or quits; `Run.quit_to_menu_requested` → `Main` goes back to the menu.
+- `MainMenu.new_run_requested`, `upgrades_requested` and `quit_requested` and `UpgradesScreen.back_requested` → `Main`.
+- `Storm.strength_changed(strength)` → `Night._on_storm_strength_changed` — the `Night` passes the strength on to the sky (`SkyDriver`), the sway, the weather (`StormWeather`) and the maintenance failures.
+- `NightOrder.changed` → `Journal._refresh` — the journal rewrites its text on each delivery. The connection is made in `Journal.display()`, which the `Night` calls through `Player.journal`.
+- `Freezer.fish_stored(fish, amount)` → `Night._on_freezer_fish_stored` — delivers the fish to the order.
+- `Hands.item_dropped(item, amount, at)` → `Night._on_hands_item_dropped` — creates the item on the deck, in `Items`.
+- `Generator.running_changed(running)` → `BoatLighting._on_generator_running_changed` — bulb power, emergency light and light level.
+- `Bulb.changed` → `BoatLighting._refresh_light_level` — a bulb burned out or was replaced.
+- `BoatLighting.light_level_changed(level)` → `FishmanSpawner._on_lighting_light_level_changed` — with the light back, the fishmen flee. The spawner also reads `light_level` every frame for the spawn interval.
+- `Fishman.removed` → `FishmanSpawner._on_fishman_removed` — frees the slot of the fishman that fled or died.
+- `Storm.started` and `Storm.ended` → `FlyerSpawner` — flyers only during the storm. `Flyer.removed` → `FlyerSpawner._on_flyer_removed`.
+- `Hands.changed` → `FishingRod._on_hands_changed` and `Revolver._on_hands_changed` — each tool only shows up ready in the hand; the rod cancels the fishing and the revolver the reload when they leave the hand.
+- `FishingAttempt.state_changed(state)` → `FishingRod._on_attempt_state_changed` — hook, meter, messages, reel and fish to the hands.
+- `FishingHook.landed(position)` → `FishingRod._on_hook_landed` — starts the wait for the bite, with the distance from the player to where the hook touched the water. `FishingHook.landed_on_boat` → `FishingRod._on_hook_landed_on_boat` and `FishingHook.lost` → `FishingRod._on_hook_lost` — the cast is cancelled, each one with its own message.
+- `FishingFight.check_finished(hit)` → `FishingRod._on_fight_check_finished` — the hook comes closer with each QTE. `FishingRod.look_requested(point)` → `MouseLook.turn_towards` — the camera turns to the hook on the hook set.
 
-### Canal `HudEvents` (`ui/hud/hud_events.tres`, decisão 0012)
-Só apresentação, do mundo para o `Hud`. Quem emite e o `Hud` recebem o `.tres` por `@export`.
-- `prompt_changed(text)` — ação disponível no que está na mira; texto vazio esconde. O `Hud` acrescenta "[E]".
-- `hold_progress_changed(ratio)` — progresso da ação que exige segurar E; 0 esconde a `HoldBar`.
-- `hint_requested(text, seconds)` — mensagem embaixo da tela; com `seconds` 0, fica até a próxima.
-- `bait_changed(bait_name)` — isca atual.
-- `cast_meter_started(meter)` e `cast_meter_finished` — o `CastMeterView` desenha o medidor de força do lançamento lendo o modelo enquanto ele dura.
-- `fight_started(fight)` e `fight_finished` — o `FightView` desenha a roda do QTE e os pontos da puxada lendo o modelo enquanto ela dura.
-- `note_opened(text)` e `note_closed` — o `NotePanel` mostra o bilhete da mesa.
-- `health_changed(current, maximum)` e `player_damaged` — vida do jogador na barra `Health` e clarão do `DamageFlash`; emitidos pelo `Health` do jogador.
-- `ammo_changed(loaded, capacity, reloading)` — munição do revólver no rótulo `Ammo`.
-- `battery_changed(ratio)` — carga da lanterna na barra `Battery`; a `Flashlight` só emite quando o percentual inteiro muda.
+### `HudEvents` channel (`ui/hud/hud_events.tres`, decision 0012)
+Presentation only, from the world to the `Hud`. The emitters and the `Hud` receive the `.tres` through `@export`.
+- `prompt_changed(text)` — action available on what is under the crosshair; empty text hides it. The `Hud` adds "[E]".
+- `hold_progress_changed(ratio)` — progress of the action that requires holding E; 0 hides the `HoldBar`.
+- `hint_requested(text, seconds)` — message at the bottom of the screen; with `seconds` 0, it stays until the next one.
+- `bait_changed(bait_name)` — current bait.
+- `cast_meter_started(meter)` and `cast_meter_finished` — the `CastMeterView` draws the cast's power meter, reading the model while it lasts.
+- `fight_started(fight)` and `fight_finished` — the `FightView` draws the QTE wheel and the reel's points, reading the model while it lasts.
+- `note_opened(text)` and `note_closed` — the `NotePanel` shows the table note.
+- `health_changed(current, maximum)` and `player_damaged` — the player's health in the `Health` bar and the `DamageFlash` flash; emitted by the player's `Health`.
+- `ammo_changed(loaded, capacity, reloading)` — the revolver's ammo in the `Ammo` label.
+- `battery_changed(ratio)` — the flashlight's charge in the `Battery` bar; the `Flashlight` only emits when the whole percentage changes.
 
 ## Input map
-| Ação | Teclas | Uso |
+| Action | Keys | Use |
 |---|---|---|
-| `move_forward`, `move_back`, `move_left`, `move_right` | WASD (tecla física) e setas | Movimento do jogador |
-| `jump` | Espaço | Pula (só do chão, em pé) |
-| `sprint` | Shift (tecla física) | Corre, segurando, andando para frente |
-| `crouch` | C ou Ctrl (tecla física) | Agacha, segurando |
-| `toggle_journal` | Tab | Abre e fecha o diário (tratada pelo `Hands`) |
-| `drop_item` | G | Larga o item carregado no convés |
-| `primary_action` | Botão esquerdo | Com a vara: abrir o medidor, lançar (segundo clique), fisgar e acertar os QTEs da puxada. Com o revólver: atirar |
-| `secondary_action` | Botão direito | Recolher a linha (inclusive no medidor) ou desistir do peixe |
-| `cycle_bait` | Q | Trocar a isca (com a linha fora d'água) |
-| `interact` | E | Interagir com o que está na mira; algumas ações exigem segurar |
-| `toggle_flashlight` | F (tecla física) | Liga e desliga a lanterna |
-| `equip_rod`, `equip_revolver` | 1, 2 (tecla física) | Troca a ferramenta da mão direita (tratadas pelo `Hands`) |
-| `reload` | R (tecla física) | Recarrega o revólver |
-| `pause` | Esc | Abre e fecha o menu de pausa durante a noite (tratada pelo `PauseMenu`) |
+| `move_forward`, `move_back`, `move_left`, `move_right` | WASD (physical key) and arrows | Player movement |
+| `jump` | Space | Jumps (only from the ground, standing) |
+| `sprint` | Shift (physical key) | Sprints, held, walking forward |
+| `crouch` | C or Ctrl (physical key) | Crouches, held |
+| `toggle_journal` | Tab | Opens and closes the journal (handled by `Hands`) |
+| `drop_item` | G | Drops the carried item on the deck |
+| `primary_action` | Left button | With the rod: open the meter, cast (second click), set the hook and hit the reel's QTEs. With the revolver: shoot |
+| `secondary_action` | Right button | Reel in the line (including in the meter) or give up on the fish |
+| `cycle_bait` | Q | Switch the bait (with the line out of the water) |
+| `interact` | E | Interact with what is under the crosshair; some actions require holding |
+| `toggle_flashlight` | F (physical key) | Turns the flashlight on and off |
+| `equip_rod`, `equip_revolver` | 1, 2 (physical key) | Switches the right hand's tool (handled by `Hands`) |
+| `reload` | R (physical key) | Reloads the revolver |
+| `pause` | Esc | Opens and closes the pause menu during the night (handled by `PauseMenu`) |
 
-## Camadas de colisão
-- 1 — `world` — barco e cenário / detectada pelo jogador.
-- 2 — `player` — jogador / colide com `world` e `enemy`; os peixes-homens colidem com ele.
-- 3 — `interactable` — objetos com que o jogador interage / detectada pela mira de interação (M2).
-- 4 — `water` — superfície do mar / detectada pela mira da vara e pela boia (M2).
-- 5 — `enemy` — corpos dos inimigos / o `Fishman` colide com `world`, `player` e `enemy`; o `Flyer` só com `world`.
-- 6 — `hurtbox` — áreas que recebem tiros (`Hurtbox` dos inimigos) / detectada pela mira do revólver.
-- 7 — `light_sensor` — áreas que percebem a lanterna (`LightSensor` no rosto do peixe-homem) / detectada pelo `LightStun`.
+## Collision layers
+- 1 — `world` — boat and scenery / detected by the player.
+- 2 — `player` — player / collides with `world` and `enemy`; the fishmen collide with it.
+- 3 — `interactable` — objects the player interacts with / detected by the interaction crosshair (M2).
+- 4 — `water` — sea surface / detected by the rod's aim and by the bobber (M2).
+- 5 — `enemy` — enemy bodies / the `Fishman` collides with `world`, `player` and `enemy`; the `Flyer` only with `world`.
+- 6 — `hurtbox` — areas that take shots (the enemies' `Hurtbox`) / detected by the revolver's aim.
+- 7 — `light_sensor` — areas that sense the flashlight (`LightSensor` on the fishman's face) / detected by `LightStun`.
 
-As máscaras dessas camadas estão em `config/physics_layers.gd` (`PhysicsLayers`), para as consultas de raio.
+The masks of these layers are in `config/physics_layers.gd` (`PhysicsLayers`), for the ray queries.

@@ -1,25 +1,25 @@
-# Sistemas
+# Systems
 
-Uma nota por sistema (`movement.md`, `combat.md`...), criada quando o sistema passa a existir.
+One note per system (`movement.md`, `combat.md`...), created when the system comes into existence.
 
-Modelo:
+Template:
 
 ```markdown
-# <Sistema>
+# <System>
 
-## Propósito
-Uma ou duas frases.
+## Purpose
+One or two sentences.
 
-## Componentes
-Cenas e scripts envolvidos, com o papel de cada um. Cite o caminho de cada um entre crases
-(`player/player.gd`): o `/review-code` monta os fluxos a partir destas citações (decisão 0023).
+## Components
+Scenes and scripts involved, with the role of each one. Cite the path of each one between backticks
+(`player/player.gd`): `/review-code` builds the flows from these citations (decision 0023).
 
-## Regras
-As regras de gameplay que o código implementa (valores, limites, condições).
+## Rules
+The gameplay rules the code implements (values, limits, conditions).
 
-## Sinais
-Emitidos e escutados.
+## Signals
+Emitted and listened to.
 
-## Testes
-Onde estão e o que cobrem.
+## Tests
+Where they are and what they cover.
 ```
