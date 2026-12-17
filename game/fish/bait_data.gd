@@ -1,6 +1,6 @@
 class_name BaitData
 extends Resource
-## Uma isca. Cada isca atrai uma única espécie de peixe.
+## A bait. Each bait attracts a single fish species.
 
 @export var id: StringName
 @export var display_name: String

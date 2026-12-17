@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Cartas: raridade pelas chances, seleção sem repetir, raridade sem cartas cai para a próxima,
-## pool pequeno ou vazio e soma dos bônus.
+## Cards: rarity by the chances, selection without repeats, a rarity without cards falls to the
+## next, small or empty pool and the sum of the bonuses.
 
 const COMMON_CHANCE: float = 0.6
 const RARE_CHANCE: float = 0.3

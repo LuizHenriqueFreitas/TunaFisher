@@ -1,8 +1,8 @@
 class_name CardSelectionScreen
 extends CanvasLayer
-## Tela de seleção de cartas: as cartas sorteadas, as equipadas, o reroll e, com os slots
-## cheios, a troca por uma equipada ou a recusa. Só mostra e avisa por sinais; as regras ficam
-## no RunState. Feita com componentes nativos do Godot: função antes de design.
+## Card selection screen: the drawn cards, the equipped ones, the reroll and, with the slots full,
+## the swap for an equipped one or the refusal. It only shows and notifies through signals; the
+## rules live in the RunState. Built with Godot's built-in components: function before design.
 
 signal card_chosen(card: CardData)
 signal card_replaced(old_card: CardData, new_card: CardData)
@@ -30,15 +30,15 @@ var _equipped: Array[CardData] = []
 @onready var _refuse_button: Button = %RefuseButton
 
 
-## Começa escondida e liga os botões de reroll e de recusa aos sinais.
+## Starts hidden and connects the reroll and refuse buttons to the signals.
 func _ready() -> void:
 	hide()
 	_reroll_button.pressed.connect(reroll_requested.emit)
 	_refuse_button.pressed.connect(refused.emit)
 
 
-## Mostra as cartas sorteadas, as equipadas e os rerolls restantes. Com os slots cheios, o título
-## pede trocar ou recusar.
+## Shows the drawn cards, the equipped ones and the remaining rerolls. With the slots full, the
+## title asks to swap or refuse.
 func show_selection(
 	selection: Array[CardData], equipped: Array[CardData], rerolls_left: int, slots_full: bool
 ) -> void:
@@ -65,13 +65,13 @@ func show_selection(
 		(_cards.get_child(0) as Button).grab_focus()
 
 
-## Esconde a tela, inclusive a linha de troca.
+## Hides the screen, the swap row included.
 func close() -> void:
 	_replace_row.hide()
 	hide()
 
 
-## Botões das cartas da seleção atual, na ordem. Públicos para os testes.
+## Buttons of the current selection's cards, in order. Public for the tests.
 func card_buttons() -> Array[Button]:
 	var buttons: Array[Button] = []
 	for child: Node in _cards.get_children():
@@ -79,13 +79,13 @@ func card_buttons() -> Array[Button]:
 	return buttons
 
 
-## Com slot livre, escolhe a carta. Com os slots cheios, mostra as equipadas para o jogador escolher
-## qual trocar.
+## With a free slot, chooses the card. With the slots full, shows the equipped ones for the player
+## to choose which to swap.
 func _on_card_pressed(card: CardData) -> void:
 	if not _slots_full:
 		card_chosen.emit(card)
 		return
-	# Com os slots cheios, a carta escolhida precisa de um slot para ocupar.
+	# With the slots full, the chosen card needs a slot to occupy.
 	_title.text = REPLACE_TITLE % card.display_name
 	_clear(_replace_row)
 	for old_card: CardData in _equipped:
@@ -96,7 +96,7 @@ func _on_card_pressed(card: CardData) -> void:
 	_replace_row.show()
 
 
-## Devolve os nomes das cartas, separados por vírgula.
+## Returns the cards' names, separated by commas.
 func _names(cards: Array[CardData]) -> String:
 	var names: PackedStringArray = []
 	for card: CardData in cards:
@@ -104,7 +104,7 @@ func _names(cards: Array[CardData]) -> String:
 	return ", ".join(names)
 
 
-## Remove e libera todos os filhos do contêiner.
+## Removes and frees all the container's children.
 func _clear(container: Node) -> void:
 	for child: Node in container.get_children():
 		container.remove_child(child)

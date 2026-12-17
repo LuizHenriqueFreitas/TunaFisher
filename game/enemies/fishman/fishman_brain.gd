@@ -1,8 +1,8 @@
 class_name FishmanBrain
 extends RefCounted
-## Comportamento do peixe-homem, sem cena: sobe a bordo, persegue, prepara e dá o golpe, fica
-## atordoado com a lanterna (e imune por um tempo depois), foge quando a luz volta e morre.
-## O nó Fishman lê o estado para se mover e aplica o dano quando o golpe acerta.
+## The fishman's behavior, without a scene: climbs aboard, chases, winds up and delivers the blow,
+## is stunned by the flashlight (and immune for a while afterwards), flees when the light comes back
+## and dies. The Fishman node reads the state to move and applies the damage when the blow hits.
 
 signal state_changed(state: State)
 signal attack_landed
@@ -11,20 +11,20 @@ enum State { CLIMBING, CHASING, WINDING_UP, RECOVERING, STUNNED, FLEEING, DEAD }
 
 var state: State = State.CLIMBING
 var climb_seconds: float = 1.5
-## Distância, em metros, para começar o golpe e para ele acertar.
+## Distance, in meters, to start the blow and for it to hit.
 var attack_range: float = 1.4
-## Preparação visível antes do golpe: a janela para o jogador fugir ou atordoar.
+## Visible wind-up before the blow: the window for the player to flee or stun.
 var windup_seconds: float = 0.6
 var recover_seconds: float = 1.0
 var stun_seconds: float = 1.0
-## Depois de um atordoamento, a luz no rosto não o atordoa de novo por este tempo.
+## After a stun, light on the face does not stun it again for this long.
 var stun_immunity_seconds: float = 2.0
 
 var _state_seconds: float = 0.0
 var _immunity_left: float = 0.0
 
 
-## Passa o tempo, com a distância horizontal até o alvo.
+## Passes the time, with the horizontal distance to the target.
 func update(delta: float, distance_to_target: float) -> void:
 	if state == State.DEAD:
 		return
@@ -39,7 +39,8 @@ func update(delta: float, distance_to_target: float) -> void:
 				_enter(State.WINDING_UP)
 		State.WINDING_UP:
 			if _state_seconds >= windup_seconds:
-				# Só acerta se o alvo continua perto: dá para escapar durante a preparação.
+				# It only hits if the target is still close: it is possible to escape during the
+				# wind-up.
 				if distance_to_target <= attack_range:
 					attack_landed.emit()
 				_enter(State.RECOVERING)
@@ -52,8 +53,8 @@ func update(delta: float, distance_to_target: float) -> void:
 				_enter(State.CHASING)
 
 
-## Luz no rosto. Devolve true se atordoou: não vale subindo, fugindo, morto, já atordoado ou
-## durante a imunidade.
+## Light on the face. Returns true if it stunned: it does not apply while climbing, fleeing, dead,
+## already stunned or during the immunity.
 func stun() -> bool:
 	if _immunity_left > 0.0:
 		return false
@@ -63,24 +64,24 @@ func stun() -> bool:
 	return true
 
 
-## A luz do barco voltou: foge para o mar e não volta atrás.
+## The boat's light came back: flees to the sea and does not turn back.
 func flee() -> void:
 	if state != State.FLEEING and state != State.DEAD:
 		_enter(State.FLEEING)
 
 
-## Vai para DEAD a partir de qualquer estado; sem efeito se já estiver morto.
+## Goes to DEAD from any state; no effect if already dead.
 func kill() -> void:
 	if state != State.DEAD:
 		_enter(State.DEAD)
 
 
-## Verdadeiro se está se deslocando: perseguindo ou fugindo.
+## True if it is moving: chasing or fleeing.
 func is_moving() -> bool:
 	return state == State.CHASING or state == State.FLEEING
 
 
-## Muda para new_state, zera o tempo no estado e emite state_changed.
+## Changes to new_state, resets the time in the state and emits state_changed.
 func _enter(new_state: State) -> void:
 	state = new_state
 	_state_seconds = 0.0

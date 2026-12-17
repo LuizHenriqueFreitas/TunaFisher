@@ -1,0 +1,6 @@
+description = "Set up this machine: prerequisites, .env and role (owner or contributor)"
+prompt = """
+Follow the procedure in `.agents/workflows/setup.md`.
+
+{{args}}
+"""

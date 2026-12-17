@@ -1,20 +1,20 @@
 class_name HealthState
 extends RefCounted
-## Vida de um personagem: dano, morte e regeneração depois de um tempo sem levar dano.
+## Health of a character: damage, death and regeneration after a while without taking damage.
 
 signal changed
 signal died
 
 var max_health: float
 var current: float
-## Vida recuperada por segundo depois de [member regen_delay_seconds] sem dano. 0 desliga.
+## Health recovered per second after [member regen_delay_seconds] without damage. 0 turns it off.
 var regen_per_second: float
 var regen_delay_seconds: float
 
 var _since_damage: float = 0.0
 
 
-## Cria a vida cheia. Valores negativos viram zero.
+## Creates the health full. Negative values become zero.
 func _init(maximum: float, regen_rate: float = 0.0, regen_delay: float = 0.0) -> void:
 	max_health = maxf(maximum, 0.0)
 	current = max_health
@@ -22,7 +22,7 @@ func _init(maximum: float, regen_rate: float = 0.0, regen_delay: float = 0.0) ->
 	regen_delay_seconds = maxf(regen_delay, 0.0)
 
 
-## Troca o máximo e enche a vida (bônus aplicados no começo da noite).
+## Changes the maximum and fills the health (bonuses applied at the start of the night).
 func reset_max(maximum: float) -> void:
 	max_health = maxf(maximum, 0.0)
 	current = max_health
@@ -30,19 +30,20 @@ func reset_max(maximum: float) -> void:
 	changed.emit()
 
 
-## Diz se a vida chegou a zero.
+## Says whether the health reached zero.
 func is_dead() -> bool:
 	return current <= 0.0
 
 
-## Devolve a vida atual como fração do máximo, de 0 a 1; zero se o máximo for zero.
+## Returns the current health as a fraction of the maximum, from 0 to 1; zero if the maximum is
+## zero.
 func ratio() -> float:
 	if max_health <= 0.0:
 		return 0.0
 	return current / max_health
 
 
-## Tira vida. Dano depois da morte, zero ou negativo é ignorado.
+## Takes health. Damage after death, zero or negative, is ignored.
 func damage(amount: float) -> void:
 	if is_dead() or amount <= 0.0:
 		return
@@ -53,13 +54,13 @@ func damage(amount: float) -> void:
 		died.emit()
 
 
-## Passa o tempo: depois da espera sem dano, regenera na taxa definida até o máximo.
+## Passes the time: after the wait without damage, regenerates at the set rate up to the maximum.
 func update(delta: float) -> void:
 	if is_dead() or regen_per_second <= 0.0 or current >= max_health or delta <= 0.0:
 		return
 	_since_damage += delta
-	# Só conta o trecho do passo que já está depois da espera, para o resultado não depender
-	# do tamanho do passo.
+	# Only counts the part of the step that is already past the wait, so the result does not depend
+	# on the step's size.
 	var regen_time: float = minf(delta, _since_damage - regen_delay_seconds)
 	if regen_time <= 0.0:
 		return

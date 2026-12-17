@@ -1,7 +1,7 @@
 {
   "folders": [
-    { "path": "game", "name": "Jogo" },
-    { "path": "notes", "name": "Notas" }
+    { "path": "game", "name": "Game" },
+    { "path": "notes", "name": "Notes" }
   ],
   "settings": {}
 }

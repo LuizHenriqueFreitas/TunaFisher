@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Voador: chega, circula, escolhe o alvo à vista, avisa, mergulha, volta e circula de novo;
-## vai embora com o fim da tempestade e morto ignora tudo.
+## Flyer: arrives, circles, chooses the target in sight, warns, dives, returns and circles again;
+## leaves with the end of the storm and dead ignores everything.
 
 const CIRCLE_SECONDS: float = 2.0
 const PLAYER_CHANCE: float = 0.5

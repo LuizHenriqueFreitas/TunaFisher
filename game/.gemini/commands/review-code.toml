@@ -1,0 +1,6 @@
+description = "Review the current diff by category"
+prompt = """
+Follow the procedure in `.agents/workflows/review-code.md`.
+
+{{args}}
+"""

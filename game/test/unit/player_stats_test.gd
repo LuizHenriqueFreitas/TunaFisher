@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Bônus da run: o valor final soma os percentuais das cartas, tempos diminuem com percentuais
-## negativos e a chance vem em fração.
+## The run's bonuses: the final value sums the cards' percentages, times drop with negative
+## percentages and the chance comes as a fraction.
 
 
 func test_no_cards_keeps_the_base_value() -> void:

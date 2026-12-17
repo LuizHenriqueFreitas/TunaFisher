@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Regras das mãos: uma coisa por vez entre ferramenta, diário e item carregado.
+## Rules of the hands: one thing at a time among tool, journal and carried item.
 
 var _hands: HandsState
 var _mackerel: FishData
@@ -86,7 +86,7 @@ func test_stop_carrying_frees_the_hands() -> void:
 
 
 func test_changes_are_announced() -> void:
-	# Array para a lambda alterar o contador por referência.
+	# An array so the lambda can change the counter by reference.
 	var emissions: Array[int] = [0]
 	_hands.changed.connect(func() -> void: emissions[0] += 1)
 
@@ -122,7 +122,7 @@ func test_tool_switch_needs_the_tool_mode() -> void:
 
 
 func test_tool_switch_is_allowed_with_the_line_out() -> void:
-	# A vara ouve a troca e recolhe a linha; a regra só não pode bloquear.
+	# The rod hears the switch and reels in the line; the rule just must not block it.
 	_hands.tool_busy = true
 
 	assert_bool(_hands.select_tool(HandsState.Tool.REVOLVER)).is_true()

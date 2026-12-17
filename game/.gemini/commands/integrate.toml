@@ -1,0 +1,6 @@
+description = "Owner: integrate a pull request or branch into main"
+prompt = """
+Follow the procedure in `.agents/workflows/integrate.md`.
+
+{{args}}
+"""

@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Comportamento principal da tempestade: no pico, o balanço fica mais forte e o céu fecha (mais
-## nuvens, lua apagada); no fim, tudo volta ao normal.
+## Main behavior of the storm: at the peak, the sway gets stronger and the sky closes up (more
+## clouds, moon off); at the end, everything goes back to normal.
 
 const NIGHT_SCENE: String = "res://night/night.tscn"
 const STORM_SECONDS: float = 1.0
@@ -34,7 +34,7 @@ func test_storm_peaks_and_then_everything_calms_down() -> void:
 	assert_float(sky.sky.cumulus_coverage).is_equal_approx(clear_coverage, 0.001)
 
 
-# Tempestade certa, começando já e durando STORM_SECONDS, com rampas curtas.
+# A certain storm, starting right away and lasting STORM_SECONDS, with short ramps.
 func _immediate_storm() -> StormSettings:
 	var settings: StormSettings = StormSettings.new()
 	settings.first_night = 1

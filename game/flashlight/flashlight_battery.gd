@@ -1,36 +1,37 @@
 class_name FlashlightBattery
 extends RefCounted
-## Carga da bateria da lanterna, em segundos de luz. Só gasta com a lanterna acesa e só
-## recarrega de uma vez, com pilhas novas (sem recarga gradual no MVP).
+## Charge of the flashlight's battery, in seconds of light. It only drains with the flashlight lit
+## and only recharges all at once, with new batteries (no gradual recharge in the MVP).
 
 var capacity_seconds: float
 var charge_seconds: float
 
 
-## Cria a bateria cheia. Capacidade negativa vira zero.
+## Creates the battery full. A negative capacity becomes zero.
 func _init(capacity: float) -> void:
 	capacity_seconds = maxf(capacity, 0.0)
 	charge_seconds = capacity_seconds
 
 
-## A carga está zerada.
+## The charge is at zero.
 func is_empty() -> bool:
 	return charge_seconds <= 0.0
 
 
-## A carga está no máximo.
+## The charge is at the maximum.
 func is_full() -> bool:
 	return charge_seconds >= capacity_seconds
 
 
-## Carga como fração da capacidade, de 0 a 1. Zero se a capacidade for zero.
+## Charge as a fraction of the capacity, from 0 to 1. Zero if the capacity is zero.
 func ratio() -> float:
 	if capacity_seconds <= 0.0:
 		return 0.0
 	return charge_seconds / capacity_seconds
 
 
-## Gasta [param delta] segundos de luz. Devolve true só no passo em que a carga acaba.
+## Drains [param delta] seconds of light. Returns true only on the step in which the charge runs
+## out.
 func drain(delta: float) -> bool:
 	if is_empty() or delta <= 0.0:
 		return false
@@ -38,6 +39,6 @@ func drain(delta: float) -> bool:
 	return is_empty()
 
 
-## Pilhas novas: a carga volta ao máximo.
+## New batteries: the charge goes back to the maximum.
 func recharge() -> void:
 	charge_seconds = capacity_seconds

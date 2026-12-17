@@ -1,160 +1,168 @@
 # AGENTS.md — Terror Month Game
 
-Instruções para qualquer agente de IA (Claude Code, Codex, Gemini CLI e outros) que trabalhe neste repositório. Este arquivo é a fonte da verdade; `CLAUDE.md` e `GEMINI.md` apenas o importam.
+Instructions for any AI agent (Claude Code, Codex, Gemini CLI and others) working in this repository. This file is the source of truth; `CLAUDE.md` and `GEMINI.md` only import it.
 
-## Projeto
+## Project
 
-- Jogo em **Godot 4.7** com **GDScript 2.0**. MVP em desenvolvimento.
-- Ambiente: Windows ou Linux. As ferramentas do projeto são scripts Node (`node scripts/...`), iguais nos dois sistemas; rode-os a partir da raiz do projeto. O caminho do Godot está em `GODOT_PATH`, lido do `.env` local (modelo em `.env.example`) ou de uma variável de ambiente. Nunca escreva caminhos de uma máquina em arquivos versionados (decisão 0020).
-- O desenvolvedor lê e revisa todo o código. Legibilidade vale mais que esperteza.
-- Idioma: responda e documente em **português**. Identificadores, nomes de arquivo e nomes de nós em **inglês**.
+- Game in **Godot 4.7** with **GDScript 2.0**. MVP in development.
+- Environment: Windows or Linux. The project's tools are Node scripts (`node scripts/...`), the same on both systems; run them from the project root. The Godot path is in `GODOT_PATH`, read from the local `.env` (template in `.env.example`) or from an environment variable. Never write a machine's paths into tracked files (decision 0020).
+- The developer reads and reviews all the code. Readability is worth more than cleverness.
 
-## Comece aqui
+## Language
 
-1. Confirme a versão do Godot e o papel desta máquina: `node scripts/inicio-sessao.mjs`. No Claude Code, um hook já faz isso ao abrir a sessão; nos demais agentes (Codex, Gemini CLI), rode você. Se der ERRO, pare e avise antes de ler ou editar qualquer arquivo do projeto. Papel não configurado: proponha `/configurar`. Modo colaborador: siga também a seção **Colaboração**.
-2. Leia `docs/status.md`: onde paramos, próximo passo, bloqueios. Colaborador: leia também a missão da branch.
-3. Antes de mexer em um sistema, leia `docs/arquitetura.md` e a nota do sistema em `docs/sistemas/`.
-4. Antes de escrever GDScript, leia `docs/convencoes-gdscript.md`.
-5. Antes de propor mudança estrutural, consulte `docs/decisoes/`.
+Decision `0030`. The team has several nationalities, and the repository is in English.
+- **Conversation**: reply in the language of the developer's prompt (usually English or Portuguese). A developer who writes in Portuguese gets the conversation in Portuguese.
+- **Everything written to the repository is in English**, whatever the conversation language: code and identifiers, comments and `##`, file, folder and node names, notes in `docs/`, agent instructions, commit messages, branch names, missions, console messages and game text.
+- When turning a request in Portuguese into English text, use the terms in `docs/glossary.md`. A new concept gets its term added there.
 
-## Fluxo de trabalho
+## Start here
 
-Procedimentos detalhados em `.agents/fluxos/` (também expostos como comandos no Claude Code e no Gemini CLI):
+1. Confirm the Godot version and this machine's role: `node scripts/session-start.mjs`. In Claude Code a hook already does this when the session opens; in other agents (Codex, Gemini CLI), run it yourself. If it reports ERROR, stop and warn before reading or editing any project file. Role not configured: propose `/setup`. Contributor mode: also follow the **Contribution** section.
+2. Read `docs/status.md`: where we stopped, next step, blockers. Contributor: also read the branch's mission.
+3. Before touching a system, read `docs/architecture.md` and the system's note in `docs/systems/`.
+4. Before writing GDScript, read `docs/gdscript-conventions.md`.
+5. Before proposing a structural change, check `docs/decisions/`.
 
-| Fluxo | Quando |
+## Workflow
+
+Detailed procedures in `.agents/workflows/` (also exposed as commands in Claude Code and Gemini CLI):
+
+| Workflow | When |
 |---|---|
-| `inicio.md` | Início de sessão |
-| `planejar.md` | Qualquer tarefa que crie sistema, cena ou mais de ~3 arquivos |
-| `revisar.md` | Revisão de diff, a pedido, com auditoria de comentários, duplicação e código morto dos fluxos tocados (`tudo`: o jogo inteiro) |
-| `auditar-fluxo.md` | Usado pelo `revisar`, um fluxo por vez; não é comando |
-| `fim.md` | Fim de sessão ou de tarefa: check, memória, revisão dos commits e push |
-| `configurar.md` | Uma vez por máquina: pré-requisitos, `.env` e papel (dono ou colaborador) |
-| `colaborar.md` | Colaborador: nova contribuição (branch com missão a partir do repositório original) |
-| `integrar.md` | Dono: integrar um pull request ou branch na `main` |
+| `start.md` | Session start |
+| `plan-task.md` | Any task that creates a system, a scene or more than ~3 files |
+| `review-code.md` | Review of a diff, on request, with an audit of comments, duplication and dead code in the touched flows (`all`: the whole game) |
+| `audit-flow.md` | Used by `review-code`, one flow at a time; not a command |
+| `finish.md` | End of a session or task: check, memory, review of the commits and push |
+| `setup.md` | Once per machine: prerequisites, `.env` and role (owner or contributor) |
+| `contribute.md` | Contributor: new contribution (branch with a mission, from the original repository) |
+| `integrate.md` | Owner: integrate a pull request or branch into `main` |
+| `build.md` | Owner: export and pack the Windows, Linux and macOS builds (`node scripts/build.mjs`) |
 
-Regras gerais:
-- Tarefa não trivial: **plano primeiro, código só após aprovação**.
-- Mudanças pequenas e incrementais. Um passo verificável por vez.
-- Não refatore o que não foi pedido; sugira no resumo.
-- Dúvida real de design ou escopo: pergunte em vez de supor.
-- Commits e push seguem a seção **Git** abaixo.
+General rules:
+- Non-trivial task: **plan first, code only after approval**.
+- Small, incremental changes. One verifiable step at a time.
+- Do not refactor what was not asked for; suggest it in the summary.
+- A real design or scope doubt: ask instead of assuming.
+- Commits and push follow the **Git** section below.
 
-## Regras essenciais de GDScript
+## Essential GDScript rules
 
-Detalhes e exemplos em `docs/convencoes-gdscript.md`. O mínimo inegociável:
-- **Tipagem estática em tudo**: variáveis, parâmetros, retornos, arrays (`Array[Enemy]`). Tipo sempre escrito à esquerda, sem `:=` (o check reprova).
-- **Somente sintaxe do Godot 4** (`@export`, `@onready`, `await`, `signal.connect(callable)`). Nunca sintaxe do Godot 3.
-- Ações de input semânticas (`move_left`, `jump`), nunca `ui_*` para gameplay.
-- "Call down, signal up": pai chama filho; filho emite sinal. Sem `get_parent().get_parent()`.
-- Um script, uma responsabilidade: comportamento novo nasce em componente próprio, e regras de jogo ficam em funções puras testáveis, fora do nó.
-- Sem números mágicos: `@export` para ajuste por instância, constantes para valores globais.
-- `##` em toda função do jogo (uma linha com o contrato); o check reprova a que ficar sem. Os comentários `#` explicam **por quê**, não o quê.
+Details and examples in `docs/gdscript-conventions.md`. The non-negotiable minimum:
+- **Static typing everywhere**: variables, parameters, returns, arrays (`Array[Enemy]`). The type is always written on the left, without `:=` (the check fails it).
+- **Godot 4 syntax only** (`@export`, `@onready`, `await`, `signal.connect(callable)`). Never Godot 3 syntax.
+- Semantic input actions (`move_left`, `jump`), never `ui_*` for gameplay.
+- "Call down, signal up": the parent calls the child; the child emits a signal. No `get_parent().get_parent()`.
+- One script, one responsibility: new behavior is born in its own component, and game rules live in pure, testable functions, outside the node.
+- No magic numbers: `@export` for per-instance tuning, constants for global values.
+- `##` on every game function (one line with the contract); the check fails a function without one. `#` comments explain **why**, not what.
 
-## Verificação
+## Verification
 
-Comandos (rodar a partir da raiz do projeto):
+Commands (run from the project root):
 
 ```sh
-node scripts/check.mjs --fix --fast   # formata + check rápido
-node scripts/check.mjs                # check completo
+node scripts/check.mjs --fix --fast   # format + fast check
+node scripts/check.mjs                # full check
 ```
 
-- `--fix` aplica `gdformat` nos scripts do projeto (nunca em `addons/`).
-- Durante a implementação: `--fast` após cada passo relevante.
-- **Antes de declarar uma tarefa concluída: check completo passando.**
-- Nunca apague, pule ou enfraqueça um teste para o check passar. Se a falha não for sua ou não tiver solução clara, reporte.
-- Linhas `ERROR: Remote Debugger ... port` na saída dos testes são ruído conhecido, não falha.
+- `--fix` applies `gdformat` to the project's scripts (never to `addons/`).
+- During implementation: `--fast` after each relevant step.
+- **Before declaring a task done: full check passing.**
+- Never delete, skip or weaken a test to make the check pass. If the failure is not yours or has no clear solution, report it.
+- `ERROR: Remote Debugger ... port` lines in the test output are known noise, not a failure.
 
-## Testes (gdUnit4)
+## Tests (gdUnit4)
 
-- Toda mecânica nova: testes unitários das regras em `test/unit/`.
-- No máximo um teste de cena por mecânica, para o comportamento principal, em `test/scenes/`.
-- Testes de física e movimento verificam **faixas** de valores, nunca igualdade exata.
-- Arquivos `<alvo>_test.gd`, funções `test_<comportamento>`.
-- Game feel não é testável: descreva no resumo o que o desenvolvedor deve validar jogando.
+- Every new mechanic: unit tests of the rules in `test/unit/`.
+- At most one scene test per mechanic, for the main behavior, in `test/scenes/`.
+- Physics and movement tests check **ranges** of values, never exact equality.
+- Files `<target>_test.gd`, functions `test_<behavior>`.
+- Game feel is not testable: describe in the summary what the developer should validate by playing.
 
-## Colaboração
+## Contribution
 
-Decisão `0021`. O projeto aceita colaboradores por fork e pull request. O papel de cada máquina fica fora do repositório (`git config projeto.papel`), definido no `/configurar`; o início de sessão mostra o papel, a branch e a missão.
+Decision `0021`. The project accepts contributors through fork and pull request. Each machine's role lives outside the repository (`git config project.role`), set in `/setup`; the session start shows the role, the branch and the mission.
 
-- **Dono**: segue a seção **Git** abaixo e integra contribuições só pelo `/integrar`, nunca pelo botão de merge do GitHub.
-- **Colaborador**: trabalha no próprio fork (`origin`), com o repositório original como `upstream`.
-  - Nunca altera nem envia a `main`. Cada contribuição é uma branch criada pelo `/colaborar` a partir de `upstream/main`, com nome `<tipo>/<descrição-em-kebab-case>` (tipos dos commits; minúsculas sem acento, números e hífen; até 50 caracteres).
-  - **Uma branch, um propósito.** A missão fica em `docs/branches/<branch>/missao.md`. Antes de cada tarefa, compare o pedido com a missão; se não couber, alerte e proponha outra branch em vez de fazer.
-  - Commits só dos tipos que a branch aceita: `feat/` aceita feat, test, docs e assets; `fix/` aceita fix, test e docs; `refactor/` e `perf/`, o próprio tipo, test e docs; `test/`, test e docs; `docs/`, só docs; `assets/`, assets e docs; `chore/`, chore e docs.
-  - Não altera a memória e as instruções compartilhadas nem as ferramentas: `docs/status.md`, `docs/decisoes/`, a pasta de outras branches em `docs/branches/`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/`, `.claude/`, `.gemini/`, `.mcp.json`, `scripts/`, `addons/`, `requirements.txt`, `.gitignore`, `.editorconfig` e os arquivos fora de `game/` (exceto `notes/`). Se a missão exigir um deles, ele vai para "Arquivos protegidos autorizados" na missão, e quem integra revê.
-  - Estado e decisões ficam na pasta da branch: o estado em `missao.md`; cada decisão proposta em `decisoes/<titulo>.md`, sem número (o número é dado no `/integrar`). `docs/arquitetura.md` e `docs/sistemas/` são atualizados junto com o código, como sempre.
-  - Push só da própria branch para o fork, no `/fim`; nunca para `upstream`. `main` original avançou: `git merge upstream/main` na branch, nunca rebase de commit já enviado.
-  - O check reprova: branch na `main`, nome fora do padrão, missão ausente, arquivo protegido alterado sem autorização e commit de tipo que a branch não aceita. Arquivo fora das pastas da missão gera aviso.
-- **Colaborador sem agente** (decisão `0025`): segue o guia do seu sistema (`../COLABORAR-SEM-IA-WINDOWS.md` ou `../COLABORAR-SEM-IA-LINUX.md`), com `node scripts/colaborar.mjs` sem argumentos (modo guiado) e `node scripts/fim-colaborador.mjs`, que fazem o mesmo que o `/colaborar` e o `/fim`. Uma branch começada por um caminho pode ser terminada pelo outro. Mudou uma regra de colaboração? Mantenha os dois guias e os dois scripts coerentes com ela.
+- **Owner**: follows the **Git** section below and integrates contributions only through `/integrate`, never through GitHub's merge button.
+- **Contributor**: works in their own fork (`origin`), with the original repository as `upstream`.
+  - Never changes or pushes `main`. Each contribution is a branch created by `/contribute` from `upstream/main`, named `<type>/<description-in-kebab-case>` (commit types; lowercase unaccented letters, digits and hyphens; up to 50 characters).
+  - **One branch, one purpose.** The mission lives in `docs/branches/<branch>/mission.md`. Before each task, compare the request with the mission; if it does not fit, warn and propose another branch instead of doing it.
+  - Commits only of the types the branch accepts: `feat/` accepts feat, test, docs and assets; `fix/` accepts fix, test and docs; `refactor/` and `perf/`, their own type, test and docs; `test/`, test and docs; `docs/`, only docs; `assets/`, assets and docs; `chore/`, chore and docs.
+  - Does not change the shared memory and instructions or the tools: `docs/status.md`, `docs/decisions/`, other branches' folders in `docs/branches/`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/`, `.claude/`, `.gemini/`, `.mcp.json`, `scripts/`, `addons/`, `requirements.txt`, `.gitignore`, `.editorconfig` and the files outside `game/` (except `notes/`). If the mission needs one of them, it goes under "Authorized protected files" in the mission, and the integrator reviews it.
+  - Status and decisions live in the branch's folder: the status in `mission.md`; each proposed decision in `decisions/<title>.md`, without a number (the number is given in `/integrate`). `docs/architecture.md` and `docs/systems/` are updated together with the code, as always.
+  - Push only their own branch to the fork, in `/finish`; never to `upstream`. The original `main` moved ahead: `git merge upstream/main` on the branch, never a rebase of an already pushed commit.
+  - The check fails: a branch on `main`, a name outside the pattern, a missing mission, a protected file changed without authorization and a commit of a type the branch does not accept. A file outside the mission's folders produces a warning.
+- **Contributor without an agent** (decision `0025`): follows the guide for their system (`../CONTRIBUTING-WITHOUT-AI-WINDOWS.md` or `../CONTRIBUTING-WITHOUT-AI-LINUX.md`), with `node scripts/contribute.mjs` without arguments (guided mode) and `node scripts/finish-contributor.mjs`, which do the same as `/contribute` and `/finish`. A branch started one way can be finished the other way. Changed a contribution rule? Keep both guides and both scripts consistent with it.
 
 ## Git
 
-Regras do dono (o colaborador segue a seção **Colaboração**). Decisão `0019`. O repositório fica na pasta acima de `game/` (cobre `game/` e `notes/`).
+The owner's rules (the contributor follows the **Contribution** section). Decision `0019`. The repository is the folder above `game/` (it covers `game/` and `notes/`).
 
-- **Todo trabalho acontece direto na `main`.** Crie branch só a pedido explícito do desenvolvedor (ex.: testar uma feature à parte). Nela valem as mesmas regras de commit; merge na `main`, rebase e exclusão da branch também só a pedido.
-- **Commit ao fim de cada módulo.** Módulo é uma unidade coerente e verificável: um componente com seus testes, uma cena com seu script, uma correção, uma configuração. Tarefa com várias partes independentes vira vários commits; não acumule a tarefa inteira num commit só, nem faça commit de passo quebrado.
-- Antes de cada commit: `node scripts/check.mjs --fix --fast` passando (check completo se o módulo mexe em cena ou em teste de cena). Nunca faça commit com check falhando.
-- Adicione os arquivos do módulo pelo nome (`git add <arquivos>`) e confira `git status` e `git diff --staged` antes do commit. Mudanças que não são suas ficam fora; cite-as no resumo.
-- Script novo: inclua no mesmo commit o `.uid` que o check gerou para ele (ex.: `player.gd` e `player.gd.uid`). Sem ele, outro clone gera um UID diferente e as cenas que apontam para o script passam a dar aviso.
-- Notas de `docs/` (sistemas, arquitetura, decisões) entram no mesmo commit do código que as motivou. `docs/status.md` é atualizado no `fim`.
-- **Push só no fluxo `fim`**, e só da `main`: `git push origin main`.
-- Proibido: `push --force`, alterar commits já enviados (`commit --amend`, `rebase`, `reset` sobre eles), `--no-verify`, enviar outras branches ao remoto.
+- **All work happens directly on `main`.** Create a branch only at the developer's explicit request (e.g. to test a feature apart). The same commit rules apply on it; merging into `main`, rebasing and deleting the branch also only on request.
+- **Commit at the end of each module.** A module is a coherent, verifiable unit: a component with its tests, a scene with its script, a fix, a configuration. A task with several independent parts becomes several commits; do not pile the whole task into a single commit, and do not commit a broken step.
+- Before each commit: `node scripts/check.mjs --fix --fast` passing (full check if the module touches a scene or a scene test). Never commit with the check failing.
+- Add the module's files by name (`git add <files>`) and check `git status` and `git diff --staged` before the commit. Changes that are not yours stay out; mention them in the summary.
+- New script: include in the same commit the `.uid` the check generated for it (e.g. `player.gd` and `player.gd.uid`). Without it, another clone generates a different UID and the scenes that point to the script start giving warnings.
+- Notes in `docs/` (systems, architecture, decisions) go in the same commit as the code that motivated them. `docs/status.md` is updated in `finish`.
+- **Push only in the `finish` workflow**, and only `main`: `git push origin main`.
+- Forbidden: `push --force`, changing already pushed commits (`commit --amend`, `rebase`, `reset` over them), `--no-verify`, pushing other branches to the remote.
 
-### Mensagem de commit
-
-```
-<tipo>(<escopo>): <resumo>
-
-<corpo opcional>
-```
-
-- **tipo**: `feat` (mecânica, cena ou conteúdo novo), `fix` (correção de bug), `refactor` (estrutura muda, comportamento não), `perf`, `test` (só testes), `docs` (só `docs/` ou instruções de agente), `assets` (arte, som, fontes), `chore` (configuração, scripts, `project.godot`, ferramentas), `merge` (integração de uma contribuição pelo `/integrar`).
-- **escopo**: sistema ou área afetada, em minúsculas (`player`, `combate`, `hud`, `input`, `status`). Omita se a mudança for transversal: `chore: atualiza gdUnit4`.
-- **resumo**: em português, verbo no presente (`adiciona`, `corrige`, `remove`), minúsculo, sem ponto final, até 72 caracteres.
-- **corpo**: só quando o porquê não é óbvio (motivo, efeito para quem joga, limitação conhecida). Linhas de até 72 caracteres, separado do resumo por uma linha em branco.
-- **Sem rodapé de coautoria** (`Co-Authored-By`), assinatura de ferramenta ou menção ao agente.
-
-Exemplos:
+### Commit message
 
 ```
-feat(player): adiciona pulo com coyote time e buffer de input
+<type>(<scope>): <summary>
 
-Janela de 0,1 s após sair da plataforma, exposta em @export para
-ajuste no editor.
+<optional body>
+```
+
+- **type**: `feat` (new mechanic, scene or content), `fix` (bug fix), `refactor` (structure changes, behavior does not), `perf`, `test` (tests only), `docs` (only `docs/` or agent instructions), `assets` (art, sound, fonts), `chore` (configuration, scripts, `project.godot`, tools), `merge` (integration of a contribution through `/integrate`).
+- **scope**: the affected system or area, lowercase (`player`, `combat`, `hud`, `input`, `status`). Leave it out if the change cuts across: `chore: update gdUnit4`.
+- **summary**: in English, imperative verb (`add`, `fix`, `remove`), lowercase, no final period, up to 72 characters.
+- **body**: only when the why is not obvious (reason, effect for the player, known limitation). Lines of up to 72 characters, separated from the summary by a blank line.
+- **No co-author footer** (`Co-Authored-By`), tool signature or mention of the agent.
+
+Examples:
+
+```
+feat(player): add jump with coyote time and input buffer
+
+A 0.1 s window after leaving the platform, exposed in @export for
+tuning in the editor.
 ```
 
 ```
-fix(hud): corrige barra de vida que não atualizava após cura
-test(combate): cobre dano zero e dano maior que a vida
-docs(status): registra fim da sessão do sistema de pulo
+fix(hud): fix health bar that did not update after healing
+test(combat): cover zero damage and damage greater than health
+docs(status): record the end of the jump system session
 ```
 
-## Memória do projeto (`docs/`)
+## Project memory (`docs/`)
 
-A memória entre sessões é a pasta `docs/`, versionada com o código.
+The memory between sessions is the `docs/` folder, tracked with the code.
 
-| Arquivo | Conteúdo | Atualizar quando |
+| File | Content | Update when |
 |---|---|---|
-| `status.md` | Estado atual, próximo passo, bloqueios | Fim de toda sessão |
-| `arquitetura.md` | Cenas, autoloads, sinais, input map, camadas de colisão | Mudou algum desses |
-| `sistemas/<sistema>.md` | Como um sistema funciona e suas regras; a seção Componentes cita o caminho de cada script e cena, e é dela que o `/revisar` tira os fluxos (decisão 0023) | Criou ou alterou o sistema |
-| `decisoes/NNNN-titulo.md` | Decisão não trivial: contexto, escolha, alternativas | Tomou uma decisão estrutural |
+| `status.md` | Current state, next step, blockers | End of every session |
+| `architecture.md` | Scenes, autoloads, signals, input map, collision layers | One of these changed |
+| `systems/<system>.md` | How a system works and its rules; the Components section cites the path of each script and scene, and `/review-code` takes the flows from it (decision 0023) | The system was created or changed |
+| `decisions/NNNN-title.md` | Non-trivial decision: context, choice, alternatives | A structural decision was made |
+| `glossary.md` | The English term for each game and process concept, with the Portuguese term (decision 0030) | A concept got a name |
 
-Regras:
-- Notas curtas, factuais e atuais. Prefira **editar** uma nota a criar outra.
-- Registre o que é verdade sobre o projeto, não o histórico de tentativas.
-- Atualize a nota no mesmo passo da mudança que a tornou desatualizada.
-- Uma decisão aceita só muda com uma nova decisão que a substitua (marque a antiga como substituída).
-- Ao criar ou alterar uma regra, convenção ou decisão, confira se ela contradiz `AGENTS.md`, `docs/convencoes-gdscript.md` ou uma decisão aceita. Se contradisser, não aplique: aponte o conflito ao desenvolvedor e decidam juntos (resolver pode exigir uma nova decisão em `docs/decisoes/`).
+Rules:
+- Short, factual, current notes. Prefer **editing** a note to creating another.
+- Record what is true about the project, not the history of attempts.
+- Update the note in the same step as the change that made it outdated.
+- An accepted decision only changes through a new decision that replaces it (mark the old one as superseded).
+- When creating or changing a rule, convention or decision, check whether it contradicts `AGENTS.md`, `docs/gdscript-conventions.md` or an accepted decision. If it does, do not apply it: point out the conflict to the developer and decide together (resolving it may need a new decision in `docs/decisions/`).
 
-## Arquivos do Godot: cuidados
+## Godot files: care
 
-- `addons/` e `.godot/`: **não editar**. São de terceiros e cache, respectivamente.
-- Arquivos `.uid` e `.import`: versionados. Ao mover ou renomear um script, mova o `.uid` junto (`git mv`). Não crie nem edite `.uid` à mão; o Godot os gera no próximo import (o check faz isso).
-- `.tscn` e `.tres`: edições pequenas e cuidadosas. Ao referenciar recursos, use `path`; nunca invente valores `uid://`.
-- `project.godot`: pode alterar input map, autoloads e nomes de camadas, sempre citando no resumo. **Nunca** altere `config/features` (versão do Godot).
+- `addons/` and `.godot/`: **do not edit**. They are third-party code and cache, respectively.
+- `.uid` and `.import` files: tracked. When moving or renaming a script, move its `.uid` along (`git mv`). Do not create or edit `.uid` files by hand; Godot generates them on the next import (the check does that).
+- `.tscn` and `.tres`: small, careful edits. When referencing resources, use `path`; never make up `uid://` values.
+- `project.godot`: you may change the input map, autoloads and layer names, always mentioning it in the summary. **Never** change `config/features` (Godot version).
 
-## Ferramentas opcionais
+## Optional tools
 
-- Se houver um MCP `godot` disponível (configurado para o Claude Code em `.mcp.json`), use-o para rodar o projeto e ler o console após mudanças em cenas. Sem ele, peça ao desenvolvedor para rodar e reportar.
+- If a `godot` MCP is available (configured for Claude Code in `.mcp.json`), use it to run the project and read the console after changes to scenes. Without it, ask the developer to run it and report.

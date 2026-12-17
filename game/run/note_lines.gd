@@ -1,7 +1,7 @@
 class_name NoteLines
 extends Resource
-## Falas dos clientes no bilhete da mesa e no fim da run. No MVP há uma fala por situação;
-## o pool de falas variadas fica para depois.
+## The clients' lines on the table note and at the end of the run. In the MVP there is one line per
+## situation; the pool of varied lines is left for later.
 
 @export_multiline var intro: String
 @export_multiline var completed: String
@@ -9,11 +9,11 @@ extends Resource
 @export_multiline var first_warning: String
 @export_multiline var last_warning: String
 @export_multiline var run_over: String
-## Fala do fim de run quando o jogador morre.
+## Run over line when the player dies.
 @export_multiline var death: String
 
 
-## Fala do bilhete para a situação. Qualquer outra situação usa a introdução.
+## The note's line for the situation. Any other situation uses the introduction.
 func text_for(kind: RunRules.NoteKind) -> String:
 	match kind:
 		RunRules.NoteKind.COMPLETED:

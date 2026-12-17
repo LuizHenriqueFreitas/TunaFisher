@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Surgimento no escuro: nada no limiar ou acima, e mais frequente quanto mais escuro.
+## Spawning in the dark: nothing at the threshold or above, and more frequent the darker it is.
 
 const THRESHOLD: float = 0.5
 const MIN_SECONDS: float = 6.0

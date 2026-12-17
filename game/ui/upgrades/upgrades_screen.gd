@@ -1,7 +1,7 @@
 class_name UpgradesScreen
 extends CanvasLayer
-## Tela de upgrades permanentes: uma linha por upgrade (nível, bônus atual e compra) e os pontos
-## guardados. As compras vão para o MetaProgress. Feita com componentes nativos do Godot.
+## Permanent upgrades screen: one row per upgrade (level, current bonus and purchase) and the saved
+## points. The purchases go to MetaProgress. Built with Godot's built-in components.
 
 signal back_requested
 
@@ -10,20 +10,20 @@ signal back_requested
 @onready var _back_button: Button = %BackButton
 
 
-## Começa escondida e liga o botão de voltar ao sinal.
+## Starts hidden and connects the back button to the signal.
 func _ready() -> void:
 	hide()
 	_back_button.pressed.connect(back_requested.emit)
 
 
-## Atualiza as linhas, mostra a tela e dá o foco ao botão de voltar.
+## Updates the rows, shows the screen and gives focus to the back button.
 func open() -> void:
 	_refresh()
 	show()
 	_back_button.grab_focus()
 
 
-## Botões de compra, na ordem dos upgrades. Públicos para os testes.
+## Purchase buttons, in the upgrades' order. Public for the tests.
 func buy_buttons() -> Array[Button]:
 	var buttons: Array[Button] = []
 	for row: Node in _rows.get_children():
@@ -31,7 +31,7 @@ func buy_buttons() -> Array[Button]:
 	return buttons
 
 
-## Reconstrói os pontos e uma linha por upgrade, com nível, bônus e botão de compra.
+## Rebuilds the points and one row per upgrade, with level, bonus and purchase button.
 func _refresh() -> void:
 	var meta: MetaState = MetaProgress.state
 	_points.text = "Points: %d" % meta.points
@@ -68,7 +68,7 @@ func _refresh() -> void:
 		_rows.add_child(row)
 
 
-## Compra o upgrade e atualiza a tela.
+## Buys the upgrade and updates the screen.
 func _on_buy_pressed(upgrade: UpgradeData) -> void:
 	MetaProgress.buy(upgrade)
 	_refresh()

@@ -1,10 +1,10 @@
 extends GdUnitTestSuite
-## Gerador: funciona com combustível e sem quebra, e só gasta combustível funcionando.
+## Generator: runs with fuel and without a breakdown, and only burns fuel while running.
 
 const CAPACITY: float = 100.0
 
 var _generator: GeneratorState
-## Cada aviso de running_changed, na ordem. Array para a lambda alterar por referência.
+## Each running_changed notice, in order. An array so the lambda can change it by reference.
 var _announced: Array[bool] = []
 
 

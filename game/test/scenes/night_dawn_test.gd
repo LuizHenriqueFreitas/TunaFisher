@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Comportamento principal da noite: ao amanhecer, a noite termina e o jogador congela.
+## Main behavior of the night: at dawn, the night ends and the player freezes.
 
 const NIGHT_SCENE: String = "res://night/night.tscn"
 const SHORT_NIGHT_SECONDS: float = 0.5
@@ -15,7 +15,7 @@ func test_dawn_finishes_night_and_freezes_player() -> void:
 
 	await runner.await_signal("night_finished", [night.order], SIGNAL_TIMEOUT_MS)
 
-	# O pedido foi gerado com as espécies configuradas na cena.
+	# The order was generated with the species configured in the scene.
 	assert_int(night.order.missing_total()).is_equal(OrderRules.fish_count(night.night_number))
 	var frozen_at: Vector3 = player.global_position
 	runner.simulate_action_press("move_forward")

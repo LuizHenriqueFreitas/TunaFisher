@@ -1,0 +1,6 @@
+description = "Session start: version, status and next step"
+prompt = """
+Follow the procedure in `.agents/workflows/start.md`.
+
+{{args}}
+"""

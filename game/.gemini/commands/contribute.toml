@@ -1,0 +1,6 @@
+description = "Contributor: new contribution in a branch with a mission"
+prompt = """
+Follow the procedure in `.agents/workflows/contribute.md`.
+
+{{args}}
+"""

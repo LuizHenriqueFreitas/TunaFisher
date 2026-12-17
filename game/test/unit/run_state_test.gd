@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Estado da run: noites, falhas e passe livre.
+## State of the run: nights, failures and free pass.
 
 var _state: RunState
 
@@ -75,6 +75,6 @@ func test_points_count_completed_nights_and_delivered_fish() -> void:
 	_state.add_delivered_fish(4)
 	_state.add_delivered_fish(2)
 
-	# Cumprida, passe livre (conta) e falha (não conta): 2 noites e 6 peixes.
+	# Completed, free pass (counts) and failure (does not count): 2 nights and 6 fish.
 	assert_int(_state.nights_completed).is_equal(2)
 	assert_int(_state.points()).is_equal(26)

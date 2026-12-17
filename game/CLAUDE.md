@@ -1,9 +1,9 @@
 @AGENTS.md
 
-## Específico do Claude Code
+## Claude Code specifics
 
-- Fluxos disponíveis como comandos: `/inicio`, `/planejar`, `/revisar`, `/fim`, `/configurar`, `/colaborar`, `/integrar`.
-- O hook `SessionStart` (`.claude/settings.json`) roda `scripts/inicio-sessao.mjs` ao abrir a sessão (versão do Godot e papel desta máquina); se ele acusar ERRO, avise antes de qualquer outra coisa.
-- Subagente `revisor-fluxo` (`.claude/agents/`, Haiku, só leitura): o `/revisar` dispara um por fluxo tocado, em paralelo (decisão 0023).
-- MCP `godot` (`.mcp.json`) disponível para rodar o projeto e ler o console.
-- A atribuição automática de commits está desligada em `.claude/settings.json` (`attribution`). Mesmo assim, nunca escreva `Co-Authored-By` nem assinatura na mensagem.
+- Workflows available as commands: `/start`, `/plan-task`, `/review-code`, `/finish`, `/setup`, `/contribute`, `/integrate`, `/build`.
+- The `SessionStart` hook (`.claude/settings.json`) runs `scripts/session-start.mjs` when the session opens (Godot version and this machine's role); if it reports ERROR, warn before anything else.
+- Subagent `flow-reviewer` (`.claude/agents/`, Haiku, read-only): `/review-code` launches one per touched flow, in parallel (decision 0023).
+- The `godot` MCP (`.mcp.json`) is available to run the project and read the console.
+- Automatic commit attribution is turned off in `.claude/settings.json` (`attribution`). Even so, never write `Co-Authored-By` or a signature in the message.

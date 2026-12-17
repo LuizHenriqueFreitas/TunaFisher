@@ -1,7 +1,7 @@
-// Inicia o servidor MCP do Godot (@coding-solo/godot-mcp) com o GODOT_PATH do .env.
-// O .mcp.json aponta para este script porque o mesmo arquivo precisa servir ao Windows, onde o
-// npx é um .cmd e exige shell, e ao Linux. O MCP conversa pela entrada e saída padrão, que
-// passam direto para o processo filho.
+// Starts the Godot MCP server (@coding-solo/godot-mcp) with the GODOT_PATH from the .env.
+// .mcp.json points to this script because the same file has to work on Windows, where npx is a
+// .cmd that needs a shell, and on Linux. The MCP talks over standard input and output, which go
+// straight to the child process.
 import { spawn } from "node:child_process";
 import { isWindows, loadEnv, projectRoot } from "./lib/common.mjs";
 

@@ -1,10 +1,10 @@
-// Regras de colaboração por fork e pull request (docs/decisoes/*-colaboracao-por-fork.md).
+// Rules for contributing by fork and pull request (docs/decisions/*-contribution-by-fork.md).
 //
-// O papel da máquina fica fora do git, em `git config projeto.papel` (dono | colaborador), e
-// pode ser sobrescrito por variáveis de ambiente, como no GitHub Actions:
-//   PROJETO_PAPEL   papel (dono | colaborador)
-//   PROJETO_BRANCH  nome da branch (no CI o HEAD do pull request fica solto)
-//   PROJETO_BASE    referência da main de origem (padrão: upstream/main ou origin/main)
+// The machine's role lives outside git, in `git config project.role` (owner | contributor), and
+// can be overridden by environment variables, as in GitHub Actions:
+//   PROJECT_ROLE    role (owner | contributor)
+//   PROJECT_BRANCH  branch name (in CI the pull request's HEAD is detached)
+//   PROJECT_BASE    ref of the original main (default: upstream/main or origin/main)
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { projectRoot, run } from "./common.mjs";
@@ -13,8 +13,12 @@ export const BRANCH_PATTERN = /^(feat|fix|refactor|perf|test|docs|assets|chore)\
 export const MAX_BRANCH_LENGTH = 50;
 export const COMMIT_PATTERN = /^(feat|fix|refactor|perf|test|docs|assets|chore|merge)(\([a-z0-9-]+\))?: \S/;
 
-// Tipos de commit aceitos em cada tipo de branch: o próprio tipo, mais testes e documentação.
-// É a barreira mecânica do propósito único: uma branch fix/ não recebe feat.
+// Mission sections the tools read by their title.
+export const MISSION_FOLDERS = "Folders";
+export const MISSION_AUTHORIZED = "Authorized protected files";
+
+// Commit types each branch type accepts: its own type, plus tests and docs.
+// It is the mechanical barrier of the single purpose: a fix/ branch does not take feat.
 export const ALLOWED_COMMITS = {
     feat: ["feat", "test", "docs", "assets"],
     fix: ["fix", "test", "docs"],
@@ -26,13 +30,13 @@ export const ALLOWED_COMMITS = {
     chore: ["chore", "docs"],
 };
 
-// Arquivos que o colaborador não altera (caminhos relativos à pasta do projeto): a memória e as
-// instruções compartilhadas, as ferramentas, que rodam na máquina de quem integra, e o código de
-// terceiros. A branch pode liberar algum em "Arquivos protegidos autorizados" na missão; quem
-// integra revê o pedido. Fora da pasta do projeto, só notes/ é livre.
+// Files a contributor does not change (paths relative to the project folder): the shared memory
+// and instructions, the tools, which run on the integrator's machine, and third-party code. The
+// branch can unlock one under "Authorized protected files" in the mission; the integrator reviews
+// the request. Outside the project folder, only notes/ is free.
 const PROTECTED = [
     /^docs\/status\.md$/,
-    /^docs\/decisoes\//,
+    /^docs\/decisions\//,
     /^docs\/branches\//,
     /^AGENTS\.md$/,
     /^CLAUDE\.md$/,
@@ -48,45 +52,64 @@ const PROTECTED = [
     /^\.editorconfig$/,
 ];
 
-/** Saída de um comando git (sem a quebra de linha final), ou "" se ele falhar. */
+// Role key and values used before decision 0030, moved to project.role on first read.
+const LEGACY_ROLE_KEY = "projeto.papel";
+const LEGACY_ROLES = { dono: "owner", colaborador: "contributor" };
+
+/** Output of a git command (without the final line break), or "" if it fails. */
 export function git(args, cwd = projectRoot) {
     const { status, output } = run("git", args, { cwd });
     return status === 0 ? output.trim() : "";
 }
 
-/** Papel desta máquina: "dono", "colaborador" ou "" (não configurado). */
+/**
+ * Moves a role set before decision 0030 (`projeto.papel` = dono | colaborador) to
+ * `project.role` (owner | contributor). Returns the new role, or "" if there was none.
+ */
+function migrateLegacyRole(root) {
+    const legacy = git(["config", "--get", LEGACY_ROLE_KEY], root);
+    const role = LEGACY_ROLES[legacy] ?? "";
+    if (role === "") {
+        return "";
+    }
+    git(["config", "project.role", role], root);
+    git(["config", "--unset", LEGACY_ROLE_KEY], root);
+    return role;
+}
+
+/** This machine's role: "owner", "contributor" or "" (not configured). */
 export function currentRole(root = projectRoot) {
-    return process.env.PROJETO_PAPEL || git(["config", "--get", "projeto.papel"], root);
+    return process.env.PROJECT_ROLE || git(["config", "--get", "project.role"], root) || migrateLegacyRole(root);
 }
 
-/** Nome da branch atual ("" com o HEAD solto). */
+/** Current branch name ("" with a detached HEAD). */
 export function currentBranch(root = projectRoot) {
-    return process.env.PROJETO_BRANCH || git(["branch", "--show-current"], root);
+    return process.env.PROJECT_BRANCH || git(["branch", "--show-current"], root);
 }
 
-/** Referência da main de origem: upstream/main num fork, origin/main no repositório do dono. */
+/** Ref of the original main: upstream/main in a fork, origin/main in the owner's repository. */
 export function baseRef(root = projectRoot) {
-    if (process.env.PROJETO_BASE) {
-        return process.env.PROJETO_BASE;
+    if (process.env.PROJECT_BASE) {
+        return process.env.PROJECT_BASE;
     }
     return git(["remote"], root).split(/\s+/).includes("upstream") ? "upstream/main" : "origin/main";
 }
 
-/** Devolve a mensagem de erro do nome de branch, ou "" se ele for válido. */
+/** Returns the error message for a branch name, or "" if it is valid. */
 export function branchNameError(name) {
     if (name.length > MAX_BRANCH_LENGTH) {
-        return `o nome tem ${name.length} caracteres; o máximo é ${MAX_BRANCH_LENGTH}.`;
+        return `the name has ${name.length} characters; the maximum is ${MAX_BRANCH_LENGTH}.`;
     }
     if (!BRANCH_PATTERN.test(name)) {
-        return "use <tipo>/<descrição-em-kebab-case>, com tipo feat, fix, refactor, perf, test, docs, assets ou chore e só letras minúsculas sem acento, números e hífen (ex.: fix/corrige-pulo-duplo).";
+        return "use <type>/<description-in-kebab-case>, with type feat, fix, refactor, perf, test, docs, assets or chore and only lowercase unaccented letters, digits and hyphens (e.g. fix/double-jump).";
     }
     return "";
 }
 
-/** Pasta da branch dentro do projeto: docs/branches/<tipo>/<descrição>. */
+/** The branch's folder inside the project: docs/branches/<type>/<description>. */
 export const branchDir = (branch) => `docs/branches/${branch}`;
 
-/** Itens de lista ("- item") de uma seção "## Título" da missão, sem crases. */
+/** List items ("- item") of a "## Title" section of the mission, without backticks. */
 export function missionList(text, title) {
     const section = text.split(/\r?\n## /).find((part) => part.startsWith(title));
     if (!section) {
@@ -100,15 +123,15 @@ export function missionList(text, title) {
         .filter((item) => item !== "" && !item.startsWith("("));
 }
 
-/** Primeira linha de texto de uma seção da missão. */
+/** First line of text of a mission section. */
 export function missionFirstLine(text, title) {
     const section = text.split(/\r?\n## /).find((part) => part.startsWith(title));
     return section?.split(/\r?\n/).slice(1).find((line) => line.trim() !== "")?.trim() ?? "";
 }
 
 /**
- * Arquivos alterados desde a base (commits, mudanças preparadas ou não e arquivos novos), com
- * caminho relativo à raiz do repositório. `prefix` é a pasta do projeto no repositório (ex.: game/).
+ * Files changed since the base (commits, staged or unstaged changes and new files), with paths
+ * relative to the repository root. `prefix` is the project folder in the repository (e.g. game/).
  */
 function changedFiles(root, mergeBase) {
     const prefix = git(["rev-parse", "--show-prefix"], root);
@@ -120,52 +143,53 @@ function changedFiles(root, mergeBase) {
 }
 
 /**
- * Verifica a branch de um colaborador. Devolve { ok, lines }: falha com branch na main, nome fora
- * do padrão, missão ausente, arquivo protegido alterado sem autorização ou commit de tipo que a
- * branch não aceita; só avisa sobre arquivos fora das pastas declaradas na missão.
+ * Checks a contributor's branch. Returns { ok, lines }: fails with the branch on main, a name
+ * outside the pattern, a missing mission, a protected file changed without authorization or a
+ * commit type the branch does not accept; only warns about files outside the folders declared
+ * in the mission.
  */
 export function checkCollaboration(root = projectRoot) {
     const role = currentRole(root);
     if (role === "") {
-        return { ok: true, lines: ["AVISO: papel desta máquina não configurado (rode /configurar). Regras de colaborador não verificadas."] };
+        return { ok: true, lines: ["WARNING: this machine's role is not configured (run /setup). Contributor rules not checked."] };
     }
-    if (role === "dono") {
-        return { ok: true, lines: ["Papel: dono. Regras de colaborador não se aplicam."] };
+    if (role === "owner") {
+        return { ok: true, lines: ["Role: owner. Contributor rules do not apply."] };
     }
-    if (role !== "colaborador") {
-        return { ok: false, lines: [`Papel desconhecido: '${role}'. Use dono ou colaborador (/configurar).`] };
+    if (role !== "contributor") {
+        return { ok: false, lines: [`Unknown role: '${role}'. Use owner or contributor (/setup).`] };
     }
 
     const branch = currentBranch(root);
     if (branch === "" || branch === "main") {
-        return { ok: false, lines: ["Colaborador não trabalha na main nem com o HEAD solto. Crie a branch da tarefa com /colaborar."] };
+        return { ok: false, lines: ["A contributor does not work on main or with a detached HEAD. Create the task's branch with /contribute."] };
     }
     const nameError = branchNameError(branch);
     if (nameError) {
-        return { ok: false, lines: [`Branch '${branch}' fora do padrão: ${nameError}`] };
+        return { ok: false, lines: [`Branch '${branch}' outside the pattern: ${nameError}`] };
     }
     const base = baseRef(root);
     const mergeBase = git(["merge-base", "HEAD", base], root);
     if (mergeBase === "") {
-        return { ok: false, lines: [`Não achei a base '${base}'. Rode git fetch upstream (ou git fetch origin).`] };
+        return { ok: false, lines: [`Base '${base}' not found. Run git fetch upstream (or git fetch origin).`] };
     }
 
     const dir = branchDir(branch);
-    const missionPath = join(root, dir, "missao.md");
+    const missionPath = join(root, dir, "mission.md");
     if (!existsSync(missionPath)) {
-        return { ok: false, lines: [`Missão da branch ausente: ${dir}/missao.md. O /colaborar a cria.`] };
+        return { ok: false, lines: [`Branch mission missing: ${dir}/mission.md. /contribute creates it.`] };
     }
     const mission = readFileSync(missionPath, "utf8");
-    const folders = missionList(mission, "Pastas");
-    const authorized = missionList(mission, "Arquivos protegidos autorizados");
+    const folders = missionList(mission, MISSION_FOLDERS);
+    const authorized = missionList(mission, MISSION_AUTHORIZED);
 
-    const lines = [`Papel: colaborador | branch: ${branch} | base: ${base}`];
+    const lines = [`Role: contributor | branch: ${branch} | base: ${base}`];
     const violations = [];
     const outside = [];
     const { prefix, files } = changedFiles(root, mergeBase);
     for (const file of files) {
         if (!file.startsWith(prefix)) {
-            // Fora da pasta do projeto: só notes/ é livre.
+            // Outside the project folder: only notes/ is free.
             if (!file.startsWith("notes/") && !authorized.includes(`../${file}`)) {
                 violations.push(`../${file}`);
             }
@@ -193,29 +217,29 @@ export function checkCollaboration(root = projectRoot) {
         const subject = rest.join(" ");
         const type = subject.match(COMMIT_PATTERN)?.[1];
         if (!type) {
-            badCommits.push(`${hash} fora do modelo <tipo>(<escopo>): <resumo>: ${subject}`);
+            badCommits.push(`${hash} outside the <type>(<scope>): <summary> pattern: ${subject}`);
         } else if (!allowed.includes(type)) {
-            badCommits.push(`${hash} tipo '${type}' não cabe numa branch ${branch.split("/")[0]}/ (aceita: ${allowed.join(", ")}): ${subject}`);
+            badCommits.push(`${hash} type '${type}' does not fit a ${branch.split("/")[0]}/ branch (accepts: ${allowed.join(", ")}): ${subject}`);
         }
     }
 
     if (violations.length > 0) {
-        lines.push(`Arquivos protegidos alterados sem autorização na missão (${violations.length}):`);
+        lines.push(`Protected files changed without authorization in the mission (${violations.length}):`);
         violations.forEach((path) => lines.push(`  ${path}`));
-        lines.push("Desfaça a mudança ou, se ela é parte da missão, liste o arquivo em \"Arquivos protegidos autorizados\" na missão; quem integra revê o pedido.");
+        lines.push(`Undo the change or, if it is part of the mission, list the file under "${MISSION_AUTHORIZED}" in the mission; the integrator reviews the request.`);
     }
     if (badCommits.length > 0) {
-        lines.push(`Commits que a branch não aceita (${badCommits.length}):`);
+        lines.push(`Commits the branch does not accept (${badCommits.length}):`);
         badCommits.forEach((item) => lines.push(`  ${item}`));
-        if (badCommits.some((item) => item.includes("não cabe numa branch"))) {
-            lines.push("Uma branch tem um único propósito: o que não cabe nela vai para outra branch.");
+        if (badCommits.some((item) => item.includes("does not fit a"))) {
+            lines.push("A branch has a single purpose: what does not fit in it goes to another branch.");
         }
-        if (badCommits.some((item) => item.includes("fora do modelo"))) {
-            lines.push("Mensagens seguem o modelo da seção Git do AGENTS.md; corrija o último commit ainda não enviado com git commit --amend.");
+        if (badCommits.some((item) => item.includes("outside the <type>"))) {
+            lines.push("Messages follow the pattern in the Git section of AGENTS.md; fix the last commit not yet pushed with git commit --amend.");
         }
     }
     if (outside.length > 0) {
-        lines.push(`AVISO: arquivos fora das pastas da missão (${outside.length}); confirme que fazem parte dela:`);
+        lines.push(`WARNING: files outside the mission's folders (${outside.length}); confirm they are part of it:`);
         outside.forEach((path) => lines.push(`  ${path}`));
     }
     return { ok: violations.length === 0 && badCommits.length === 0, lines };

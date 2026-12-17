@@ -1,6 +1,0 @@
-description = "Fim de sessão: check completo, memória, revisão dos commits e push"
-prompt = """
-Siga o procedimento em `.agents/fluxos/fim.md`.
-
-{{args}}
-"""

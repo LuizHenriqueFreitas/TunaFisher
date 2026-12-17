@@ -1,21 +1,21 @@
-# Cache do Godot
+# Godot cache
 .godot/
 /android/
 
-# Relatórios do gdUnit4
+# gdUnit4 reports
 reports/
 
-# Configuração local do Claude Code
+# Claude Code local settings
 .claude/settings.local.json
 
-# Configuração local da máquina (caminho do Godot); o modelo versionado é o .env.example
+# This machine's local configuration (Godot path); the tracked template is .env.example
 .env
 
-# Diretório de build do Godot
+# Godot build folder
 dist/
 
-# Preparo da auditoria do /revisar (scripts/auditoria.mjs)
-.auditoria/
+# Preparation of the /review-code audit (scripts/audit.mjs)
+.audit/
 
-# Confirmações da revisão do ## (scripts/check-doc-review.mjs)
+# Confirmations of the ## review (scripts/check-doc-review.mjs)
 .doc-review

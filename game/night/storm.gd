@@ -1,8 +1,8 @@
 class_name Storm
 extends Node
-## Tempestade da noite: sorteia se haverá uma e quando (StormRules), acompanha o NightClock e
-## anuncia a intensidade de 0 a 1. A Night repassa a intensidade ao céu, ao balanço, à lua, ao
-## clima e às falhas de manutenção.
+## The night's storm: draws whether there will be one and when (StormRules), follows the NightClock
+## and announces the strength from 0 to 1. The Night passes the strength on to the sky, the sway,
+## the moon, the weather and the maintenance failures.
 
 signal started
 signal ended
@@ -10,31 +10,32 @@ signal strength_changed(strength: float)
 
 const START_HINT: String = "The wind is picking up..."
 const END_HINT: String = "The storm is passing."
-## Menor mudança anunciada: cada anúncio refaz a iluminação do céu, então não vale a cada frame.
+## Smallest announced change: each announcement redoes the sky's lighting, so it is not worth doing
+## every frame.
 const STRENGTH_STEP: float = 0.01
 
 @export var night_clock: NightClock
 @export var settings: StormSettings
 @export var hud_events: HudEvents
-## Quanto tempo, em segundos, as dicas de começo e fim ficam na tela.
+## How long, in seconds, the start and end hints stay on screen.
 @export var hint_seconds: float = 3.0
 
-## Tempestade sorteada para esta noite. Sem sorteio, não há tempestade.
+## The storm drawn for this night. Without a draw, there is no storm.
 var plan: StormPlan = StormPlan.new()
 var strength: float = 0.0
 
 var _active: bool = false
 
 
-## Sem NightClock ou StormSettings, avisa e desliga a tempestade.
+## Without NightClock or StormSettings, warns and turns off the storm.
 func _ready() -> void:
 	if night_clock == null or settings == null:
-		push_warning("Storm sem NightClock ou StormSettings: não há tempestade.")
+		push_warning("Storm without NightClock or StormSettings: there is no storm.")
 		set_process(false)
 
 
-## Acompanha o relógio da noite e avisa o começo e o fim da tempestade. Emite strength_changed
-## quando a intensidade muda pelo menos STRENGTH_STEP, e também ao chegar em 0 ou 1.
+## Follows the night's clock and announces the start and end of the storm. Emits strength_changed
+## when the strength changes at least STRENGTH_STEP, and also on reaching 0 or 1.
 func _process(_delta: float) -> void:
 	if not plan.has_storm:
 		return
@@ -49,20 +50,20 @@ func _process(_delta: float) -> void:
 		strength_changed.emit(strength)
 
 
-## Sorteia a tempestade desta noite. Chamado pela Night no _ready.
+## Draws this night's storm. Called by the Night in _ready.
 func roll(night_number: int, rng: RandomNumberGenerator) -> void:
 	if night_clock == null or settings == null:
 		return
 	plan = StormRules.plan(night_number, night_clock.duration_seconds, settings, rng)
 
 
-## A tempestade está acontecendo agora.
+## The storm is happening now.
 func is_active() -> bool:
 	return _active
 
 
-## Atualiza _active (lido por is_active) e, só na virada para ativa ou inativa, emite started/ended
-## e a dica.
+## Updates _active (read by is_active) and, only on turning active or inactive, emits started/ended
+## and the hint.
 func _update_active(elapsed: float) -> void:
 	var active: bool = elapsed >= plan.start_seconds and elapsed < plan.end_seconds()
 	if active == _active:
@@ -76,7 +77,8 @@ func _update_active(elapsed: float) -> void:
 		_hint(END_HINT)
 
 
-## Pede ao HUD, pelo HudEvents, que mostre a dica por hint_seconds; sem HudEvents, não faz nada.
+## Asks the HUD, through HudEvents, to show the hint for hint_seconds; without HudEvents, does
+## nothing.
 func _hint(text: String) -> void:
 	if hud_events != null:
 		hud_events.hint_requested.emit(text, hint_seconds)

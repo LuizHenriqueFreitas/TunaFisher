@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Tempestade: só a partir da noite permitida, na janela de início, com a duração no
-## intervalo, sempre antes do amanhecer, e intensidade com rampa de subida e descida.
+## Storm: only from the allowed night on, within the start window, with the duration within the
+## interval, always before dawn, and strength with a rise and drop ramp.
 
 const NIGHT_SECONDS: float = 420.0
 const ROLLS: int = 30

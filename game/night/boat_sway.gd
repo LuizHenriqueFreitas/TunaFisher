@@ -1,43 +1,43 @@
 class_name BoatSway
 extends Node3D
-## Balanço visual do barco (decisão 0008). O barco fica parado na física; este nó, que
-## contém tudo o que está fora do barco, gira com o inverso do balanço, e o céu acompanha.
+## The boat's visual sway (decision 0008). The boat stays still in the physics; this node, which
+## contains everything outside the boat, turns by the inverse of the sway, and the sky follows.
 
-## Balanço atual, em radianos (x = arfagem, z = rolagem), a cada frame. O jogador usa para
-## compensar parte do balanço na câmera.
+## Current sway, in radians (x = pitch, z = roll), every frame. The player uses it to
+## offset part of the sway in the camera.
 signal sway_changed(angles: Vector3)
 
-## Environment da cena, para o céu girar junto com o mar.
+## The scene's Environment, so the sky turns together with the sea.
 @export var environment: Environment
-## Altura do mar em relação à origem do barco, em metros. O convés fica em y = 1, então -0,6 dá
-## 1,6 m de borda livre. É também o eixo em torno do qual o mundo de fora gira.
+## The sea's height relative to the boat's origin, in meters. The deck is at y = 1, so -0.6 gives
+## 1.6 m of freeboard. It is also the axis around which the outside world turns.
 @export var sea_level: float = -0.6
-@export_group("Movimento do barco")
-## Arfagem (proa sobe e desce): amplitude em graus e período em segundos.
+@export_group("Boat movement")
+## Pitch (bow rises and falls): amplitude in degrees and period in seconds.
 @export var pitch_amplitude_degrees: float = 0.8
 @export var pitch_period: float = 6.5
-## Rolagem (bordo a bordo). O casco tem 5 m de boca, e um barco assim rola em até ~5 s.
+## Roll (side to side). The hull has a 5 m beam, and a boat like that rolls in up to ~5 s.
 @export var roll_amplitude_degrees: float = 1.5
 @export var roll_period: float = 5.0
-## Multiplica o balanço fora da tempestade.
+## Multiplies the sway outside the storm.
 @export var intensity: float = 1.0
-## Multiplicador do balanço no pico da tempestade.
+## Sway multiplier at the storm's peak.
 @export var storm_intensity: float = 3.0
 
 var _time: float = 0.0
 var _storm_strength: float = 0.0
 
 
-## Põe o mar na altura sea_level e avisa se falta o Environment, sem o qual o céu não acompanha o
-## balanço.
+## Puts the sea at the sea_level height and warns if the Environment is missing, without which the
+## sky does not follow the sway.
 func _ready() -> void:
 	position.y = sea_level
 	if environment == null:
-		push_warning("BoatSway sem Environment: o céu não vai acompanhar o balanço.")
+		push_warning("BoatSway without an Environment: the sky will not follow the sway.")
 
 
-## Gira o mundo de fora, e o céu junto, no sentido oposto ao balanço do barco, e avisa o balanço
-## pelo sinal sway_changed.
+## Turns the outside world, and the sky with it, in the direction opposite to the boat's sway, and
+## announces the sway through the sway_changed signal.
 func _process(delta: float) -> void:
 	_time += delta
 	var pitch_amplitude: float = deg_to_rad(pitch_amplitude_degrees)
@@ -45,20 +45,20 @@ func _process(delta: float) -> void:
 	var sway: Vector3 = SwayRules.angles(
 		_time, pitch_amplitude, pitch_period, roll_amplitude, roll_period, effective_intensity()
 	)
-	# Quando o barco inclina para um lado, quem está a bordo vê o mundo inclinar para o outro.
+	# When the boat tilts to one side, whoever is aboard sees the world tilt to the other.
 	rotation = -sway
 	if environment != null:
 		environment.sky_rotation = -sway
 	sway_changed.emit(sway)
 
 
-## Intensidade da tempestade, de 0 a 1: leva o balanço de [member intensity] até
-## [member storm_intensity]. Só a amplitude muda, para o movimento não dar saltos.
+## The storm's strength, from 0 to 1: takes the sway from [member intensity] up to
+## [member storm_intensity]. Only the amplitude changes, so the motion does not jump.
 func set_storm_strength(strength: float) -> void:
 	_storm_strength = clampf(strength, 0.0, 1.0)
 
 
-## Devolve a intensidade do balanço agora: [member intensity] sem tempestade, subindo até [member
-## storm_intensity] conforme ela cresce.
+## Returns the sway's intensity now: [member intensity] without a storm, rising up to [member
+## storm_intensity] as it grows.
 func effective_intensity() -> float:
 	return lerpf(intensity, storm_intensity, _storm_strength)

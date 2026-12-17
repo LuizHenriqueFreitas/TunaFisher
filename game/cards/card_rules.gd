@@ -1,10 +1,11 @@
 class_name CardRules
 extends RefCounted
-## Regras puras das cartas: o sorteio da raridade, a montagem da seleção e a soma dos bônus.
+## Pure rules of the cards: the rarity draw, the building of the selection and the sum of the
+## bonuses.
 
 
-## Raridade de uma carta da seleção, sorteada à parte das outras. [param roll] vai de 0 a 1;
-## o que passa de comum e rara é lendária.
+## Rarity of one card of the selection, drawn separately from the others. [param roll] goes from 0
+## to 1; whatever goes past common and rare is legendary.
 static func roll_rarity(roll: float, common_chance: float, rare_chance: float) -> CardData.Rarity:
 	if roll < common_chance:
 		return CardData.Rarity.COMMON
@@ -13,7 +14,8 @@ static func roll_rarity(roll: float, common_chance: float, rare_chance: float) -
 	return CardData.Rarity.LEGENDARY
 
 
-## Raridades a tentar, em ordem, a começar pela sorteada: depois as de baixo e, por fim, as de cima.
+## Rarities to try, in order, starting with the drawn one: then the ones below and, last, the ones
+## above.
 static func fallback_order(rarity: CardData.Rarity) -> Array[CardData.Rarity]:
 	match rarity:
 		CardData.Rarity.LEGENDARY:
@@ -23,8 +25,8 @@ static func fallback_order(rarity: CardData.Rarity) -> Array[CardData.Rarity]:
 	return [CardData.Rarity.COMMON, CardData.Rarity.RARE, CardData.Rarity.LEGENDARY]
 
 
-## Monta uma seleção de até [param size] cartas do pool, sem repetir carta. Com menos cartas no
-## pool, a seleção fica menor; com o pool vazio, fica vazia.
+## Builds a selection of up to [param size] cards from the pool, without repeating a card. With
+## fewer cards in the pool, the selection gets smaller; with the pool empty, it is empty.
 static func draw_selection(
 	pool: Array[CardData],
 	size: int,
@@ -48,7 +50,7 @@ static func draw_selection(
 	return selection
 
 
-## Soma dos percentuais das cartas para um atributo.
+## Sum of the cards' percentages for an attribute.
 static func total_percent(cards: Array[CardData], stat: StatModifier.Stat) -> float:
 	var total: float = 0.0
 	for card: CardData in cards:
@@ -58,7 +60,7 @@ static func total_percent(cards: Array[CardData], stat: StatModifier.Stat) -> fl
 	return total
 
 
-## Devolve as cartas de [param cards] com a raridade [param rarity].
+## Returns the cards of [param cards] with the rarity [param rarity].
 static func _of_rarity(cards: Array[CardData], rarity: CardData.Rarity) -> Array[CardData]:
 	var matching: Array[CardData] = []
 	for card: CardData in cards:

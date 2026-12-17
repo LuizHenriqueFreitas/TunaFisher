@@ -1,12 +1,10 @@
 class_name FishData
 extends ItemData
-## Uma espécie de peixe. Novas espécies entram como novos .tres, sem mudar código.
+## A fish species. New species come in as new .tres files, without changing code.
 
 @export_group("Fishing")
-## Intervalo, em segundos, entre o lançamento e a mordida.
+## Interval, in seconds, between the cast and the bite.
 @export var bite_delay_min: float = 2.0
 @export var bite_delay_max: float = 5.0
-## Velocidade do peixe no trilho do minijogo, em trilhos por segundo.
-@export var swim_speed: float = 0.35
-## Quantas vezes por segundo, em média, o peixe escolhe um novo destino no trilho.
-@export var direction_changes_per_second: float = 0.8
+## The fish's level, from 1: more QTEs in the reel, a faster marker and a smaller hit zone.
+@export var level: int = 1

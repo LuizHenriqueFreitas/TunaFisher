@@ -1,18 +1,18 @@
 class_name ViewStabilizer
 extends Node
-## Faz o jogador tentar ficar na vertical enquanto o barco balança: a câmera gira uma fração do
-## balanço, então o horizonte e o céu balançam menos na tela e o interior do barco balança um
-## pouco. Não mexe no mundo de fora: ele continua girando por inteiro (BoatSway).
+## Makes the player try to stay upright while the boat sways: the camera turns a fraction of the
+## sway, so the horizon and the sky sway less on screen and the boat's interior sways a
+## little. It does not touch the outside world: it keeps turning as a whole (BoatSway).
 
-## Quem aplica a inclinação à câmera. O Head do jogador.
+## Who applies the tilt to the camera. The player's Head.
 @export var look: MouseLook
-## Fração do balanço que a cabeça compensa: 0 deixa a câmera presa ao barco (o mundo balança por
-## inteiro) e 1 deixa o mundo parado na tela (o interior do barco balança por inteiro).
+## Fraction of the sway the head compensates: 0 leaves the camera attached to the boat (the world
+## sways fully) and 1 leaves the world still on screen (the boat's interior sways fully).
 @export_range(0.0, 1.0, 0.01) var compensation: float = 0.5
 
 
-## Recebe o balanço do barco (radianos, x = arfagem, z = rolagem) e inclina a câmera para
-## compensá-lo, no referencial de quem olha. Ligado ao BoatSway.sway_changed pela Night.
+## Receives the boat's sway (radians, x = pitch, z = roll) and tilts the camera to
+## compensate it, in the viewer's frame. Linked to BoatSway.sway_changed by the Night.
 func set_sway(angles: Vector3) -> void:
 	var tilt: Basis = SwayRules.view_tilt(angles, compensation)
 	look.set_view_tilt(SwayRules.to_local(tilt, look.global_basis))

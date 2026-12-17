@@ -1,10 +1,10 @@
-// Gota de chuva: um traço de pé virado para a câmera. Some dentro do abrigo (o interior da
-// cabine), para nunca chover lá dentro, sem depender da colisão das partículas.
+// Raindrop: an upright streak turned to the camera. It disappears inside the shelter (the cabin's
+// interior), so it never rains in there, without depending on the particles' collision.
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 
 uniform vec4 drop_color : source_color = vec4(0.7, 0.75, 0.8, 0.35);
-// Cantos, no espaço do mundo, da caixa onde não chove.
+// Corners, in world space, of the box where it does not rain.
 uniform vec3 shelter_min = vec3(-1.45, 1.0, -6.05);
 uniform vec3 shelter_max = vec3(1.45, 3.4, -2.35);
 
@@ -12,7 +12,7 @@ varying vec3 world_position;
 
 
 void vertex() {
-	// Billboard com o eixo Y fixo: a gota fica de pé e gira só para encarar a câmera.
+	// Billboard with the Y axis fixed: the drop stays upright and only turns to face the camera.
 	vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), INV_VIEW_MATRIX[2].xyz));
 	vec3 forward = normalize(cross(right, vec3(0.0, 1.0, 0.0)));
 	mat4 billboard = mat4(

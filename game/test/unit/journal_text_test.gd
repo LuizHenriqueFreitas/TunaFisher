@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Texto do diário: noite atual e andamento do pedido.
+## The journal's text: current night and the order's progress.
 
 var _mackerel: FishData
 var _swordfish: FishData
@@ -9,7 +9,7 @@ var _order: NightOrder
 func before_test() -> void:
 	_mackerel = _fish(&"mackerel", "Mackerel")
 	_swordfish = _fish(&"swordfish", "Swordfish")
-	# Swordfish primeiro, para confirmar que o texto ordena por nome.
+	# Swordfish first, to confirm the text sorts by name.
 	var required: Dictionary[FishData, int] = {_swordfish: 1, _mackerel: 2}
 	_order = NightOrder.new(required)
 

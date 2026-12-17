@@ -1,7 +1,7 @@
 class_name PhysicsLayers
 extends RefCounted
-## Máscaras das camadas de física nomeadas em Project Settings (ver docs/arquitetura.md).
-## Cada valor é o bit da camada, pronto para collision_mask e consultas de raio.
+## Masks of the physics layers named in Project Settings (see docs/architecture.md).
+## Each value is the layer's bit, ready for collision_mask and ray queries.
 
 const WORLD: int = 1 << 0
 const PLAYER: int = 1 << 1

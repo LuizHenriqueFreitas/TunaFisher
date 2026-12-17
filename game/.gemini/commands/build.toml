@@ -1,0 +1,6 @@
+description = "Export and pack the Windows, Linux and macOS builds"
+prompt = """
+Follow the procedure in `.agents/workflows/build.md`.
+
+{{args}}
+"""

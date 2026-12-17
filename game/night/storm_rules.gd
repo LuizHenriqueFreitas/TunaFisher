@@ -1,11 +1,11 @@
 class_name StormRules
 extends RefCounted
-## Regras puras da tempestade: o sorteio da noite e a intensidade ao longo do tempo.
+## Pure rules of the storm: the night's draw and the strength over time.
 
 
-## Sorteia a tempestade de uma noite de [param night_seconds] segundos. Antes da primeira noite
-## permitida não há tempestade. A tempestade sempre acaba antes de latest_end_fraction da
-## noite; numa noite curta demais, ela encolhe para caber.
+## Draws the storm of a night of [param night_seconds] seconds. Before the first allowed night there
+## is no storm. The storm always ends before latest_end_fraction of the
+## night; on a night that is too short, it shrinks to fit.
 static func plan(
 	night_number: int, night_seconds: float, settings: StormSettings, rng: RandomNumberGenerator
 ) -> StormPlan:
@@ -29,8 +29,8 @@ static func plan(
 	return storm
 
 
-## Intensidade de 0 a 1 aos [param elapsed] segundos da noite: sobe em [param ramp_seconds]
-## depois do início, fica no pico e desce nos últimos [param ramp_seconds], com suavização.
+## Strength from 0 to 1 at [param elapsed] seconds into the night: rises over [param ramp_seconds]
+## after the start, stays at the peak and drops over the last [param ramp_seconds], with smoothing.
 static func strength(elapsed: float, storm: StormPlan, ramp_seconds: float) -> float:
 	if not storm.has_storm:
 		return 0.0

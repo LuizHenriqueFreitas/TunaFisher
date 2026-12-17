@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Segurar a interação: completa uma única vez ao atingir a duração e zera ao cancelar.
+## Holding the interaction: completes only once on reaching the duration and resets on cancelling.
 
 var _hold: InteractionHold
 

@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Bateria da lanterna: gasta com a luz acesa, avisa uma vez quando acaba e só volta cheia
-## com pilhas novas.
+## The flashlight's battery: drains with the light on, announces once when it runs out and only
+## comes back full with new batteries.
 
 const CAPACITY: float = 90.0
 

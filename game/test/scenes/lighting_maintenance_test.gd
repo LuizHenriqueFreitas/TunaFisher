@@ -1,10 +1,10 @@
 extends GdUnitTestSuite
-## Comportamento principal da iluminação: sem combustível, o barco fica só com a luz de
-## emergência; segurando E no gerador com o galão nas mãos, a luz volta.
+## Main behavior of the lighting: without fuel, the boat is left with only the emergency
+## light; holding E at the generator with the fuel can in hand, the light comes back.
 
 const NIGHT_SCENE: String = "res://night/night.tscn"
 const FUEL_CAN: ItemData = preload("res://items/data/fuel_can.tres")
-## Um passo à frente do gerador, na popa.
+## One step in front of the generator, at the stern.
 const IN_FRONT_OF_GENERATOR: Vector3 = Vector3(0.0, 1.0, 5.0)
 const SHORT_REFUEL_SECONDS: float = 0.2
 
@@ -16,7 +16,7 @@ func test_refueling_the_empty_generator_brings_the_light_back() -> void:
 	var lighting: BoatLighting = runner.find_child("Lighting") as BoatLighting
 	var generator: Generator = runner.find_child("Generator") as Generator
 	var emergency_lights: Node3D = runner.find_child("EmergencyLights") as Node3D
-	# Sem sorteio de falhas, para nada quebrar no meio do teste.
+	# No failure draw, so nothing breaks in the middle of the test.
 	var failures: MaintenanceFailures = (
 		runner.find_child("MaintenanceFailures") as MaintenanceFailures
 	)
@@ -32,7 +32,7 @@ func test_refueling_the_empty_generator_brings_the_light_back() -> void:
 	await await_millis(100)
 	camera.look_at(generator.global_position + Vector3.UP * 0.4)
 	player.hands.carry_item(FUEL_CAN)
-	# Dá tempo de a mira de interação achar o gerador.
+	# Gives the interaction crosshair time to find the generator.
 	await await_millis(200)
 
 	runner.simulate_action_press("interact")

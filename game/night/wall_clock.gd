@@ -1,6 +1,6 @@
 class_name WallClock
 extends Node3D
-## Relógio de ponteiros da cabine. Mostra a hora do jogo lida do NightClock.
+## The cabin's analog clock. Shows the game time read from the NightClock.
 
 @export var night_clock: NightClock
 
@@ -8,17 +8,17 @@ extends Node3D
 @onready var _minute_hand: Node3D = $MinuteHand
 
 
-## Avisa se falta o NightClock, sem o qual os ponteiros ficam parados.
+## Warns if the NightClock is missing, without which the hands stay still.
 func _ready() -> void:
 	if night_clock == null:
-		push_warning("WallClock sem NightClock: os ponteiros ficam parados.")
+		push_warning("WallClock without NightClock: the hands stay still.")
 
 
-## Gira os ponteiros conforme a hora do jogo.
+## Turns the hands according to the game time.
 func _process(_delta: float) -> void:
 	if night_clock == null:
 		return
 	var angles: Vector2 = NightTimeRules.hand_angles(night_clock.clock_minutes())
-	# O mostrador olha para +Z; rotação positiva em Z seria anti-horária para quem o vê.
+	# The dial faces +Z; a positive rotation around Z would be counterclockwise for whoever sees it.
 	_hour_hand.rotation.z = -angles.x
 	_minute_hand.rotation.z = -angles.y

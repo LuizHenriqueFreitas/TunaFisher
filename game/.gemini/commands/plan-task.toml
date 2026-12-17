@@ -1,0 +1,6 @@
+description = "Plan a task before implementing it"
+prompt = """
+Follow the procedure in `.agents/workflows/plan-task.md`.
+
+{{args}}
+"""

@@ -1,18 +1,18 @@
 class_name LightStun
 extends ShapeCast3D
-## Parte do facho da lanterna que atordoa: enquanto ligado (enabled), avisa os LightSensor que
-## alcança até stun_range metros, se nenhuma parede estiver no caminho. A lanterna liga e
-## desliga junto com a luz.
+## The part of the flashlight's beam that stuns: while on (enabled), notifies the LightSensors it
+## reaches up to stun_range meters, if no wall is in the way. The flashlight turns it on and
+## off together with the light.
 
 @export var stun_range: float = 8.0
 
 
-## Aponta o alcance do facho para a frente, com stun_range metros.
+## Points the beam's reach forward, with stun_range meters.
 func _ready() -> void:
 	target_position = Vector3(0.0, 0.0, -stun_range)
 
 
-## Com o facho ligado, expõe à luz cada LightSensor alcançado e sem parede no caminho.
+## With the beam on, exposes to the light each LightSensor reached with no wall in the way.
 func _physics_process(_delta: float) -> void:
 	if not enabled:
 		return
@@ -23,7 +23,7 @@ func _physics_process(_delta: float) -> void:
 			sensor.expose_to_light()
 
 
-## Não há parede entre o facho e o ponto.
+## There is no wall between the beam and the point.
 func _can_see(point: Vector3) -> bool:
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		global_position, point, PhysicsLayers.WORLD

@@ -1,19 +1,19 @@
 class_name OrderRules
 extends RefCounted
-## Regras puras do pedido de peixes de cada noite.
+## Pure rules of each night's fish order.
 
-## Valores provisórios: a curva de dificuldade (M7) deve assumir o crescimento por noite.
+## Provisional values: the difficulty curve (M7) should take over the growth per night.
 const BASE_FISH_COUNT: int = 3
 const FISH_PER_NIGHT: int = 1
 
 
-## Quantos peixes o pedido exige: 3 na primeira noite e mais 1 a cada noite seguinte.
+## How many fish the order requires: 3 on the first night and 1 more on each following night.
 static func fish_count(night_number: int) -> int:
 	return BASE_FISH_COUNT + maxi(night_number - 1, 0) * FISH_PER_NIGHT
 
 
-## Sorteia a espécie de cada peixe do pedido entre as espécies disponíveis.
-## Devolve quantos peixes de cada espécie foram pedidos; espécies não sorteadas ficam de fora.
+## Draws the species of each fish of the order among the available species.
+## Returns how many fish of each species were ordered; species not drawn are left out.
 static func generate(
 	night_number: int, species: Array[FishData], rng: RandomNumberGenerator
 ) -> Dictionary[FishData, int]:

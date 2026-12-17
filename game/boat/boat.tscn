@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://items/data/spare_bulb.tres" id="5_spare_bulb"]
 [ext_resource type="PackedScene" path="res://flashlight/battery_box.tscn" id="6_battery_box"]
 [ext_resource type="Script" path="res://boat/boat_navigation.gd" id="7_boat_navigation"]
+[ext_resource type="PackedScene" path="res://boat/helm.tscn" id="8_helm"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_boat"]
 geometry_parsed_geometry_type = 1
@@ -136,6 +137,9 @@ material = SubResource("StandardMaterial3D_table")
 
 [node name="Freezer" parent="." instance=ExtResource("1_freezer")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 1.45, -4.8)
+
+[node name="Helm" parent="." instance=ExtResource("8_helm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -5.75)
 
 [node name="FuelCans" parent="." instance=ExtResource("3_supply_crate")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1, 1, -2.75)

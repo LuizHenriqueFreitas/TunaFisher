@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://boat/helm.gd" id="1_helm"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_interaction"]
+size = Vector3(0.8, 1.5, 0.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_column"]
+size = Vector3(0.3, 0.95, 0.25)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_column"]
+albedo_color = Color(0.3, 0.3, 0.32, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_column"]
+material = SubResource("StandardMaterial3D_column")
+size = Vector3(0.3, 0.95, 0.25)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wood"]
+albedo_color = Color(0.45, 0.28, 0.14, 1)
+
+[sub_resource type="TorusMesh" id="TorusMesh_rim"]
+material = SubResource("StandardMaterial3D_wood")
+inner_radius = 0.26
+outer_radius = 0.3
+
+[sub_resource type="BoxMesh" id="BoxMesh_spoke_horizontal"]
+material = SubResource("StandardMaterial3D_wood")
+size = Vector3(0.6, 0.03, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_spoke_vertical"]
+material = SubResource("StandardMaterial3D_wood")
+size = Vector3(0.03, 0.6, 0.03)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_hub"]
+material = SubResource("StandardMaterial3D_column")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.12
+
+[node name="Helm" type="Area3D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_helm")
+
+[node name="InteractionShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0.1)
+shape = SubResource("BoxShape3D_interaction")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0)
+shape = SubResource("BoxShape3D_column")
+
+[node name="Column" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0)
+mesh = SubResource("BoxMesh_column")
+
+[node name="Wheel" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0.2)
+
+[node name="Rim" type="MeshInstance3D" parent="Wheel"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("TorusMesh_rim")
+
+[node name="SpokeHorizontal" type="MeshInstance3D" parent="Wheel"]
+mesh = SubResource("BoxMesh_spoke_horizontal")
+
+[node name="SpokeVertical" type="MeshInstance3D" parent="Wheel"]
+mesh = SubResource("BoxMesh_spoke_vertical")
+
+[node name="Hub" type="MeshInstance3D" parent="Wheel"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.06)
+mesh = SubResource("CylinderMesh_hub")

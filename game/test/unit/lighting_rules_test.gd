@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## Nível de luz pelas lâmpadas boas e pelo gerador, e chance de falha independente dos quadros.
+## Light level from the good bulbs and the generator, and a failure chance independent of the
+## frames.
 
 
 func test_all_bulbs_with_power_is_full_light() -> void:
@@ -34,7 +35,7 @@ func test_failure_chance_grows_with_time() -> void:
 
 
 func test_failure_over_one_mean_interval() -> void:
-	# Num intervalo médio inteiro, a chance de pelo menos uma falha é 1 - 1/e.
+	# Over a whole mean interval, the chance of at least one failure is 1 - 1/e.
 	assert_float(LightingRules.failure_chance(60.0, 60.0)).is_between(0.63, 0.64)
 
 

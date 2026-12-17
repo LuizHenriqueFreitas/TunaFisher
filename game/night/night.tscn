@@ -26,9 +26,13 @@
 [ext_resource type="Resource" path="res://difficulty/difficulty_curve.tres" id="27_difficulty"]
 [ext_resource type="Script" path="res://addons/boujie_water_shader/types/ocean.gd" id="28_ocean"]
 [ext_resource type="Material" path="res://night/sea/ocean_material.tres" id="29_ocean_material"]
+[ext_resource type="Script" path="res://night/drown_zone.gd" id="30_drown_zone"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_water"]
 size = Vector3(2000, 0.2, 2000)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_drown"]
+size = Vector3(2000, 50, 2000)
 
 [node name="Night" type="Node3D"]
 script = ExtResource("5_night")
@@ -118,3 +122,12 @@ script = ExtResource("15_water_surface")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="OutsideWorld/Water"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 shape = SubResource("BoxShape3D_water")
+
+[node name="DrownZone" type="Area3D" parent="OutsideWorld"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("30_drown_zone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="OutsideWorld/DrownZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -25.2, 0)
+shape = SubResource("BoxShape3D_drown")

@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Regras da run: resultado da noite, bilhete e alfinete.
+## Rules of the run: the night's result, note and pin.
 
 
 func test_nothing_missing_completes_the_night() -> void:

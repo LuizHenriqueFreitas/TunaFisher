@@ -1,27 +1,27 @@
 class_name LightingRules
 extends RefCounted
-## Regras puras da iluminação do barco: o nível de luz e o sorteio de falhas.
+## Pure rules of the boat's lighting: the light level and the failure draw.
 
 
-## Nível de luz de 0 a 1: a fração de lâmpadas boas com o gerador funcionando. Sem o gerador
-## sobra só a luz de emergência, que não conta.
+## Light level from 0 to 1: the fraction of good bulbs with the generator running. Without the
+## generator only the emergency light remains, which does not count.
 static func light_level(good_bulbs: int, total_bulbs: int, powered: bool) -> float:
 	if not powered or total_bulbs <= 0:
 		return 0.0
 	return clampf(float(good_bulbs) / float(total_bulbs), 0.0, 1.0)
 
 
-## Chance de uma falha acontecer num passo de [param delta] segundos, dado o intervalo médio
-## entre falhas. Não depende da taxa de quadros: dois passos de 0,5 s valem um de 1 s.
-## Intervalo médio zero ou negativo desliga a falha.
+## Chance of a failure happening in a step of [param delta] seconds, given the mean interval
+## between failures. It does not depend on the frame rate: two 0.5 s steps equal one 1 s step.
+## A zero or negative mean interval turns the failure off.
 static func failure_chance(delta: float, mean_seconds: float) -> float:
 	if delta <= 0.0 or mean_seconds <= 0.0:
 		return 0.0
 	return 1.0 - exp(-delta / mean_seconds)
 
 
-## Intervalo médio entre falhas com a tempestade: no pico ([param storm_strength] 1), as
-## falhas ficam [param multiplier] vezes mais frequentes. Intervalo desligado continua desligado.
+## Mean interval between failures with the storm: at the peak ([param storm_strength] 1), the
+## failures become [param multiplier] times more frequent. A turned-off interval stays off.
 static func storm_mean(mean_seconds: float, storm_strength: float, multiplier: float) -> float:
 	if mean_seconds <= 0.0:
 		return mean_seconds

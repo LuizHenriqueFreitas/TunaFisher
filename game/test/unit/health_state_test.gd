@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Vida: o dano baixa até zero, a morte acontece uma vez e a regeneração espera um tempo sem
-## dano.
+## Health: damage lowers it down to zero, death happens once and the regeneration waits a while
+## without damage.
 
 const MAX: float = 100.0
 const REGEN_RATE: float = 5.0
@@ -52,7 +52,7 @@ func test_regeneration_waits_for_the_delay() -> void:
 	assert_float(_health.current).is_equal_approx(50.0, 0.001)
 
 	_health.update(2.0)
-	# Só 1 s do passo ficou depois da espera de 5 s.
+	# Only 1 s of the step was left after the 5 s wait.
 	assert_float(_health.current).is_equal_approx(55.0, 0.001)
 
 

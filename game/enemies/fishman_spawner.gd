@@ -1,22 +1,22 @@
 class_name FishmanSpawner
 extends Node3D
-## Faz peixes-homens subirem a bordo enquanto o nível de luz do barco está abaixo do limiar,
-## com mais frequência quanto mais escuro (SpawnRules). Quando a luz volta ao limiar, manda
-## todos fugirem. Fica dentro de Actors, então congela no amanhecer junto com eles.
-## Os pontos de subida são os Marker3D filhos de ClimbPoints, com o eixo +Z apontando para o mar.
+## Makes fishmen climb aboard while the boat's light level is below the threshold,
+## more often the darker it is (SpawnRules). When the light goes back to the threshold, sends
+## everyone fleeing. It sits inside Actors, so it freezes at dawn together with them.
+## The climb points are the Marker3D children of ClimbPoints, with the +Z axis pointing to the sea.
 
 @export var fishman_scene: PackedScene
-## Nível de luz (0 a 1) abaixo do qual eles sobem.
+## Light level (0 to 1) below which they climb.
 @export var light_threshold: float = 0.5
-## Intervalo entre surgimentos no escuro total.
+## Interval between spawns in total darkness.
 @export var min_spawn_seconds: float = 6.0
-## Intervalo entre surgimentos logo abaixo do limiar.
+## Interval between spawns just below the threshold.
 @export var max_spawn_seconds: float = 20.0
 @export var max_alive: int = 3
-## Um ponto de subida mais perto do jogador que isto não é sorteado.
+## A climb point closer to the player than this is not drawn.
 @export var min_distance_to_player: float = 2.0
 
-## Altura da água (y global) passada aos peixes-homens: a Night define com a do BoatSway.
+## The water's height (global y) passed to the fishmen: the Night sets it from the BoatSway's.
 var sea_level: float = 0.0
 
 var _lighting: BoatLighting
@@ -26,7 +26,7 @@ var _climb_points: Array[Marker3D] = []
 var _fishmen: Array[Fishman] = []
 var _elapsed: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
-# Dificuldade da noite (set_difficulty): 1 não muda nada.
+# The night's difficulty (set_difficulty): 1 changes nothing.
 var _interval_multiplier: float = 1.0
 var _health_multiplier: float = 1.0
 var _damage_multiplier: float = 1.0
@@ -34,7 +34,7 @@ var _damage_multiplier: float = 1.0
 @onready var _climb_points_root: Node3D = $ClimbPoints
 
 
-## Sorteia a semente e reúne os pontos de subida filhos de ClimbPoints.
+## Draws the seed and gathers the climb points that are children of ClimbPoints.
 func _ready() -> void:
 	_rng.randomize()
 	for child: Node in _climb_points_root.get_children():
@@ -43,9 +43,9 @@ func _ready() -> void:
 			_climb_points.append(point)
 
 
-## Com a luz abaixo do limiar, acumula tempo; ao atingir o intervalo (menor quanto mais escuro) e
-## com menos de max_alive peixes vivos, faz um peixe-homem subir num ponto sorteado longe do
-## jogador. Com a luz no limiar ou acima, zera o tempo.
+## With the light below the threshold, accumulates time; on reaching the interval (shorter the
+## darker it is) and with fewer than max_alive fish alive, makes a fishman climb at a drawn point
+## far from the player. With the light at the threshold or above, resets the time.
 func _process(delta: float) -> void:
 	if _lighting == null:
 		return
@@ -66,7 +66,7 @@ func _process(delta: float) -> void:
 			spawn(point)
 
 
-## Começa a vigiar a luz do barco. Chamado pela Night.
+## Starts watching the boat's light. Called by the Night.
 func start(lighting: BoatLighting, target: Node3D, target_health: Health) -> void:
 	_lighting = lighting
 	_target = target
@@ -74,8 +74,8 @@ func start(lighting: BoatLighting, target: Node3D, target_health: Health) -> voi
 	lighting.light_level_changed.connect(_on_lighting_light_level_changed)
 
 
-## Dificuldade da noite: multiplica os intervalos entre surgimentos e a vida e o dano de cada
-## peixe-homem.
+## The night's difficulty: multiplies the intervals between spawns and the health and damage of each
+## fishman.
 func set_difficulty(
 	interval_multiplier: float, health_multiplier: float, damage_multiplier: float
 ) -> void:
@@ -84,8 +84,8 @@ func set_difficulty(
 	_damage_multiplier = damage_multiplier
 
 
-## Faz um peixe-homem, que sai da água em sea_level, subir no ponto dado. Público para os testes
-## escolherem o ponto.
+## Makes a fishman, coming out of the water at sea_level, climb at the given point. Public so the
+## tests can choose the point.
 func spawn(point: Marker3D) -> Fishman:
 	var fishman: Fishman = fishman_scene.instantiate() as Fishman
 	add_child(fishman)
@@ -97,12 +97,12 @@ func spawn(point: Marker3D) -> Fishman:
 	return fishman
 
 
-## Devolve os pontos de subida reunidos em _ready.
+## Returns the climb points gathered in _ready.
 func climb_points() -> Array[Marker3D]:
 	return _climb_points
 
 
-## Sorteia um ponto de subida longe do jogador, ou null se todos estão perto.
+## Draws a climb point far from the player, or null if they are all close.
 func _pick_climb_point() -> Marker3D:
 	var candidates: Array[Marker3D] = []
 	for point: Marker3D in _climb_points:
@@ -113,16 +113,16 @@ func _pick_climb_point() -> Marker3D:
 	return candidates[_rng.randi_range(0, candidates.size() - 1)]
 
 
-## Verdadeiro se o ponto está a pelo menos min_distance_to_player do jogador; sem alvo, sempre
-## verdadeiro.
+## True if the point is at least min_distance_to_player from the player; without a target, always
+## true.
 func _is_far_from_target(point: Marker3D) -> bool:
 	if _target == null:
 		return true
 	return point.global_position.distance_to(_target.global_position) >= min_distance_to_player
 
 
-## Manda todos os peixes-homens fugirem enquanto a luz estiver no limiar ou acima, a cada mudança de
-## nível.
+## Sends all the fishmen fleeing while the light is at the threshold or above, on each level
+## change.
 func _on_lighting_light_level_changed(level: float) -> void:
 	if level < light_threshold:
 		return
@@ -130,6 +130,6 @@ func _on_lighting_light_level_changed(level: float) -> void:
 		fishman.flee()
 
 
-## Tira da lista o peixe-homem que saiu.
+## Removes from the list the fishman that left.
 func _on_fishman_removed(fishman: Fishman) -> void:
 	_fishmen.erase(fishman)

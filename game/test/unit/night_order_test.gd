@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Pedido da noite: entregas, faltantes e aviso de mudança.
+## The night's order: deliveries, missing items and the change notice.
 
 var _mackerel: FishData
 var _swordfish: FishData
@@ -57,7 +57,7 @@ func test_non_positive_amount_is_ignored() -> void:
 
 
 func test_deliver_emits_changed() -> void:
-	# Array para a lambda alterar o contador por referência.
+	# An array so the lambda can change the counter by reference.
 	var emissions: Array[int] = [0]
 	_order.changed.connect(func() -> void: emissions[0] += 1)
 

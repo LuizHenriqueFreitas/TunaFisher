@@ -1,7 +1,7 @@
 class_name Bulb
 extends Interactable
-## Lâmpada do barco. Acende quando está boa e recebe energia do gerador. Queima por sorteio
-## (e, no M6, pelo ataque do voador) e é trocada segurando E com uma lâmpada de reposição.
+## A bulb of the boat. Lights up when it is good and gets power from the generator. Burns out by
+## draw (and, in M6, by the flyer's attack) and is replaced by holding E with a spare bulb.
 
 signal changed
 
@@ -13,23 +13,23 @@ signal changed
 @export var glass_color: Color = Color(0.45, 0.45, 0.42)
 @export var burnt_glass_color: Color = Color(0.06, 0.06, 0.06)
 
-## Multiplica o tempo de troca (bônus da run: 0,5 é a metade).
+## Multiplies the replacement time (the run's bonus: 0.5 is half).
 var hold_multiplier: float = 1.0
 
 var _broken: bool = false
 var _powered: bool = false
-# Material próprio de cada lâmpada; a emissão fica sempre ligada para trocar só a cor, sem
-# recompilar o shader a cada mudança.
+# Each bulb's own material; the emission stays always on so only the color changes, without
+# recompiling the shader on each change.
 var _glass_material: StandardMaterial3D = StandardMaterial3D.new()
 
 @onready var _light: OmniLight3D = $Light
 @onready var _glass: MeshInstance3D = $Glass
 
 
-## Aplica o alcance, a energia e a cor do inspetor na luz e prepara o material do vidro.
+## Applies the inspector's range, energy and color to the light and prepares the glass material.
 func _ready() -> void:
 	if spare_bulb == null:
-		push_warning("Bulb sem spare_bulb: a lâmpada não pode ser trocada.")
+		push_warning("Bulb without spare_bulb: the bulb cannot be replaced.")
 	_light.omni_range = light_range
 	_light.light_energy = light_energy
 	_light.light_color = glow_color
@@ -38,23 +38,24 @@ func _ready() -> void:
 	_refresh()
 
 
-## A lâmpada está queimada.
+## The bulb is burned out.
 func is_broken() -> bool:
 	return _broken
 
 
-## A lâmpada está acesa: tem energia e não está queimada.
+## The bulb is lit: it has power and is not burned out.
 func is_lit() -> bool:
 	return _powered and not _broken
 
 
-## Liga ou corta a energia que vem do gerador.
+## Turns on or cuts the power coming from the generator.
 func set_powered(powered: bool) -> void:
 	_powered = powered
 	_refresh()
 
 
-## Queima a lâmpada e avisa pelo sinal changed. Ignorado se já está queimada.
+## Burns out the bulb and announces it through the changed signal. Ignored if it is already burned
+## out.
 func burn_out() -> void:
 	if _broken:
 		return
@@ -63,20 +64,20 @@ func burn_out() -> void:
 	changed.emit()
 
 
-## Dica de interação: trocar a lâmpada. Vazia se ela não está queimada ou as mãos não têm a
-## reposição.
+## Interaction hint: replace the bulb. Empty if it is not burned out or the hands do not have the
+## spare.
 func get_prompt(hands: Hands) -> String:
 	if not _can_replace(hands):
 		return ""
 	return "Replace bulb"
 
 
-## Tempo, em segundos, que o jogador segura E para trocar a lâmpada.
+## Time, in seconds, the player holds E to replace the bulb.
 func get_hold_seconds(_hands: Hands) -> float:
 	return replace_seconds * hold_multiplier
 
 
-## Gasta a lâmpada de reposição das mãos e conserta a lâmpada.
+## Spends the spare bulb from the hands and fixes the bulb.
 func interact(hands: Hands) -> void:
 	if not _can_replace(hands):
 		return
@@ -86,13 +87,13 @@ func interact(hands: Hands) -> void:
 	changed.emit()
 
 
-## A lâmpada está queimada e as mãos carregam a lâmpada de reposição.
+## The bulb is burned out and the hands carry the spare bulb.
 func _can_replace(hands: Hands) -> bool:
 	return _broken and hands.state.is_carrying_item(spare_bulb)
 
 
-## Atualiza a luz (visível só se acesa), a cor do vidro (conforme queimada) e o brilho dele (só se
-## acesa).
+## Updates the light (visible only if lit), the glass's color (according to burned out) and its glow
+## (only if lit).
 func _refresh() -> void:
 	_light.visible = is_lit()
 	_glass_material.albedo_color = burnt_glass_color if _broken else glass_color

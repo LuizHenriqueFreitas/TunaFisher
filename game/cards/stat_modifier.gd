@@ -1,7 +1,7 @@
 class_name StatModifier
 extends Resource
-## Um bônus percentual sobre um atributo do jogador ou do barco. Bônus do mesmo atributo
-## somam: +20% e +10% dão +30%. Tempos usam percentuais negativos (-50% é a metade do tempo).
+## A percentage bonus on an attribute of the player or the boat. Bonuses on the same attribute
+## add up: +20% and +10% give +30%. Times use negative percentages (-50% is half the time).
 
 enum Stat {
 	MAX_HEALTH,
