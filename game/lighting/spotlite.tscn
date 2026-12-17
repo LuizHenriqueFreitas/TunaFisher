@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://ba75qmlnnfjbu"]
+
+[ext_resource type="PackedScene" uid="uid://cw4l1ug22nai2" path="res://assets/models/Spotlite.glb" id="1_mkweq"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pcilw"]
+albedo_color = Color(0.3403393, 0.34033933, 0.3403393, 1)
+metallic = 0.66
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5ji6q"]
+albedo_color = Color(0.16565639, 0.16565642, 0.16565639, 1)
+metallic = 0.34
+metallic_specular = 0.27
+
+[sub_resource type="ORMMaterial3D" id="ORMMaterial3D_bsfll"]
+transparency = 1
+blend_mode = 3
+albedo_color = Color(1, 1, 0.8352941, 1)
+
+[sub_resource type="ORMMaterial3D" id="ORMMaterial3D_5foxh"]
+emission_enabled = true
+emission = Color(1, 1, 1, 1)
+emission_energy_multiplier = 5.35
+
+[node name="Spotlite" unique_id=1541304639 instance=ExtResource("1_mkweq")]
+
+[node name="lighthouse" parent="lightGramp" parent_id_path=PackedInt32Array(1328357106) index="0" unique_id=1822732870]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0044095516, 0.6500473, -0.011002243)
+surface_material_override/0 = SubResource("StandardMaterial3D_pcilw")
+
+[node name="Ligh" parent="lightGramp/lighthouse" index="0" unique_id=750103174]
+surface_material_override/0 = SubResource("StandardMaterial3D_5ji6q")
+
+[node name="frontalGlass" parent="lightGramp/lighthouse/Ligh" index="0" unique_id=1837391308]
+surface_material_override/0 = SubResource("ORMMaterial3D_bsfll")
+
+[node name="Sphere" parent="lightGramp/lighthouse/Ligh/lightDoor" parent_id_path=PackedInt32Array(1021355024) index="0" unique_id=355972138]
+surface_material_override/0 = SubResource("ORMMaterial3D_5foxh")
+
+[node name="SpotLight3D" type="SpotLight3D" parent="lightGramp/lighthouse/Ligh/lightDoor" parent_id_path=PackedInt32Array(1021355024) index="1" unique_id=1427611328]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.096101016, 0.0042544007, 0.14180832)
+light_energy = 8.762
+light_indirect_energy = 7.653
+light_volumetric_fog_energy = 8.604
+spot_range = 10.273
+spot_attenuation = 5.95
+spot_angle = 34.75
